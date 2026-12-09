@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T14:16:14Z",
-  "updatedBy": "lead-coordinator (M3 cluster planning, DEC-211)",
+  "updatedAt": "2026-12-09T14:25:11Z",
+  "updatedBy": "lead-coordinator (M3 G0 round 1, handoff at the context limit)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -36,12 +36,12 @@
     "ownerRole": "BE",
     "branch": "docs/T-M3.1-m3-cluster-packets",
     "packet": "docs/tasks/T-M3.1-lessons-notes-backend.md",
-    "pr": null,
+    "pr": "267",
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "G0: one docs-reviewer over the design and the four packets (DEC-211); fix; merge the planning PR; packets ready",
-      "Then T-M3.1 implementation by the backend-implementer; tier H G3 (SEC + QA); the PO-5 measurement on it (DEC-160 (7))"
+      "PR #267 G0 round 1 CHANGES REQUESTED (6 S2, 16 S3; HANDOFF): ask the PO about S3-2 (DEC-024 amendment); fix all S2/S3/S4; delta re-check (new reviewer, BUDGET-OVERRIDE); merge; T-M3.1 ready",
+      "Then T-M3.1 by the backend-implementer (tier H: SEC + QA); PO-5 measurement on it (DEC-160 (7))"
     ],
     "trace": [
       "DEC-097",
@@ -537,8 +537,8 @@
   },
   "gates": {
     "G0": {
-      "status": "pending",
-      "note": "M3 cluster (DEC-211): design + packets T-M3.1, T-M3.3, T-M3.4, T-M3.5, one docs-reviewer"
+      "status": "fail",
+      "note": "M3 cluster G0 round 1 (fresh docs-reviewer, 168,979 tokens, 7.5 min, f7685b2): CHANGES REQUESTED, 6 S2, 16 S3; fixes next (DEC-211)"
     },
     "G1": {
       "status": "pass",
@@ -2122,6 +2122,11 @@
       "at": "2026-12-09T14:16:14Z",
       "actor": "lead-coordinator",
       "event": "M3 started: cluster planning on the PO's idea (DEC-211): shared design m3-schedule-design.md and packets T-M3.1 (absorbs T-M3.2), T-M3.3, T-M3.4, T-M3.5 for one G0 review; T-M2.39 items batched."
+    },
+    {
+      "at": "2026-12-09T14:25:11Z",
+      "actor": "lead-coordinator",
+      "event": "M3 cluster PR #267: G0 round 1 CHANGES REQUESTED (6 S2: scope split by lesson end, meetingUrl in list DTOs, two unnamed kept-test changes, T-M3.4 tier H, MSW default handlers; 16 S3). Handed off at the context limit before the fixes."
     }
   ]
 }

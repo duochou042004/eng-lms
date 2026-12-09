@@ -1,4 +1,4 @@
-# Handoff — 2026-12-09 (M3 started: cluster planning T-M3.1–T-M3.5 in G0)
+# Handoff — 2026-12-09 (M3 cluster G0 round 1 CHANGES REQUESTED: fixes next)
 
 Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.1** (draft, packet in G0) · Last merge on `develop`: `336d77e` (T-M2.26 records)
 · Next: G0 of the M3 cluster (see Next steps)
@@ -12,14 +12,33 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
 - Branch `docs/T-M3.1-m3-cluster-packets` (design, packets, DEC-211, backlog, `progress.json`, this handoff).
 
 ## In flight / uncommitted
-- The M3 planning PR: G0 by one fresh docs-reviewer over the design and the four packets; then merge, packets `ready`.
+- **PR #267** (`docs/T-M3.1-m3-cluster-packets`, head `f7685b2`): G0 round 1 **CHANGES REQUESTED** (fresh docs-reviewer, 168,979 tokens,
+  7.5 min; record `.claude/scratch/lc-records/T-M3.1-G0-round1.md`, local only: copy it into `evidence/T-M3.1/review/` on the records branch
+  later). 6 S2, 16 S3, S4 batch. The plan stands; DEC-211 weakens no gate. Fix all S2/S3 in this PR, then a delta re-check (a new session
+  cannot resume the reviewer: log `BUDGET-OVERRIDE`, R4). The S2s:
+  - S2-1 define upcoming/history by lesson **end** (every lesson in exactly one list; in-progress lessons stay upcoming so Join works until
+    the end); "Last lesson" = first history row with `starts_at < now`; name the data source of every card in T-M3.5; `/student/home` stays M5.
+  - S2-2 `meetingUrl`/`location` in the list DTOs (Today, rows) and the F3 meeting-link default's source.
+  - S2-3 kept test `StudentsApiIntegrationTest.java:491` (`sort=nextLesson` → 422) changes: name it.
+  - S2-4 T-M3.5 kept-test list incomplete (student nav exact list, list column headers, more Profile-at-index specs, `toHaveURL …$`, four
+    unit tests, `listParams.ts` default sort/URL); define the new list URL values; reword AC6.
+  - S2-5 T-M3.4 adds an endpoint → **tier H** (quality-gates G3), not M.
+  - S2-6 default MSW handlers in `web/src/test/server.ts` for Today and student lessons (22 test files land there; `onUnhandledRequest:
+    'error'`); grep offline/route-failure E2E on Today/Home.
+  - S3 highlights needing a choice: S3-2 DEC-211 (6) amends the PO-approved DEC-024 (lessons-owned view read by students): **ask the PO**
+    or drop the view for an alternative; S3-13 size: split T-M3.2 back out of T-M3.1 (or move T-M2.39 (a) out) and split T-M3.5's student
+    part now; S3-14 T-M3.5 tier H (Markdown renderer = sanitisation). Others: `StudentDirectory` (not `StudentsApi`) and its needed methods,
+    `now()` vs fixed clock in the view, reuse `IN_USE` not `LESSON_HAS_LINKS`, URL ≤ 2,048, mode-change rule, overlap excludes the original
+    and the reopen case, offset parsing as a string, FR-LES-02 "note" at scheduling, A's note IDs in the scan, T-M3.4 depends on T-M3.3,
+    only T-M3.1 becomes `ready` at merge, DEC-211/design §10 numbering and the missing items, the logging guard on effective levels, the
+    Today query-count definition.
 
 ## Next steps (in this order)
 1. **Device move**: complete (DEC-208): gate PASS on `ff34e13` (684 s), gitlab-sync OK. nvm's default is 26: run `nvm use 24.21.0` after `source ~/.nvm/nvm.sh`.
 2. **T-M2.26 packet**: done (PR #263, G0 PASS; tokens re-posted as `T-M2.26`: merge-gate takes the task ID from the branch, not `-packet`).
-3. **M3 cluster G0** (DEC-211): one docs-reviewer (fresh: first G0 of T-M3.1) reviews the design and the four packets; fix; the same
-   reviewer confirms; `DOCS-REVIEW T-M3.1: PASS` and `LC-APPROVED T-M3.1` as separate comments; merge-gate; set the four packets `ready`
-   (a records commit on the next branch). Then T-M3.1 by the backend-implementer (tier H: SEC + QA at G3) and the **PO-5 measurement** on
+3. **M3 cluster G0** (DEC-211): round 1 CHANGES REQUESTED (above); fix every S2/S3 (and the S4 batch) in PR #267; delta re-check
+   (new session: a new docs-reviewer with a logged `BUDGET-OVERRIDE`, briefed with the round 1 record); `DOCS-REVIEW T-M3.1: PASS` and `LC-APPROVED T-M3.1` as separate comments; merge-gate; set **T-M3.1** `ready` (the others
+   when their dependency merges, S3-11). Then T-M3.1 by the backend-implementer (tier H: SEC + QA at G3) and the **PO-5 measurement** on
    it against the T-M2.22 baseline §2 and §6 (DEC-160 (7)).
 4. T-M2.39: items batched into the M3 packets (DEC-211); only (c) (UX-1 copy, the PO's call) remains.
 5. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
