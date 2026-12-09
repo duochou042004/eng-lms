@@ -16,7 +16,7 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T05:14:05Z",
+  "updatedAt": "2026-12-09T05:36:02Z",
   "updatedBy": "lead-coordinator (device move 2, T-M2.26 packet)",
   "phase": {
     "id": "P1",
@@ -34,15 +34,14 @@
     "title": "Switch the CI scope on (after at least 10 shadow PRs; DEC-158 PO-1, PO-2)",
     "status": "ready",
     "ownerRole": "LC",
-    "branch": "docs/T-M2.26-packet",
+    "branch": "chore/T-M2.26-ci-scope-enforce",
     "packet": "docs/tasks/T-M2.26-ci-scope-enforce.md",
-    "pr": "263",
+    "pr": null,
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "Merge packet PR #263 via merge-gate after CI is green (DOCS-REVIEW and LC-APPROVED comments)",
-      "PO: ./scripts/install-hooks.sh and the downloads (Node 24, Playwright Chromium, dev DB image; DEC-207 (1))",
-      "Task start on chore/T-M2.26-ci-scope-enforce: ask the PO for the throwaway probe PR first"
+      "PO: ./scripts/install-hooks.sh (refused by the session auto-mode classifier) and approve the downloads: Node 24 (nvm install), Playwright Chromium, dev DB image (DEC-207 (1)); then pnpm installs and gitlab-sync",
+      "Task start: ask the PO for the throwaway probe PR (packet scope 1), then the report, then the switch"
     ],
     "trace": [
       "DEC-158",
@@ -2067,6 +2066,11 @@
       "at": "2026-12-09T05:14:05Z",
       "actor": "lead-coordinator",
       "event": "T-M2.26 packet G0: round 1 CHANGES REQUESTED (S2-1), round 2 S2-R1, fixed; status ready pending the confirmation."
+    },
+    {
+      "at": "2026-12-09T05:36:02Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 packet merged (PR #263, fff9e93; G0 PASS after 3 rounds, 1 fresh docs-reviewer + 2 resumes). Device move still partial: hooks and downloads wait for the PO."
     }
   ]
 }

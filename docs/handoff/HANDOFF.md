@@ -1,4 +1,4 @@
-# Handoff — 2026-12-09 (device move 2, partial; T-M2.26 packet drafted)
+# Handoff — 2026-12-09 (device move 2, partial; T-M2.26 packet merged)
 
 Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (draft, packet on `docs/T-M2.26-packet`) · Last merge on `develop`: `d863f98`
 · Next: the PO's device steps, the packet PR and its G0 review
@@ -12,13 +12,13 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo def
 - The agent ledger and `.claude/scratch/lc-records/` start empty on this device (lost with the old one, as foreseen).
 
 ## In flight / uncommitted
-- Branch `docs/T-M2.26-packet` (packet, DEC-207, backlog row, progress.json, this handoff): pushed, packet PR open (G0 pending).
+- Packet PR #263 merged (`fff9e93`). Branch `chore/T-M2.26-ci-scope-enforce` holds one local, unpushed status commit (this handoff, progress.json).
 
 ## Next steps (in this order)
 1. **PO, device (DEC-207 (1)):** run `./scripts/install-hooks.sh` (the session's auto-mode classifier refused it); approve the downloads:
    Node 24 (`source ~/.nvm/nvm.sh && nvm install && corepack enable`; only Node 26 is installed, engines `>=24 <25`), Playwright Chromium
    (`cd e2e && pnpm browsers`), the dev DB image (`./scripts/dev-up.sh`). Then `pnpm install` in `web/`, `e2e/`, `qa/` and `gitlab-sync.sh`.
-2. **T-M2.26 packet PR** (`docs/T-M2.26-packet`): `check-path-ownership.sh`, push, PR; G0 by one fresh docs-reviewer; fix; status `ready`.
+2. **T-M2.26 packet**: done (PR #263, G0 PASS; tokens re-posted as `T-M2.26`: merge-gate takes the task ID from the branch, not `-packet`).
 3. **T-M2.26** on `chore/T-M2.26-ci-scope-enforce`: ask the PO for the throwaway probe PR first; the gate once on the final head.
 4. T-M2.39 (M2 S4s and two flaky tests) stays unscheduled: batch it into the first M3 task touching the area.
 5. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
