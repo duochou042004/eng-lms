@@ -22,3 +22,4 @@ scripts/tests/gate.test.sh * runs in docs-check or locally only
 scripts/tests/merge-gate.test.sh * runs in docs-check or locally only
 scripts/tests/path-ownership.test.sh * runs in docs-check or locally only
 web/src/ui/csp.test.tsx 1 comments only
+scripts/tests/ci-scope-report.test.sh * fixture repository paths (docs/a.md) and the allow-list file; a script test run by docs-check, never a heavy job (T-M2.26)

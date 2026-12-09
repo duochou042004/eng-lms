@@ -1,25 +1,29 @@
-# Handoff — 2026-12-09 (device move 2, partial; T-M2.26 packet drafted)
+# Handoff — 2026-12-09 (T-M2.26 in review, PR #265: G3 round 1 fixes done, delta re-check next)
 
-Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (draft, packet on `docs/T-M2.26-packet`) · Last merge on `develop`: `d863f98`
-· Next: the PO's device steps, the packet PR and its G0 review
+Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (in_review, PR #265, `chore/T-M2.26-ci-scope-enforce`) · Last merge on `develop`: `fff9e93`
+· Next: gate, docs-reviewer delta, merge (see Next steps 3)
 
 ## Where we are
-- **New device** (DEC-207): Debian 13, clone `/home/deb/Projects/eng-lms`. Done: `podman.socket` enabled, `gitlab` remote added, `.env` from
-  `.env.example` with a fresh dev-only password, `check-docs` PASS, `scripts/tests/run-all.sh` PASS. JDK 25.0.5.1, Podman 5.4.2, gh 2.106.1,
-  glab 1.136.0 authenticated, credential helpers set.
-- **T-M2.26 packet** ready (G0, PR #263) (`docs/tasks/T-M2.26-ci-scope-enforce.md`, tier L): shadow report over the 91 PRs since `d2db003` with a
-  read-only `scripts/ci-scope-report.sh`, two GitHub probes on one throwaway PR (PO OK first), then `scripts/ci-scope.mode` → `enforce`.
-- The agent ledger and `.claude/scratch/lc-records/` start empty on this device (lost with the old one, as foreseen).
+- **New device** (DEC-207, DEC-208): Debian 13, clone `/home/deb/Projects/eng-lms`; setup complete.
+- **T-M2.26** (`docs/tasks/T-M2.26-ci-scope-enforce.md`, tier L): probes, shadow report, `enforce`, DEC-209 on PR #265. G3 round 1
+  CHANGES REQUESTED (no S1/S2, no bypass; record `.claude/scratch/lc-records/T-M2.26-G3-round1.md`), fixed:
+  - **S3-1:** ci-cd.md §1.2 and DEC-209 say the rollback PR also flips the three `ci-scope.test.sh` assertions (how, per assertion); the
+    documented rollback applied in place passed 244/244 (restored).
+  - **S3-2:** `ci-scope-report.sh` `marker_of_run` reads a failed job's `ci-scope` check-run annotation (`verdict=`) instead of
+    `unknown`; three fixtures (full, fast-path not allowed → WRONG, no notice → unknown); the report re-run refreshed `shadow.md`. The two
+    first-run cells (runs 45838903021, 46163051004) say `verdict=full` (`summary.md`).
+  - S4-1 fixed.
 
 ## In flight / uncommitted
-- Branch `docs/T-M2.26-packet` (packet, DEC-207, backlog row, progress.json, this handoff): pushed, packet PR open (G0 pending).
+- None beyond PR #265's branch: gate once on the final head, then the docs-reviewer delta (a new session: `BUDGET-OVERRIDE:` logged, R4).
 
 ## Next steps (in this order)
-1. **PO, device (DEC-207 (1)):** run `./scripts/install-hooks.sh` (the session's auto-mode classifier refused it); approve the downloads:
-   Node 24 (`source ~/.nvm/nvm.sh && nvm install && corepack enable`; only Node 26 is installed, engines `>=24 <25`), Playwright Chromium
-   (`cd e2e && pnpm browsers`), the dev DB image (`./scripts/dev-up.sh`). Then `pnpm install` in `web/`, `e2e/`, `qa/` and `gitlab-sync.sh`.
-2. **T-M2.26 packet PR** (`docs/T-M2.26-packet`): `check-path-ownership.sh`, push, PR; G0 by one fresh docs-reviewer; fix; status `ready`.
-3. **T-M2.26** on `chore/T-M2.26-ci-scope-enforce`: ask the PO for the throwaway probe PR first; the gate once on the final head.
+1. **Device move**: complete (DEC-208): gate PASS on `ff34e13` (684 s), gitlab-sync OK. nvm's default is 26: run `nvm use 24.21.0` after `source ~/.nvm/nvm.sh`.
+2. **T-M2.26 packet**: done (PR #263, G0 PASS; tokens re-posted as `T-M2.26`: merge-gate takes the task ID from the branch, not `-packet`).
+3. **T-M2.26** (PR #265): `gate.sh` once on the final head; docs-reviewer delta (this session: a new reviewer with a logged
+   `BUDGET-OVERRIDE`, R4); CI green; post `DOCS-REVIEW T-M2.26: PASS` and `LC-APPROVED T-M2.26` as separate comments; merge-gate from
+   develop; records `docs/` PR with `evidence/T-M2.26/review/docs.md` (both G3 rounds). Then the PO-5 measurement on the next task
+   (DEC-160 (7)); T-M2.39 after.
 4. T-M2.39 (M2 S4s and two flaky tests) stays unscheduled: batch it into the first M3 task touching the area.
 5. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
    demo or write a DEC marking M2 done before then; M2 stays `awaiting_approval` and G5 `pending` (DEC-206). After M3's G5, one demo covers
@@ -27,7 +31,7 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo def
    objects move to M3, M2's open G5 stays as the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206): keep it, and name it in M3's G5 note.
 
 ## Pending PO decisions / actions
-- The device steps above (hooks, three downloads). The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
+- The probe PR OK at the T-M2.26 start. The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
 
 ## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without
@@ -193,8 +197,10 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo def
   "the first page" break as it grows (`students.spec.ts:2252` failed at 468 active, DEC-162). Purged on the PO's ruling 2026-11-12;
   never purge again without one. T-M2.25 gives local E2E its own database per run.
 - **merge-gate step 6 (T-M2.23):** a real merge runs only from a checkout whose `HEAD` is `origin/develop`
-  (`git switch develop && git pull --ff-only` first); a dry run works anywhere. In shadow mode a text-only PR prints
-  `scope text-only; checks: 0 full, 5 fast-path` (the heavy jobs still ran in full; only their marker was skipped).
+  (`git switch develop && git pull --ff-only` first); a dry run works anywhere. A text-only PR prints
+  `scope text-only; checks: 0 full, 5 fast-path`. **Since T-M2.26 (`enforce`, DEC-209) its heavy jobs really skip their heavy steps**
+  (green in about a minute): expected, not a fault. merge-gate prints its scope line before a refusal too; on a merged PR its compare
+  call 404s, so `ci-scope-report.sh` runs it through a `GH_BIN` wrapper that answers only that call.
 - **API-limit pauses** can stop a subagent mid-run and empty the session scratchpad under `/tmp`: keep runners and raw results in
   `.claude/scratch/lc-records/`; before resuming, check `git status`, `git log`, the newest `evidence/<task>/gate-*.log`, `podman ps`
   and `pgrep -af 'java -jar'` (the VSCode Java language server is not ours), then resume with SendMessage (it keeps its context).

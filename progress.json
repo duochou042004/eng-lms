@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T05:14:05Z",
-  "updatedBy": "lead-coordinator (device move 2, T-M2.26 packet)",
+  "updatedAt": "2026-12-09T12:55:02Z",
+  "updatedBy": "lead-coordinator (T-M2.26 G3 round 1 fixes)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,23 +32,24 @@
   "currentTask": {
     "id": "T-M2.26",
     "title": "Switch the CI scope on (after at least 10 shadow PRs; DEC-158 PO-1, PO-2)",
-    "status": "ready",
+    "status": "in_review",
     "ownerRole": "LC",
-    "branch": "docs/T-M2.26-packet",
+    "branch": "chore/T-M2.26-ci-scope-enforce",
     "packet": "docs/tasks/T-M2.26-ci-scope-enforce.md",
-    "pr": "263",
+    "pr": "265",
     "lastCommit": null,
-    "startedAt": null,
+    "startedAt": "2026-12-09T06:03:21Z",
     "nextSteps": [
-      "Merge packet PR #263 via merge-gate after CI is green (DOCS-REVIEW and LC-APPROVED comments)",
-      "PO: ./scripts/install-hooks.sh and the downloads (Node 24, Playwright Chromium, dev DB image; DEC-207 (1))",
-      "Task start on chore/T-M2.26-ci-scope-enforce: ask the PO for the throwaway probe PR first"
+      "G3 round 2 S4 fixes confirmed by the same reviewer; CI green; DOCS-REVIEW and LC-APPROVED comments; merge-gate; records PR (review/docs.md, both rounds)",
+      "Then: PO-5 measurement on the first task after the switch (DEC-160 (7)); T-M2.39"
     ],
     "trace": [
       "DEC-158",
       "DEC-160",
       "DEC-205",
-      "DEC-207"
+      "DEC-207",
+      "DEC-208",
+      "DEC-209"
     ]
   },
   "nextTask": {
@@ -1071,16 +1072,16 @@
     "jdk": "Temurin 25.0.5.1 (SDKMAN, the only JDK installed; .sdkmanrc pins 25.0.4-tem: patch difference accepted by the PO, DEC-185); source ~/.sdkman/bin/sdkman-init.sh",
     "springBootCli": "not installed (no script uses it; DEC-185)",
     "buildTool": "Maven Wrapper (Maven 3.10.0; no global mvn/gradle installed)",
-    "node": "26.14.0 only via nvm (package.json engines >=24 <25): Node 24 not yet installed, needs the PO (download, DEC-207)",
+    "node": "24.21.0 via nvm (.nvmrc; nvm default stays 26.14.0: run nvm use 24.21.0 after sourcing nvm.sh); corepack pnpm 12.6.0 (DEC-208)",
     "pnpm": "12.6.0 in the projects via packageManager (corepack)",
     "containerEngine": "Rootless Podman 5.4.2 + podman-compose 1.3.0 (Debian 13); NoNewPrivs=0, no CONTAINER_HOST; user podman.socket enabled 2026-12-09; scripts/env.sh -> engine: podman. bash 5.2.37, zsh. No docker CLI",
     "gh": "2.106.1, authenticated as duochou042004 (keyring; scopes repo, workflow, gist, read:org); git credential helpers set",
     "host": "Debian GNU/Linux 13 (trixie), kernel 6.12.121+deb13-amd64, x86_64; clone /home/deb/Projects/eng-lms (DEC-207)",
     "python": "python3 (Debian 13) with python3-jsonschema 4.19.2 (apt, PO); jq present",
-    "playwright": "not installed on this device (download, needs the PO; DEC-207)",
+    "playwright": "Chromium headless shell 1255 (Chrome 159.0.8154.6), PO approval 2026-12-09; WebKit not installed (G5 WebKit smoke in the regression workflow)",
     "githubActionsStorage": "PO freed the account artifact storage on 2026-09-26; artifacts are kept 5 days (DEC-056).",
-    "gitlab": "Private mirror gitlab.com/duochou042004/eng-lms; remote gitlab added 2026-12-09; glab 1.136.0 authenticated as duochou042004 (keyring) with credential helper; GitLab CI paused (DEC-107); gitlab-sync not yet run on this device",
-    "note": "Device moved 2026-12-09 (DEC-207): check-docs PASS, scripts/tests/run-all.sh PASS; .env from .env.example (fresh dev password); open with the PO: Node 24, Playwright, dev DB image, install-hooks; no gate run yet"
+    "gitlab": "Private mirror gitlab.com/duochou042004/eng-lms; remote gitlab added 2026-12-09; glab 1.136.0 authenticated with credential helper; GitLab CI paused (DEC-107); gitlab-sync OK 2026-12-09 (f4180b6..fff9e93)",
+    "note": "Device moved 2026-12-09 (DEC-207, DEC-208): hooks installed, .env from .env.example (fresh dev password), dev DB empty; check-docs PASS, scripts/tests/run-all.sh PASS, gate PASS on ff34e13 (13 steps, 684 s), gitlab-sync OK"
   },
   "history": [
     {
@@ -2067,6 +2068,41 @@
       "at": "2026-12-09T05:14:05Z",
       "actor": "lead-coordinator",
       "event": "T-M2.26 packet G0: round 1 CHANGES REQUESTED (S2-1), round 2 S2-R1, fixed; status ready pending the confirmation."
+    },
+    {
+      "at": "2026-12-09T05:36:02Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 packet merged (PR #263, fff9e93; G0 PASS after 3 rounds, 1 fresh docs-reviewer + 2 resumes). Device move still partial: hooks and downloads wait for the PO."
+    },
+    {
+      "at": "2026-12-09T05:50:03Z",
+      "actor": "lead-coordinator",
+      "event": "Device move 2 complete (DEC-208): Node 24, pnpm installs, Playwright Chromium, dev DB, hooks; gate PASS on ff34e13 (684 s); gitlab-sync OK."
+    },
+    {
+      "at": "2026-12-09T06:03:21Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 started: probes P1, P2 on throwaway PR #264 (PO OK), both as assumed; PR closed unmerged, branches deleted (evidence/T-M2.26/probes.md)."
+    },
+    {
+      "at": "2026-12-09T10:03:02Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26: shadow report clean (92 PRs, 0 wrong/disagree/missed); mode enforce committed (DEC-209); in review."
+    },
+    {
+      "at": "2026-12-09T10:08:03Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 PR #265: G3 round 1 CHANGES REQUESTED (S3-1 rollback vs tests, S3-2 failed-job verdicts in the report; no bypass found). Session handed off at the context limit."
+    },
+    {
+      "at": "2026-12-09T12:39:47Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 G3 round 1 fixed: S3-1 rollback documented with the three test flips (checked in place, 244/244); S3-2 the report reads a failed job's ci-scope notice (3 fixtures); shadow.md re-run: 0 wrong, 0 disagreements, 0 unknown, 1 missed saving (141c763 e2e-smoke)."
+    },
+    {
+      "at": "2026-12-09T12:55:02Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26: gate PASS on 8a22b00 (13 steps, 672 s). G3 round 2 (new docs-reviewer, BUDGET-OVERRIDE logged: round 1 ran in an earlier session; 62,742 tokens, 2.7 min): PASS WITH MINOR, S4-1 missed-saving cause (a race, not a re-run) and S4-2 stale next-session prompt, both fixed."
     }
   ]
 }
