@@ -16,7 +16,7 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T05:50:03Z",
+  "updatedAt": "2026-12-09T06:03:21Z",
   "updatedBy": "lead-coordinator (device move 2, T-M2.26 packet)",
   "phase": {
     "id": "P1",
@@ -32,15 +32,16 @@
   "currentTask": {
     "id": "T-M2.26",
     "title": "Switch the CI scope on (after at least 10 shadow PRs; DEC-158 PO-1, PO-2)",
-    "status": "ready",
+    "status": "in_progress",
     "ownerRole": "LC",
     "branch": "chore/T-M2.26-ci-scope-enforce",
     "packet": "docs/tasks/T-M2.26-ci-scope-enforce.md",
     "pr": null,
     "lastCommit": null,
-    "startedAt": null,
+    "startedAt": "2026-12-09T06:03:21Z",
     "nextSteps": [
-      "Task start: ask the PO for the throwaway probe PR (packet scope 1), then the shadow report, then the switch"
+      "Shadow report: scripts/ci-scope-report.sh + fixture test (AC2), evidence/T-M2.26/shadow.md (AC3)",
+      "merge-gate scope-line echo move + test; ci-scope.test.sh :42/:127/:134; mode enforce last (AC4-AC6)"
     ],
     "trace": [
       "DEC-158",
@@ -2076,6 +2077,11 @@
       "at": "2026-12-09T05:50:03Z",
       "actor": "lead-coordinator",
       "event": "Device move 2 complete (DEC-208): Node 24, pnpm installs, Playwright Chromium, dev DB, hooks; gate PASS on ff34e13 (684 s); gitlab-sync OK."
+    },
+    {
+      "at": "2026-12-09T06:03:21Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 started: probes P1, P2 on throwaway PR #264 (PO OK), both as assumed; PR closed unmerged, branches deleted (evidence/T-M2.26/probes.md)."
     }
   ]
 }
