@@ -1,7 +1,7 @@
 # Handoff — 2026-12-09 (T-M2.26 in review, PR #265: G3 round 1 CHANGES REQUESTED, two S3 fixes left)
 
-Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (draft, packet on `docs/T-M2.26-packet`) · Last merge on `develop`: `d863f98`
-· Next: the PO's device steps, the packet PR and its G0 review
+Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (in_review, PR #265, `chore/T-M2.26-ci-scope-enforce`) · Last merge on `develop`: `fff9e93`
+· Next: fix G3 S3-1 and S3-2, gate, docs-reviewer delta, merge (see Next steps 3)
 
 ## Where we are
 - **New device** (DEC-207): Debian 13, clone `/home/deb/Projects/eng-lms`. Done: `podman.socket` enabled, `gitlab` remote added, `.env` from
