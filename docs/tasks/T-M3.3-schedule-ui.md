@@ -6,7 +6,7 @@
 | Status | draft (G0 with the cluster, DEC-211) |
 | Owner role | FE |
 | Branch | `feature/T-M3.3-schedule-ui` (from `develop`) |
-| Depends on | T-M3.1 (merged: the API of design §4–§5) |
+| Depends on | T-M3.1 and T-M3.2 (merged: the API of design §4–§5, incl. `note` on create) |
 | Estimate | 2 agent-days |
 | Risk tier | **M**: UI and behaviour, no new endpoint → one combined QA+UX reviewer |
 | Trace | SPEC §22, §23, §27; FR-LES-02..05; ux-flows F3; IA §1, §5; DEC-023, DEC-131, DEC-206 (T-M2.39 (d), (f)), DEC-211; lessons-learned L-02, L-05, L-12 |
@@ -19,13 +19,14 @@ in at most 5 steps, opens a lesson, edits it and moves it through its states, al
 - In:
   1. `/tutor/schedule` (design §9): week agenda and month overview in the URL (`view`, `date`, `student`), previous/next/"This week"/"This
      month", student filter (`ui/ComboBox`), empty, loading and error states; the Schedule nav item (IA §1: only routes that exist).
-  2. `/tutor/lessons/new?student=:sid`: the F3 form with the defaults of design §9 and the overlap warning (Schedule anyway / Change time).
+  2. `/tutor/lessons/new?student=:sid`: the F3 form with the defaults of design §9 (from the student's last lesson, design §5.1), the
+     optional private note (`note`), and the overlap warning (Schedule anyway / Change time).
   3. `/tutor/lessons/:lid`: detail (student link, time in the account zone, mode with **Join** opening the URL in a new tab, status, title,
-     summary for student, attendance note, notes **read-only list** (the notes UI is T-M3.5), the reschedule links both ways), edit in place,
+     summary for student, attendance note, the reschedule links both ways; the notes list on the detail is T-M3.5), edit in place,
      and the transitions of design §4 with their confirmations and pending states; 409 `STALE_VERSION` handled as interaction-states says.
   4. `web/src/lib/time`: `zonedWallTimeToInstant(date, time, zone)` and `instantToZonedParts(iso, zone)` (Intl-based, DST gap → next valid
      minute, ambiguous → earlier offset), `startOfWeek`/`startOfMonth` in a zone (week starts Monday), unit-tested incl. the DST cases.
-  5. "+ New → Lesson" in the global menu if the menu exists (IA §1), else the Schedule page's **Schedule lesson** button only.
+  5. The Schedule page's **Schedule lesson** button (no global "+ New" menu exists in M3; the student header link is T-M3.5).
   6. vi + en strings; E2E specs for F3 within budget, the transitions, the week/month navigation, the overlap warning, at the 6 viewports.
   7. **T-M2.39 (d)** (QA-2): after a shell chunk fails, the error page's start-page link loads the start page (not the failed chunk);
      **T-M2.39 (f)**: `web/src/dev/DevUiPage.test.tsx:188` reads the four ComboBox values through `waitFor` (L-05).
@@ -44,7 +45,9 @@ in at most 5 steps, opens a lesson, edits it and moves it through its states, al
   picker). Durations: a number field (5–600) with presets 30/45/60/90 as a `ui/SegmentedControl`.
 - Data: TanStack Query keys `['lessons', 'range', from, to, studentId]` and `['lessons', id]`; a mutation invalidates both families.
   Mutations the tutor waits on use `networkMode: 'always'` (handoff gotcha).
-- Month counts are computed on the client from the range response (≤ 62 days, design §3).
+- Month counts are computed on the client from the range response (≤ 62 days, design §3); they count every status except RESCHEDULED and
+  CANCELLED (design §9). Rows are `LessonRow` (design §5), which T-M3.4 reuses.
+- Delete is offered only when `LessonView.deletable` (design §4).
 
 ## UI rules (DEC-131 (2))
 - Week agenda: one column at every width; a day heading (`h2`, "Thứ Hai, 15/12" / "Monday 15 Dec") then rows: time range (never wraps,
@@ -66,11 +69,12 @@ in at most 5 steps, opens a lesson, edits it and moves it through its states, al
 - AC1 (FR-LES-04): the week agenda lists the week's lessons by day in the account zone, navigates by week and to "This week", filters by
   student, keeps `view`, `date`, `student` in the URL (back/forward work), and shows empty, loading and error states.
 - AC2 (FR-LES-04): the month overview shows counts per day for the visible month and a day opens the week view at that day.
-- AC3 (FR-LES-02, F3): scheduling a lesson from the student header link or "+ New" takes ≤ 5 steps with the defaults of design §9; times are
+- AC3 (FR-LES-02, F3): scheduling a lesson from the Schedule page's button or from `/tutor/lessons/new?student=:sid` takes ≤ 5 steps with
+  the defaults of design §9 (a filled private note adds none); times are
   entered in the account zone and stored as the right instant (an E2E with the account zone ≠ the browser zone checks the stored `startsAt`).
 - AC4 (FR-LES-02): an overlap shows the warning with the overlapping lessons; **Schedule anyway** saves, **Change time** returns to the time field.
 - AC5 (FR-LES-05): the detail shows every field of Scope 3; **Join** opens the meeting URL in a new tab (`rel="noopener noreferrer"`).
-- AC6 (FR-LES-03): each transition of design §4 is offered only where legal (Reopen only until `reopenableUntil`, Delete only when allowed),
+- AC6 (FR-LES-03): each transition of design §4 is offered only where legal (Reopen only until `reopenableUntil`, Delete only when `deletable`),
   confirms where destructive, shows its pending state, and a stale version shows the reload-or-keep choice.
 - AC7 (lib/time): the conversion helpers pass unit tests for `Asia/Ho_Chi_Minh`, `Europe/London` (both DST changes: gap and overlap) and
   `America/New_York`.
@@ -84,7 +88,7 @@ in at most 5 steps, opens a lesson, edits it and moves it through its states, al
 ## Test plan
 - Implementation: unit (lib/time, form defaults, transition availability), component tests per page state, E2E (F3 budget, overlap,
   transitions, navigation, zone ≠ browser zone) at the 6 viewports; changed specs ×3 by the gate.
-- Independent QA+UX (tier M): F3 step count by hand, keyboard and screen-reader pass on week/month/detail, 360/768/1280 screenshots, a DST
+- Independent QA+UX (tier M): F3 step count by hand (from the Schedule button and the `?student=` URL), keyboard and screen-reader pass on week/month/detail, 360/768/1280 screenshots, a DST
   week in `Europe/London`, a lesson near midnight in the account zone.
 
 ## Evidence required

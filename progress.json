@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T14:27:33Z",
-  "updatedBy": "lead-coordinator (M3 G0 round 1, handoff at the context limit)",
+  "updatedAt": "2026-12-09T15:13:32Z",
+  "updatedBy": "lead-coordinator (M3 G0 round 1 fixes)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -31,16 +31,16 @@
   },
   "currentTask": {
     "id": "T-M3.1",
-    "title": "Lessons and notes backend (absorbs T-M3.2; T-M2.39 (a))",
+    "title": "Lessons backend (T-M2.39 (a))",
     "status": "draft",
     "ownerRole": "BE",
     "branch": "docs/T-M3.1-m3-cluster-packets",
-    "packet": "docs/tasks/T-M3.1-lessons-notes-backend.md",
+    "packet": "docs/tasks/T-M3.1-lessons-backend.md",
     "pr": "267",
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "PR #267 G0 round 1 CHANGES REQUESTED (6 S2, 16 S3; HANDOFF); S3-2 answered (PO allowed the view, DEC-211 (6)); fix all S2/S3/S4; delta re-check (new reviewer, BUDGET-OVERRIDE); merge; T-M3.1 ready",
+      "PR #267 G0 round 1 fixes committed (all S2/S3/S4; T-M3.2 split back out, T-M3.7 split from T-M3.5, DEC-211 (1)); delta re-check by a new docs-reviewer (BUDGET-OVERRIDE, R4); merge; T-M3.1 ready",
       "Then T-M3.1 by the backend-implementer (tier H: SEC + QA); PO-5 measurement on it (DEC-160 (7))"
     ],
     "trace": [
@@ -51,17 +51,17 @@
     ]
   },
   "nextTask": {
-    "id": "T-M3.3",
-    "title": "Schedule UI (T-M2.39 (d), (f))",
+    "id": "T-M3.2",
+    "title": "Notes backend",
     "status": "draft",
-    "ownerRole": "FE",
+    "ownerRole": "BE",
     "branch": null,
-    "packet": "docs/tasks/T-M3.3-schedule-ui.md",
+    "packet": "docs/tasks/T-M3.2-notes-backend.md",
     "pr": null,
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "After T-M3.1 merges; then T-M3.4 and T-M3.5 (DEC-211 order)"
+      "After T-M3.1 merges; then T-M3.3, T-M3.4, T-M3.5, T-M3.7 (DEC-211 (1) order)"
     ],
     "trace": [
       "DEC-211"
@@ -538,7 +538,7 @@
   "gates": {
     "G0": {
       "status": "fail",
-      "note": "M3 cluster G0 round 1 (fresh docs-reviewer, 168,979 tokens, 7.5 min, f7685b2): CHANGES REQUESTED, 6 S2, 16 S3; fixes next (DEC-211)"
+      "note": "M3 cluster G0 round 1 CHANGES REQUESTED (6 S2, 16 S3, f7685b2); all fixed on the PR; delta re-check next (DEC-211)"
     },
     "G1": {
       "status": "pass",
@@ -1077,7 +1077,7 @@
       "ref": "DEC-206"
     },
     {
-      "what": "DEC-211 (6): lesson_next_v, a lessons-owned read-only view the students list joins (amends DEC-024)",
+      "what": "DEC-211 (6): the lessons-owned read-only view (lesson_next_v, renamed lesson_scheduled_v at G0 S3-3) the students list joins (amends DEC-024)",
       "by": "PO",
       "status": "approved",
       "at": "2026-12-09T14:27:33Z",
@@ -2139,6 +2139,11 @@
       "at": "2026-12-09T14:27:33Z",
       "actor": "lead-coordinator",
       "event": "PO allowed the lessons-owned lesson_next_v view (amends DEC-024; G0 S3-2), recorded in DEC-211 (6)."
+    },
+    {
+      "at": "2026-12-09T15:13:32Z",
+      "actor": "lead-coordinator",
+      "event": "M3 cluster PR #267: G0 round 1 fixed (all S2/S3/S4): upcoming/history by lesson end, LessonRow with meetingUrl/location, kept-test lists, T-M3.4 and T-M3.5 tier H, MSW defaults, IN_USE, lesson_scheduled_v with :now; T-M3.2 split back out of T-M3.1 and T-M3.7 out of T-M3.5 (DEC-211 (1)). Delta re-check next."
     }
   ]
 }
