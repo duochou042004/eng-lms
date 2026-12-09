@@ -130,9 +130,12 @@ public final class PolicyRegistry {
 			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/reschedule", account -> "{\"version\":0,\"startsAt\":\""
 					+ inDays(4) + "\",\"allowOverlap\":true}", 401, 201, 403, NA, 403),
 			Policy.of("GET", "/api/v1/tutor/students/{sid}/lessons?scope=history", null, 401, 200, 403, NA, 403),
+			Policy.of("GET", "/api/v1/tutor/students/{sid}/lessons?scope=upcoming", null, 401, 200, 403, NA, 403),
 			// T-M3.1, student: lessons. Own lessons only (CurrentStudent); history holds A's COMPLETED and CANCELLED
 			// lessons, whose private columns carry SECRET-* markers; {lid} of A is 404 for B.
 			Policy.of("GET", "/api/v1/student/lessons?scope=history", null, 401, 403, 200, NA, 403),
+			// The same handler again so the isolation scan also reads the upcoming list (T-M3.1 SEC S3-1).
+			Policy.of("GET", "/api/v1/student/lessons?scope=upcoming", null, 401, 403, 200, NA, 403),
 			Policy.of("GET", "/api/v1/student/lessons/{lid}", null, 401, 403, 200, 404, 403));
 
 	private PolicyRegistry() {

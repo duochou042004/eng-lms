@@ -269,10 +269,12 @@ Never commit a secret. gitleaks runs in pre-commit (optional locally) and in CI 
 **Request bodies in logs (T-M2.7 B1, DEC-202 S4-1):** Jackson's read errors quote the offending token (a numeric `password` included), and Spring MVC logs the `HttpMessageNotReadableException` message at DEBUG (`InvocableHandlerMethod`, `ExceptionHandlerExceptionResolver`). The server's JSON converter (`shared.web.RedactedJsonReadErrorsConfiguration`) replaces every read error by one naming only the Jackson exception type, without the cause, so no level logs the sent value; the 400 `MALFORMED_REQUEST` body is unchanged (`MismatchedScalarLoggingTest`, DEBUG on). Production never runs `org.springframework.web` or `com.englms` at DEBUG (deployment.md).
 
 **Production logging guard (T-M2.39 (a), SEC S4-1, DEC-206; as built T-M3.1):** with the `prod` Spring profile, startup fails when the
-**effective** level of the root logger, of `org.springframework.web` or `com.englms`, or of any existing logger under those two (e.g.
+**effective** level of the root logger, of `org.springframework.web`, `com.englms`, `org.hibernate.SQL`, `org.hibernate.orm.jdbc.bind` or
+`org.springframework.jdbc` (the JDBC loggers print bound values: private columns, contact data; T-M3.1 SEC S4-1), or of any existing logger under those (e.g.
 `org.springframework.web.servlet.mvc.method.annotation`, which logs read bodies through `toString()` at DEBUG) is below INFO. The message
 names each such logger and its level (`shared.ProductionLoggingGuard`; `ProductionLoggingGuardTest` on the real logging system,
-`StartupScenariosTest` for the whole application, which fails when the guard is removed). INFO and above start; other profiles are not checked.
+`StartupScenariosTest` for the whole application, which fails when the guard is removed). INFO and above start; other profiles are not checked. Limit: the guard runs at startup only, so the actuator `loggers` endpoint must never be
+exposed under `prod` (it is not today: `management.endpoints.web.exposure.include=health,info`); exposing it needs a security review.
 
 ## 11. Security review checklist (per PR, used by the Security Reviewer)
 

@@ -67,7 +67,8 @@ class LessonFieldsTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "ftp://example.org/x", "javascript:alert(1)", "https://", "meet.example.org/x",
-			"https://exa mple.org", "mailto:a@example.org" })
+			"https://exa mple.org", "mailto:a@example.org", "https://example.org/\u202Eexe.pdf",
+			"https://example.org/\u200Bx" })
 	void aMeetingUrlIsHttpOrHttpsWithAHost(String url) {
 		LessonFields.url(url, "meetingUrl", problems);
 		assertThat(codes()).containsExactly("meetingUrl:INVALID_FORMAT");

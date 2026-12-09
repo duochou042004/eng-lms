@@ -48,6 +48,8 @@ public class LessonService implements LessonsApi {
 	/** The longest schedule range (design §3). */
 	static final Duration MAX_RANGE = Duration.ofDays(62);
 
+	static final Duration MAX_BOUND = Duration.ofDays(3653);
+
 	private static final Set<LessonStatus> DEFAULT_RANGE_STATUSES = EnumSet.complementOf(
 			EnumSet.of(LessonStatus.RESCHEDULED));
 
@@ -251,6 +253,14 @@ public class LessonService implements LessonsApi {
 		}
 		else if (start != null && end != null && Duration.between(start, end).compareTo(MAX_RANGE) > 0) {
 			problems.add(LessonFields.problem("to", ProblemCodes.INVALID_VALUE, "At most 62 days after from"));
+		}
+		Instant now = now();
+		// PostgreSQL's timestamptz would fail on far-out years with a 500 (T-M3.1 SEC S4-3).
+		if (start != null && Duration.between(start, now).abs().compareTo(MAX_BOUND) > 0) {
+			problems.add(LessonFields.problem("from", ProblemCodes.INVALID_VALUE, "Within 10 years of now"));
+		}
+		if (end != null && Duration.between(end, now).abs().compareTo(MAX_BOUND) > 0) {
+			problems.add(LessonFields.problem("to", ProblemCodes.INVALID_VALUE, "Within 10 years of now"));
 		}
 		Set<LessonStatus> wanted = statuses(statuses, problems);
 		throwIfAny(problems);

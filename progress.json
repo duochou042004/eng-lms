@@ -36,7 +36,7 @@
     "ownerRole": "BE",
     "branch": "feature/T-M3.1-lessons-backend",
     "packet": "docs/tasks/T-M3.1-lessons-backend.md",
-    "pr": null,
+    "pr": "268",
     "lastCommit": "679516b",
     "startedAt": "2026-12-09T15:22:39Z",
     "nextSteps": [

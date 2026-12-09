@@ -40,6 +40,9 @@ final class LessonFields {
 
 	static final int MAX_PAGE_SIZE = 100;
 
+	// Bidi and invisible format characters (U+202E, U+200B, …) could disguise a link (T-M3.1 SEC S4-2).
+	private static final Pattern FORMAT = Pattern.compile("\\p{Cf}");
+
 	private static final Pattern CONTROL = Pattern.compile("[\\x00-\\x08\\x0B\\x0C\\x0E-\\x1F]");
 
 	private LessonFields() {
@@ -145,6 +148,10 @@ final class LessonFields {
 		}
 		if (tooLong(value, URL_MAX)) {
 			problems.add(problem(field, ProblemCodes.TOO_LONG, "At most " + URL_MAX + " characters"));
+			return value;
+		}
+		if (FORMAT.matcher(value).find()) {
+			problems.add(problem(field, ProblemCodes.INVALID_FORMAT, "An http or https URL with a host"));
 			return value;
 		}
 		try {

@@ -542,6 +542,8 @@ class LessonsApiIntegrationTest {
 			.containsExactly("to:INVALID_VALUE");
 		assertThat(fieldCodes(tutor.get(LESSONS + "?from=2026-12-01T00:00:00Z&to=2026-12-02T00:00:00Z&status=DONE")))
 			.containsExactly("status:INVALID_VALUE");
+		assertThat(fieldCodes(tutor.get(LESSONS + "?from=%2B300000-01-01T00:00:00Z&to=%2B300000-01-02T00:00:00Z")))
+			.containsExactly("from:INVALID_VALUE", "to:INVALID_VALUE");
 		assertThat(tutor.get(LESSONS + "/" + UUID.randomUUID()).status()).isEqualTo(404);
 	}
 

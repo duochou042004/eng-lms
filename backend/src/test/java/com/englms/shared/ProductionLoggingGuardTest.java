@@ -47,7 +47,8 @@ class ProductionLoggingGuardTest {
 
 	@ParameterizedTest
 	@ValueSource(strings = { "ROOT", "org.springframework.web", "com.englms",
-			"org.springframework.web.servlet.mvc.method.annotation", "com.englms.lessons.internal.app" })
+			"org.springframework.web.servlet.mvc.method.annotation", "com.englms.lessons.internal.app", "org.hibernate.SQL",
+			"org.hibernate.orm.jdbc.bind", "org.springframework.jdbc.core.StatementCreatorUtils" })
 	void aWatchedLoggerBelowInfoStopsStartupUnderProdNamingIt(String logger) {
 		set(logger, LogLevel.DEBUG);
 		assertThatThrownBy(() -> new ProductionLoggingGuard(prod(), logging)).isInstanceOf(IllegalStateException.class)
@@ -62,7 +63,7 @@ class ProductionLoggingGuardTest {
 		set("com.englms", LogLevel.WARN);
 		set("org.springframework.web.servlet", LogLevel.ERROR);
 		set("org.springframework.webflux", LogLevel.DEBUG);
-		set("org.hibernate.SQL", LogLevel.DEBUG);
+		set("org.apache.catalina", LogLevel.DEBUG);
 		assertThatCode(() -> new ProductionLoggingGuard(prod(), logging)).doesNotThrowAnyException();
 
 		set("com.englms", LogLevel.DEBUG);

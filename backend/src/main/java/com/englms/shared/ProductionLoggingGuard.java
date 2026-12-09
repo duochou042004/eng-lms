@@ -18,7 +18,9 @@ import org.springframework.stereotype.Component;
 @Component
 class ProductionLoggingGuard {
 
-	static final List<String> WATCHED = List.of("org.springframework.web", "com.englms");
+	// The JDBC loggers print bound values (private columns, contact data) at DEBUG/TRACE (T-M3.1 SEC S4-1).
+	static final List<String> WATCHED = List.of("org.springframework.web", "com.englms", "org.hibernate.SQL",
+			"org.hibernate.orm.jdbc.bind", "org.springframework.jdbc");
 
 	ProductionLoggingGuard(Environment environment, LoggingSystem logging) {
 		if (environment.matchesProfiles("prod")) {
