@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M2 (carried; not an M2 exit criterion, DEC-205 (1)) |
-| Status | in_review (G0: DOCS-REVIEW T-M2.26-packet, DEC-207; DEC-209) |
+| Status | done (`14ad547`, DEC-210; G0: DOCS-REVIEW T-M2.26-packet, DEC-207; DEC-209) |
 | Owner role | LC (implements the report script, the probes, the switch and the docs; G3 by a docs-reviewer with an adversarial brief) |
 | Branch | `chore/T-M2.26-ci-scope-enforce` (from `develop`); this packet on `docs/T-M2.26-packet` |
 | Depends on | T-M2.23 (`d2db003`, DEC-162), merged in shadow mode; at least 10 PRs to `develop` since then (91 first-parent merges by 2026-12-09); the PO's device steps (DEC-207 (1): Node 24, Playwright Chromium, dev DB image, hooks), without which AC6's gate cannot run |

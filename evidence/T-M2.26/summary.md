@@ -55,8 +55,12 @@ Branch `chore/T-M2.26-ci-scope-enforce`; packet `docs/tasks/T-M2.26-ci-scope-enf
   CI green on the PR head.
 
 ## G3 cost table
-| Agent | Tokens | Duration |
-|---|---|---|
-| docs-reviewer (G0: 1 fresh + 2 resumes) | ~71k | ~8 min |
-| docs-reviewer (G3, resumed, adversarial) | see the review record | |
-Agent count: 1 (R4: the G0 reviewer resumed for G3).
+| Round | Agent | Head | Verdict | Tokens | Duration |
+|---|---|---|---|---|---|
+| G0 | docs-reviewer (1 fresh + 2 resumes) | packet | PASS | ~71k | ~8 min |
+| G3 1 | the G0 docs-reviewer, resumed, adversarial | `8b1523c` | CHANGES REQUESTED (S3-1, S3-2, S4-1) | 92,089 | 4.0 min |
+| G3 2 | new docs-reviewer (`BUDGET-OVERRIDE`, R4), delta | `8a22b00` | PASS WITH MINOR (S4-1, S4-2) | 62,742 | 2.7 min |
+| G3 2 confirmation | same, resumed | `32ded9d` | PASS | 8,637 | 0.3 min |
+
+Agent count: 2 (the G0/G3 round 1 reviewer; the round 2 reviewer, a new session could not resume the first). Gate runs: 1 (672 s).
+Review record: `review/docs.md`. Merged as `14ad547` (PR #265, merge-gate; CI 7/7 on `32ded9d`, checks: 5 full, 0 fast-path).
