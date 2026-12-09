@@ -58,6 +58,8 @@ const PROBLEM_CODES: Record<ProblemCode, true> = {
   USERNAME_TAKEN: true,
   STALE_VERSION: true,
   INVALID_STATE_TRANSITION: true,
+  IN_USE: true,
+  LESSON_OVERLAP: true,
   REQUIRED: true,
   TOO_LONG: true,
   TOO_MANY: true,
