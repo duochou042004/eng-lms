@@ -1,43 +1,36 @@
-# Handoff — 2026-12-09 (M3 cluster G0 round 1 fixed: delta re-check next)
+# Handoff — 2026-12-09 (T-M3.1 merged; records PR, then T-M3.2)
 
-Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.1** (draft, packet in G0) · Last merge on `develop`: `336d77e` (T-M2.26 records)
-· Next: G0 delta re-check of the M3 cluster (see Next steps)
+Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.2** (ready) · Last merge on `develop`: `a9ffa7f` (T-M3.1, PR #268)
+· Next: merge the T-M3.1 records PR, then T-M3.2 (PO-5 asked; answer pending)
 
 ## Where we are
-- **T-M2.26 done** (`14ad547`, DEC-209, DEC-210): the CI scope is `enforce`; text-only PRs skip the heavy steps (PR #266 was the first).
-- **M3 cluster planning (PO idea, DEC-211):** one shared design `docs/03-architecture/m3-schedule-design.md` and **six** packets for one G0
-  review (G0 round 1 S3-13 split two back out to stay ≤ 2 agent-days): T-M3.1 lessons backend (H; T-M2.39 (a)), T-M3.2 notes backend (H),
-  T-M3.3 schedule UI (M; T-M2.39 (d), (f)), T-M3.4 Today v1 (H), T-M3.5 workspace tabs, notes UI, students-list next lesson (H), T-M3.7 student
-  Lessons and Home (M; T-M2.39 (b), (e)). Linear order T-M3.1 → T-M3.2 → T-M3.3 → T-M3.4 → T-M3.5 → T-M3.7. Only T-M3.1 becomes `ready`
-  at the merge; each later packet when its dependency merges. T-M3.6 (OQ-13) outside; T-M2.39 (c) waits for the PO's copy.
-- Branch `docs/T-M3.1-m3-cluster-packets` (design, packets, DEC-211, backlog, `progress.json`, this handoff).
+- **M3 cluster G0 PASS** (PR #267 → `c61a5f9`, DEC-211): design `docs/03-architecture/m3-schedule-design.md`, six packets, linear order
+  T-M3.1 → T-M3.2 → T-M3.3 → T-M3.4 → T-M3.5 → T-M3.7; each becomes `ready` when its dependency merges. Round 1 CHANGES REQUESTED was fixed;
+  the delta re-check (new docs-reviewer, `BUDGET-OVERRIDE` R4 logged) PASS WITH MINOR, fixed, confirmed PASS.
+- **T-M3.1 done** (`a9ffa7f`, PR #268, DEC-212): lessons backend, student lessons API, students-list next lesson and default sort, prod
+  logging guard (T-M2.39 (a)). Gate PASS on `8bb6e57` (1104 s); G3 tier H: SEC APPROVED, QA PASS WITH MINOR, all findings fixed by the LC.
+  Evidence `evidence/T-M3.1/summary.md` (AC proofs, rulings D1–D8, G3 cost table, **PO-5 measurement**).
+- **T-M3.2 ready** (notes backend, tier H). Notes for it from T-M3.1 SEC are in its packet (`noteExcerpt` already `@TutorPrivate`,
+  `requireSessionOf` resolves RESCHEDULED). T-M3.3 got a bidi-isolation note for shown links (SEC S4-2).
 
 ## In flight / uncommitted
-- **PR #267**: G0 round 1 CHANGES REQUESTED at `f7685b2` (record `.claude/scratch/lc-records/T-M3.1-G0-round1.md`, local only: copy it into
-  `evidence/T-M3.1/review/` on the records branch later). **All S2/S3/S4 fixed** in the design, the six packets (T-M3.1 and T-M3.5 renamed:
-  `T-M3.1-lessons-backend.md`, `T-M3.5-workspace-lessons-notes.md`; new `T-M3.2-notes-backend.md`, `T-M3.7-student-lessons.md`), DEC-211
-  (1)–(13) (numbering shared with design §10), backlog and `progress.json`. Key choices: upcoming/history by lesson end (design §5.1),
-  `LessonRow` with `meetingUrl`/`location`, `lesson_scheduled_v` without a time filter (`:now` from the `Clock`), `IN_USE` reused,
-  `AccountApi.timeZoneOf` moved to T-M3.4 (only Today needs a zone), `lessonId` note filter → empty page (`notes` cannot call `lessons`).
-  Delta re-check by a new docs-reviewer (`BUDGET-OVERRIDE` logged, R4): PASS WITH MINOR at `9d62bf5` (S3-N1 T-M3.1 AC1 unknown student → 404;
-  S4 shortcut ledgers, `scope` 422, offline alert), fixed in `de5cee9`, confirmed **PASS** (records `.claude/scratch/lc-records/T-M3.1-G0-round2.md`).
-  **T-M3.1 ready.** Next: CI green, verdict comments, merge-gate.
+- **Records PR** `docs/T-M3.1-records`: reviewer records in `evidence/T-M3.1/review/` (G0 rounds, SEC, QA), DEC-212, statuses (T-M3.1 done,
+  T-M3.2 ready), `progress.json`, this handoff. Merge it (text-only CI, ~4 min), then cut `feature/T-M3.2-notes-backend` from `develop`.
+- **PO-5 asked** at the end of this session (one records PR per task instead of two): the measurement says a text-only PR now waits
+  3.2–3.8 min (baseline 16) and a records PR is ~6 min open to merge (baseline up to 39). Record the answer in a DEC.
+- Filed as backlog T-M2.40 (QA note, pre-existing): `DELETE /tutor/guardians/{gid}?version=abc` → 204.
 
 ## Next steps (in this order)
-1. **Device move**: complete (DEC-208): gate PASS on `ff34e13` (684 s), gitlab-sync OK. nvm's default is 26: run `nvm use 24.21.0` after `source ~/.nvm/nvm.sh`.
-2. **T-M2.26 packet**: done (PR #263, G0 PASS; tokens re-posted as `T-M2.26`: merge-gate takes the task ID from the branch, not `-packet`).
-3. **M3 cluster G0** (DEC-211): round 1 fixed (above); delta re-check by a new docs-reviewer (logged `BUDGET-OVERRIDE`, briefed with the
-   round 1 record); `DOCS-REVIEW T-M3.1: PASS` and `LC-APPROVED T-M3.1` as separate comments; merge-gate; set **T-M3.1** `ready` (the others
-   when their dependency merges, S3-11). Then T-M3.1 by the backend-implementer (tier H: SEC + QA at G3) and the **PO-5 measurement** on
-   it against the T-M2.22 baseline §2 and §6 (DEC-160 (7)).
-4. T-M2.39: items batched into the M3 packets (DEC-211); only (c) (UX-1 copy, the PO's call) remains.
-5. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
-   demo or write a DEC marking M2 done before then; M2 stays `awaiting_approval` and G5 `pending` (DEC-206). After M3's G5, one demo covers
-   M2 and M3; its DEC sets M2 `done`, G5 `pass`, the README row ✅ and the roadmap status done. **M3 has started (DEC-211)**; the `milestone`/`gates.G5`
-   objects move to M3, M2's open G5 stays as the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206): keep it, and name it in M3's G5 note.
+1. Merge the records PR (`DOCS`-only: a records review is not needed beyond check-docs; post `LC-APPROVED T-M3.1` after CI green, merge-gate).
+2. PO-5: record the PO's answer (DEC).
+3. **T-M3.2** by the backend-implementer on `feature/T-M3.2-notes-backend` (tier H: SEC + QA, one at a time); then T-M3.3, T-M3.4, T-M3.5,
+   T-M3.7 in order. A rule the code proves wrong → design + packets fixed by a delta review (DEC-211 (4)).
+4. T-M2.39: only (c) (UX-1 copy, the PO's call) remains.
+5. **M2 demo deferred (PO, chat 2026-11-26):** do **not** ask for it or write a DEC marking M2 done before M3's G5; one joint M2 + M3 review
+   after M3. M2's open G5 stays the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206).
 
 ## Pending PO decisions / actions
-- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)). PO-5 after the measurement (DEC-160 (7)).
+- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)). PO-5 asked 2026-12-09 after the measurement (DEC-160 (7)); answer pending.
 
 ## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without
