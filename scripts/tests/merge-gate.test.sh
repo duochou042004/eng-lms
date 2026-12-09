@@ -498,6 +498,7 @@ refused "a product PR with skipped markers" "check 'e2e-smoke' took the fast pat
 expect_output_contains "check 'container-build' took the fast path" "T-M2.23: the non-required heavy check needs a full run too"
 expect_output_not_contains "check 'docs-check'" "T-M2.23: docs-check needs no marker"
 expect_output_not_contains "check 'secrets-scan'" "T-M2.23: secrets-scan needs no marker"
+expect_output_contains "merge-gate: scope full; checks: 0 full, 5 fast-path" "T-M2.26: a refused PR still prints its scope line (read by ci-scope-report.sh)"
 prod; write_job 105 "Full run on develop" skipped
 refused "one skipped marker among full runs" "check 'e2e-smoke' took the fast path"
 prod; write_job 105 "Full run on feature/T-y" success

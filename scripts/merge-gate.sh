@@ -399,6 +399,8 @@ if ! ((DRY_RUN)); then
     || fail "run the merge from an up-to-date develop checkout: HEAD (${here:0:7}) is not $dev_ref (${want:0:7}); the gate and its allow-list must be develop's (git switch develop && git pull --ff-only)"
 fi
 
+# Printed before a refusal too, so ci-scope-report.sh can read it for merged PRs (T-M2.26 G0 S2-R1); output only.
+[[ -z "$scope_line" ]] || echo "merge-gate: $scope_line"
 if ((${#problems[@]})); then
   echo "merge-gate: REFUSED PR #$PR ($head → $base)" >&2
   printf '  - %s\n' "${problems[@]}" >&2
@@ -406,7 +408,6 @@ if ((${#problems[@]})); then
 fi
 
 echo "merge-gate: all gates passed for PR #$PR ($id: $head → $base @ ${head_oid:0:7})"
-echo "merge-gate: $scope_line"
 if ((DRY_RUN)); then
   echo "merge-gate: dry run — not merging"
   exit 0
