@@ -16,7 +16,7 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T10:03:02Z",
+  "updatedAt": "2026-12-09T10:08:03Z",
   "updatedBy": "lead-coordinator (device move 2, T-M2.26 packet)",
   "phase": {
     "id": "P1",
@@ -36,12 +36,12 @@
     "ownerRole": "LC",
     "branch": "chore/T-M2.26-ci-scope-enforce",
     "packet": "docs/tasks/T-M2.26-ci-scope-enforce.md",
-    "pr": null,
+    "pr": "265",
     "lastCommit": null,
     "startedAt": "2026-12-09T06:03:21Z",
     "nextSteps": [
-      "G3: resume the docs-reviewer with an adversarial brief; post DOCS-REVIEW T-M2.26 and LC-APPROVED T-M2.26 after CI green; merge-gate; then a records docs/ PR (review/docs.md)",
-      "After the merge: measure the first task after the switch against T-M2.22 baseline §2 and §6, then ask PO-5 (DEC-160 (7))"
+      "Fix G3 S3-1 (rollback flips three assertions: doc or tests) and S3-2 (report reads the ci-scope annotation for failed jobs; fixture; re-run shadow.md) per HANDOFF; gate once; resume reviewer (new session: BUDGET-OVERRIDE); CI green; comments; merge-gate; records PR",
+      "Then: PO-5 measurement on the first task after the switch (DEC-160 (7)); T-M2.39"
     ],
     "trace": [
       "DEC-158",
@@ -2088,6 +2088,11 @@
       "at": "2026-12-09T10:03:02Z",
       "actor": "lead-coordinator",
       "event": "T-M2.26: shadow report clean (92 PRs, 0 wrong/disagree/missed); mode enforce committed (DEC-209); in review."
+    },
+    {
+      "at": "2026-12-09T10:08:03Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 PR #265: G3 round 1 CHANGES REQUESTED (S3-1 rollback vs tests, S3-2 failed-job verdicts in the report; no bypass found). Session handed off at the context limit."
     }
   ]
 }
