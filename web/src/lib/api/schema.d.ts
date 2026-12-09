@@ -122,6 +122,40 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/student/lessons': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Own lessons: scope=upcoming (an array, ascending, the next 30 days) or scope=history (a page, newest first; page, size ≤ 100, default 20) */
+    get: operations['list_2']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/student/lessons/{lid}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** One own lesson; another student's or a RESCHEDULED one → 404 */
+    get: operations['get_4']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/tutor/guardians/{gid}': {
     parameters: {
       query?: never
@@ -133,11 +167,133 @@ export interface paths {
     put?: never
     post?: never
     /** Delete a guardian */
-    delete: operations['delete']
+    delete: operations['delete_1']
     options?: never
     head?: never
     /** Update a guardian; version required */
+    patch: operations['update_3']
+    trace?: never
+  }
+  '/api/v1/tutor/lessons': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** The schedule range [from, to) by startsAt (instants with an offset, at most 62 days); studentId optional; status repeatable, default all but RESCHEDULED */
+    get: operations['range']
+    put?: never
+    /** Schedule a lesson (SCHEDULED) */
+    post: operations['create_1']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/tutor/lessons/{lid}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** A lesson's detail */
+    get: operations['get_3']
+    put?: never
+    post?: never
+    /** Delete a SCHEDULED lesson nothing links to; version required */
+    delete: operations['delete']
+    options?: never
+    head?: never
+    /** Edit: schedule fields while SCHEDULED, record fields (title, summaryForStudent, attendanceNote) unless RESCHEDULED; version required */
     patch: operations['update_2']
+    trace?: never
+  }
+  '/api/v1/tutor/lessons/{lid}/absent': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** SCHEDULED → STUDENT_ABSENT */
+    post: operations['absent']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/tutor/lessons/{lid}/cancel': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** SCHEDULED → CANCELLED, with an optional reason (tutor only) */
+    post: operations['cancel']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/tutor/lessons/{lid}/complete': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** SCHEDULED → COMPLETED */
+    post: operations['complete']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/tutor/lessons/{lid}/reopen': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** COMPLETED, STUDENT_ABSENT or CANCELLED → SCHEDULED within 7 days of the status change */
+    post: operations['reopen']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/tutor/lessons/{lid}/reschedule': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** SCHEDULED → RESCHEDULED plus a new SCHEDULED copy at the new time; answers the copy */
+    post: operations['reschedule']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
     trace?: never
   }
   '/api/v1/tutor/settings': {
@@ -165,7 +321,7 @@ export interface paths {
       path?: never
       cookie?: never
     }
-    /** List students: q (accent-insensitive), status (repeatable; default ACTIVE, PAUSED), page, size, sort = fullName|createdAt[,asc|desc] */
+    /** List students: q (accent-insensitive), status (repeatable; default ACTIVE, PAUSED), page, size, sort = nextLesson (default; asc only: nulls last, then fullName) | fullName|createdAt[,asc|desc] */
     get: operations['list']
     put?: never
     /** Create a student with their STUDENT account (and guardians); the credentials are in this response only */
@@ -223,6 +379,23 @@ export interface paths {
     get: operations['get']
     /** Replace the learning profile (absent = cleared); version null creates it */
     put: operations['put']
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/tutor/students/{sid}/lessons': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** A student's lessons: scope=upcoming (an array, ascending, the next 30 days) or scope=history (a page, newest first; page, size ≤ 100, default 20) */
+    get: operations['studentLessons']
+    put?: never
     post?: never
     delete?: never
     options?: never
@@ -302,6 +475,12 @@ export interface paths {
 export type webhooks = Record<string, never>
 export interface components {
   schemas: {
+    CancelLessonRequest: {
+      /** @description Optional, 0-500 */
+      cancelReason?: string
+      /** Format: int64 */
+      version: number
+    }
     ChangePasswordRequest: {
       currentPassword: string
       newPassword: string
@@ -309,6 +488,21 @@ export interface components {
     ContactHandle: {
       label?: string
       value?: string
+    }
+    CreateLessonRequest: {
+      /** @description true: schedule even when it overlaps another SCHEDULED lesson */
+      allowOverlap?: boolean
+      /** Format: int32 */
+      durationMinutes: number
+      location?: string
+      meetingUrl?: string
+      /** @enum {string} */
+      mode: 'ONLINE' | 'OFFLINE'
+      /** @description An ISO-8601 date-time with an offset, e.g. 2026-12-15T09:00:00+07:00 */
+      startsAt: string
+      /** Format: uuid */
+      studentId: string
+      title?: string
     }
     CreateStudentRequest: {
       contactHandles?: components['schemas']['ContactHandle'][]
@@ -378,6 +572,60 @@ export interface components {
       version: number | null
       weaknesses: string[]
     }
+    LessonRow: {
+      /** Format: int32 */
+      durationMinutes: number
+      /** Format: uuid */
+      id: string
+      location: string | null
+      meetingUrl: string | null
+      /** @enum {string} */
+      mode: 'ONLINE' | 'OFFLINE'
+      /** Format: date-time */
+      startsAt: string
+      /** @enum {string} */
+      status: 'SCHEDULED' | 'COMPLETED' | 'STUDENT_ABSENT' | 'CANCELLED' | 'RESCHEDULED'
+      /** Format: uuid */
+      studentId: string
+      studentName: string
+      title: string | null
+    }
+    LessonView: {
+      attendanceNote: string | null
+      cancelReason: string | null
+      /** Format: date-time */
+      completedAt: string | null
+      deletable: boolean
+      /** Format: int32 */
+      durationMinutes: number
+      /** Format: uuid */
+      id: string
+      location: string | null
+      meetingUrl: string | null
+      /** @enum {string} */
+      mode: 'ONLINE' | 'OFFLINE'
+      /** @description The notes linked to the lesson: empty until T-M3.2 */
+      notes: unknown[]
+      /** Format: date-time */
+      reopenableUntil: string | null
+      /** Format: uuid */
+      rescheduledFromId: string | null
+      /** Format: uuid */
+      rescheduledToId: string | null
+      /** Format: date-time */
+      startsAt: string
+      /** @enum {string} */
+      status: 'SCHEDULED' | 'COMPLETED' | 'STUDENT_ABSENT' | 'CANCELLED' | 'RESCHEDULED'
+      /** Format: date-time */
+      statusChangedAt: string | null
+      /** Format: uuid */
+      studentId: string
+      studentName: string
+      summaryForStudent: string | null
+      title: string | null
+      /** Format: int64 */
+      version: number
+    }
     LoginRequest: {
       password: string
       rememberMe?: boolean
@@ -388,6 +636,12 @@ export interface components {
       locales: string[]
       name: string
       version: string
+    }
+    NextLesson: {
+      /** Format: uuid */
+      id: string
+      /** Format: date-time */
+      startsAt: string
     }
     PageResponseStudentRow: {
       items: components['schemas']['StudentRow'][]
@@ -450,12 +704,33 @@ export interface components {
       | 'USERNAME_TAKEN'
       | 'STALE_VERSION'
       | 'INVALID_STATE_TRANSITION'
+      | 'IN_USE'
+      | 'LESSON_OVERLAP'
       | 'REQUIRED'
       | 'TOO_LONG'
       | 'TOO_MANY'
       | 'INVALID_FORMAT'
       | 'INVALID_VALUE'
       | 'USERNAME_INVALID'
+    ReopenLessonRequest: {
+      allowOverlap?: boolean
+      /** Format: int64 */
+      version: number
+    }
+    RescheduleLessonRequest: {
+      allowOverlap?: boolean
+      /** Format: int32 */
+      durationMinutes?: number
+      location?: string
+      meetingUrl?: string
+      /** @enum {string} */
+      mode?: 'ONLINE' | 'OFFLINE'
+      /** @description An ISO-8601 date-time with an offset, e.g. 2026-12-15T09:00:00+07:00 */
+      startsAt: string
+      title?: string
+      /** Format: int64 */
+      version: number
+    }
     SessionResponse: {
       displayName: string | null
       locale: string
@@ -496,6 +771,65 @@ export interface components {
       fullName: string
       username: string
     }
+    StudentLessonResponse: {
+      /** Format: int32 */
+      durationMinutes: number
+      /** Format: uuid */
+      id: string
+      location: string | null
+      meetingUrl: string | null
+      /** @enum {string} */
+      mode: 'ONLINE' | 'OFFLINE'
+      /** Format: date-time */
+      startsAt: string
+      /** @enum {string} */
+      status: 'SCHEDULED' | 'COMPLETED' | 'STUDENT_ABSENT' | 'CANCELLED' | 'RESCHEDULED'
+      summaryForStudent: string | null
+      title: string | null
+    }
+    StudentLessonResponsePage: {
+      items: components['schemas']['StudentLessonResponse'][]
+      /** Format: int32 */
+      page: number
+      /** Format: int32 */
+      size: number
+      /** Format: int64 */
+      totalItems: number
+      /** Format: int32 */
+      totalPages: number
+    }
+    StudentLessonRow: {
+      /** Format: int32 */
+      durationMinutes: number
+      /** Format: uuid */
+      id: string
+      location: string | null
+      meetingUrl: string | null
+      /** @enum {string} */
+      mode: 'ONLINE' | 'OFFLINE'
+      /** @description The newest linked note's first 140 characters (T-M3.2) */
+      noteExcerpt: string | null
+      /** Format: date-time */
+      startsAt: string
+      /** @enum {string} */
+      status: 'SCHEDULED' | 'COMPLETED' | 'STUDENT_ABSENT' | 'CANCELLED' | 'RESCHEDULED'
+      /** Format: uuid */
+      studentId: string
+      studentName: string
+      summaryForStudent: string | null
+      title: string | null
+    }
+    StudentLessonRowPage: {
+      items: components['schemas']['StudentLessonRow'][]
+      /** Format: int32 */
+      page: number
+      /** Format: int32 */
+      size: number
+      /** Format: int64 */
+      totalItems: number
+      /** Format: int32 */
+      totalPages: number
+    }
     StudentResponse: {
       contactHandles: components['schemas']['ContactHandle'][]
       /** Format: date-time */
@@ -521,6 +855,8 @@ export interface components {
       fullName: string
       /** Format: uuid */
       id: string
+      /** @description The earliest SCHEDULED lesson not yet ended (T-M3.1) */
+      nextLesson: components['schemas']['NextLesson']
       phone: string | null
       /** @enum {string} */
       status: 'ACTIVE' | 'PAUSED' | 'ARCHIVED'
@@ -532,6 +868,22 @@ export interface components {
       notes?: string | null
       phone?: string | null
       relationship?: string | null
+      /** Format: int64 */
+      version: number
+    }
+    UpdateLessonRequest: {
+      allowOverlap?: boolean
+      attendanceNote?: string | null
+      /** Format: int32 */
+      durationMinutes?: number
+      location?: string | null
+      meetingUrl?: string | null
+      /** @enum {string} */
+      mode?: 'ONLINE' | 'OFFLINE'
+      /** @description An ISO-8601 date-time with an offset, e.g. 2026-12-15T09:00:00+07:00 */
+      startsAt?: string
+      summaryForStudent?: string | null
+      title?: string | null
       /** Format: int64 */
       version: number
     }
@@ -553,6 +905,10 @@ export interface components {
     }
     UsernameSuggestion: {
       username: string
+    }
+    VersionRequest: {
+      /** Format: int64 */
+      version: number
     }
   }
   responses: never
@@ -819,7 +1175,72 @@ export interface operations {
       }
     }
   }
-  delete: {
+  list_2: {
+    parameters: {
+      query?: {
+        scope?: string
+        page?: number
+        size?: number
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description upcoming: StudentLessonResponse[]; history: a page */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            components['schemas']['StudentLessonResponse'][] | components['schemas']['StudentLessonResponsePage']
+        }
+      }
+      /** @description VALIDATION_FAILED: scope, page or size */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  get_4: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The lesson */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['StudentLessonResponse']
+        }
+      }
+      /** @description NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  delete_1: {
     parameters: {
       query?: never
       header?: never
@@ -848,7 +1269,7 @@ export interface operations {
       }
     }
   }
-  update_2: {
+  update_3: {
     parameters: {
       query?: never
       header?: never
@@ -882,6 +1303,417 @@ export interface operations {
         }
       }
       /** @description STALE_VERSION */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED with field codes */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  range: {
+    parameters: {
+      query?: {
+        from?: string
+        to?: string
+        studentId?: string
+        status?: string[]
+      }
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The lessons, ordered by startsAt */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonRow'][]
+        }
+      }
+      /** @description NOT_FOUND: unknown studentId */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED: from, to (REQUIRED, INVALID_FORMAT, INVALID_VALUE) or status */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  create_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateLessonRequest']
+      }
+    }
+    responses: {
+      /** @description Created; Location names the lesson */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonView']
+        }
+      }
+      /** @description NOT_FOUND: unknown studentId */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description LESSON_OVERLAP with overlaps[] (resend with allowOverlap: true) */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED with field codes */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  get_3: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description The lesson */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonView']
+        }
+      }
+      /** @description NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  delete: {
+    parameters: {
+      query?: {
+        version?: number
+      }
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description STALE_VERSION, INVALID_STATE_TRANSITION or IN_USE */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED: version */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  update_2: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateLessonRequest']
+      }
+    }
+    responses: {
+      /** @description The updated lesson */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonView']
+        }
+      }
+      /** @description NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description STALE_VERSION, INVALID_STATE_TRANSITION or LESSON_OVERLAP */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED with field codes (studentId: INVALID_VALUE) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  absent: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionRequest']
+      }
+    }
+    responses: {
+      /** @description The lesson */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonView']
+        }
+      }
+      /** @description STALE_VERSION or INVALID_STATE_TRANSITION */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  cancel: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CancelLessonRequest']
+      }
+    }
+    responses: {
+      /** @description The lesson */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonView']
+        }
+      }
+      /** @description STALE_VERSION or INVALID_STATE_TRANSITION */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  complete: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['VersionRequest']
+      }
+    }
+    responses: {
+      /** @description The lesson */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonView']
+        }
+      }
+      /** @description STALE_VERSION or INVALID_STATE_TRANSITION */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  reopen: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['ReopenLessonRequest']
+      }
+    }
+    responses: {
+      /** @description The lesson */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonView']
+        }
+      }
+      /** @description STALE_VERSION, INVALID_STATE_TRANSITION or LESSON_OVERLAP */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  reschedule: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['RescheduleLessonRequest']
+      }
+    }
+    responses: {
+      /** @description The new lesson; Location names it */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['LessonView']
+        }
+      }
+      /** @description STALE_VERSION, INVALID_STATE_TRANSITION or LESSON_OVERLAP */
       409: {
         headers: {
           [name: string]: unknown
@@ -1273,6 +2105,51 @@ export interface operations {
         }
       }
       /** @description VALIDATION_FAILED with field codes */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  studentLessons: {
+    parameters: {
+      query?: {
+        scope?: string
+        page?: number
+        size?: number
+      }
+      header?: never
+      path: {
+        sid: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description upcoming: StudentLessonRow[]; history: a page of StudentLessonRow */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json':
+            components['schemas']['StudentLessonRow'][] | components['schemas']['StudentLessonRowPage']
+        }
+      }
+      /** @description NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED: scope, page or size */
       422: {
         headers: {
           [name: string]: unknown

@@ -62,6 +62,7 @@ in at most 5 steps, opens a lesson, edits it and moves it through its states, al
   first button follows.
 - Layering: confirmations use `ui/ConfirmDialog`; on < 768 px the reschedule form opens as `ui/Sheet`; toasts only for success, never errors.
 - Validation: validation-rules "lessons" (T-M3.1 rows); errors in `ErrorSummary` + field messages; `meetingUrl` `http`/`https` only.
+- A shown meeting link or free text sits in a bidi-isolated element (`dir="auto"` or `<bdi>`; T-M3.1 SEC S4-2).
 - Copy (vi verbs): Lên lịch (Schedule), Lưu (Save), Hoàn thành (Complete), Vắng mặt (Mark absent), Hủy buổi (Cancel lesson),
   Dời lịch (Reschedule), Mở lại (Reopen), Xóa (Delete), Vào lớp (Join), Vẫn lên lịch (Schedule anyway), Đổi giờ (Change time).
 - Every value is shown in the account time zone; the page shows the zone name once when it differs from the browser's.

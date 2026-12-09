@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | ready (G0 PASS with the cluster: round 1 CHANGES REQUESTED, delta re-check PASS, DEC-211) |
+| Status | in_progress (G0 PASS with the cluster: round 1 CHANGES REQUESTED, delta re-check PASS, DEC-211) |
 | Owner role | BE |
 | Branch | `feature/T-M3.1-lessons-backend` (from `develop`); this packet on `docs/T-M3.1-m3-cluster-packets` |
 | Depends on | M2 code (merged); the shared design `docs/03-architecture/m3-schedule-design.md` (this PR) |

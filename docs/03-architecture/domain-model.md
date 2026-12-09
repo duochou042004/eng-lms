@@ -82,6 +82,13 @@ SCHEDULED ──complete──► COMPLETED ──reopen (≤7 days)──► SC
     └─reschedule─► RESCHEDULED (+ new SCHEDULED session, linked via rescheduledToId; terminal)
 ```
 
+**As built (T-M3.1):** `lessons.internal.domain.Lesson` enforces the m3-schedule-design §4 table (every refused cell → 409
+`INVALID_STATE_TRANSITION` with a `detail` naming the state; table-driven `LessonTransitionsTest`): complete, absent, cancel and
+reschedule only from SCHEDULED (complete also before the start, `completed_at = now`); reopen of COMPLETED, STUDENT_ABSENT, CANCELLED within
+7 days of `status_changed_at` (6 d 23 h reopens, 7 d 1 min is refused; clears `completed_at` and `cancel_reason`); schedule fields only while
+SCHEDULED, record fields (`title`, `summaryForStudent`, `attendanceNote`) in every state but RESCHEDULED; delete only SCHEDULED and unlinked.
+The service adds the archived-student refusals, the delete links (`IN_USE`) and the overlap warning; `version` on every command.
+
 ### 4.3 StudentActivity (work item)
 
 ```text

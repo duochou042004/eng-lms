@@ -132,7 +132,10 @@ public final class IsolationWorld {
 		return Set.copyOf(identifiersOfB);
 	}
 
-	/** Replaces each {@code {key}} of a sample path with A's resource of that key. */
+	/**
+	 * Replaces each {@code {key}} of a sample path or body with A's resource of that key (bodies since T-M3.1: a JSON
+	 * object's own braces never match, a key is a bare word in braces).
+	 */
 	public String resolve(String path) {
 		Matcher matcher = VARIABLE.matcher(path);
 		StringBuilder resolved = new StringBuilder();

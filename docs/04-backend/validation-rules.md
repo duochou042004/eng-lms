@@ -91,11 +91,20 @@ three properties → 422 `REQUIRED` on `displayName`. Every problem is reported 
 
 | Field | Rule |
 |---|---|
-| startsAt | required. A new lesson more than 1 year in the past or future → 422 |
-| durationMinutes | 5–600 |
-| mode ONLINE | `meetingUrl` optional but must be a valid URL if present |
-| mode OFFLINE | `location` 0–200 |
-| transition | per domain-model §4.2; the reopen window is 7 days |
+| startsAt | required (`REQUIRED`); an ISO-8601 instant **with an offset**, else `INVALID_FORMAT` (m3-schedule-design §3; bound as a string, never 400); a new or moved lesson's (create, reschedule, a PATCH changing it) within one year before or after now, else `INVALID_VALUE` (as built T-M3.1) |
+| durationMinutes | 5–600 (`INVALID_VALUE`; missing `REQUIRED`) |
+| mode | `ONLINE` or `OFFLINE` (`INVALID_VALUE`; missing `REQUIRED`) |
+| title | text 0–200 (`TOO_LONG`) |
+| meetingUrl | the Common "URL" rule: `http`/`https` with a host (`INVALID_FORMAT`), ≤ 2,048 (`TOO_LONG`) |
+| location | text 0–200 |
+| mode fields | after merging the body with the stored values, `meetingUrl` set on an OFFLINE lesson or `location` on an ONLINE one → `INVALID_VALUE` on that field; a PATCH or reschedule that changes `mode` clears the other mode's stored field (design §4; the DB check `ck_lesson_session__mode_fields` never fires from the API) |
+| studentId | create: required, an unknown student → 404, an ARCHIVED one → `INVALID_VALUE`; PATCH: any value → `INVALID_VALUE` (a lesson's student never changes) |
+| cancelReason | text 0–500 |
+| attendanceNote | text 0–2,000 (tutor-private) |
+| summaryForStudent | text 0–5,000 (plain text; shown to the student only when COMPLETED) |
+| range `from` / `to` | both required (`REQUIRED`), with an offset (`INVALID_FORMAT`); `to ≤ from` or more than 62 days → `INVALID_VALUE` on `to`; a bound more than 10 years from now → `INVALID_VALUE` on that bound; `status` values → `INVALID_VALUE` |
+| `scope` (per-student lists) | required (`REQUIRED`), `upcoming` or `history` (`INVALID_VALUE`); `page` ≥ 0, `size` 1–100 (default 20) |
+| transition | per domain-model §4.2 and m3-schedule-design §4; the reopen window is 7 days from `statusChangedAt` (server `Clock`) |
 | wrap-up | status ∈ {COMPLETED, STUDENT_ABSENT, CANCELLED}; homework `dueAt` > now; next lesson validated like a new lesson |
 
 ## questions

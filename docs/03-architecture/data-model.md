@@ -17,7 +17,7 @@
 | Tags | `tags text[] NOT NULL DEFAULT '{}'`, normalised (trimmed, deduplicated case-insensitively) in code; GIN index |
 | Ordering | `position integer NOT NULL`, `UNIQUE (parent_id, position) DEFERRABLE INITIALLY DEFERRED` |
 | Deletion | **Archive, not soft delete** (ADR-0011): `archived_at timestamptz NULL` on library content. Hard delete only when unreferenced (`ON DELETE RESTRICT`). Children within an aggregate use `ON DELETE CASCADE` |
-| Cross-module FK | Allowed for integrity (DEC-024); queries do not join across modules (except the read-only views owned by progress and dashboard) |
+| Cross-module FK | Allowed for integrity (DEC-024); queries do not join across modules (except the read-only views owned by progress and dashboard, and lessons' `lesson_scheduled_v`, which the `students` list query reads: DEC-211 (6), T-M3.1) |
 | Extensions | `CREATE EXTENSION IF NOT EXISTS unaccent; CREATE EXTENSION IF NOT EXISTS pg_trgm;` in V1 (requires the owner role; documented in deployment.md) |
 
 ## 2. Tables
@@ -154,6 +154,19 @@ lesson_session ( id uuid PK, student_id uuid NOT NULL REFERENCES student ON DELE
 lesson_session_material ( lesson_session_id ... ON DELETE CASCADE, material_id REFERENCES material ON DELETE RESTRICT, position, PK )
 idempotency_record ( key text PK, scope text NOT NULL, user_id uuid NOT NULL, response_hash text, response_body jsonb, created_at timestamptz ) -- purged after 24 h
 ```
+As built (T-M3.1, `V202612090001__lessons_lesson_session.sql`, m3-schedule-design §2): `lesson_session` as above **without**
+`source_template_id` (M4, with `lesson_template`); `mode` `NOT NULL`; `pk_lesson_session`, `fk_lesson_session__student_id` (`ON DELETE
+CASCADE`), `fk_lesson_session__rescheduled_to_id` (`ON DELETE SET NULL`; never fires through the API: a reschedule target cannot be deleted),
+`ck_lesson_session__duration_minutes` (5–600), `ck_lesson_session__mode`, `ck_lesson_session__status`, `ck_lesson_session__mode_fields`
+(OFFLINE ⇒ no `meeting_url`, ONLINE ⇒ no `location`), `ck_lesson_session__completed_at` (`completed_at IS NOT NULL` ⇔ COMPLETED),
+`ck_lesson_session__rescheduled` (RESCHEDULED ⇒ `rescheduled_to_id IS NOT NULL`); indexes `ix_lesson_session__starts_at`,
+`ix_lesson_session__student_id_starts_at` (`(student_id, starts_at)`, scanned both ways), `ix_lesson_session__status_starts_at` and
+`ux_lesson_session__rescheduled_to_id` (one original per copy; the delete-link lookup). `body_html` exists with no API field in M3 (DEC-211
+(10)). `created_by`/`updated_by` hold the tutor's user ID. No `lesson_session_material`, no `idempotency_record` (M4, M5).
+Read-only view **`lesson_scheduled_v (student_id, lesson_id, starts_at, ends_at)`**: every SCHEDULED lesson, `ends_at = starts_at +
+duration_minutes * interval '1 minute'`, no time filter. Owned by `lessons`; read only by the `students` list query (`StudentListQuery`: a
+`LEFT JOIN LATERAL` picking per student the row with the smallest `starts_at` whose `ends_at > :now`, `:now` from the `Clock`), the one
+exception DEC-211 (6) adds to "no cross-module joins".
 
 ### notes
 ```sql
@@ -239,6 +252,7 @@ a server fault (500), never re-created. `extension_state` arrives with M6.
 | Temporary password (not stored in plain text) | Secret | Shown once in the create or reset response, sent with `Cache-Control: no-store`, never logged |
 | `student.email`, `phone`, `contact_handles`, `search_text`, `student_guardian.*` | Personal data (possibly of minors) | Tutor-only DTOs (`search_text` in none); excluded from logs; part of export and delete (OQ-07). Guardians (T-M2.9): tutor-only DTOs, no `toString` of values, `SECRET-*` markers in the isolation world; not in `search_text` |
 | `student.note` | Tutor-private | Tutor DTO only; the isolation world puts a `SECRET-*` marker in it (T-M2.3) |
+| `lesson_session.cancel_reason`, `attendance_note`, `body_html` | Tutor-private | Tutor DTOs only (`LessonView`; `@TutorPrivate` on the entity fields and the view's components); never in `StudentLessonResponse`; the isolation world puts `SECRET-*` markers in all three (T-M3.1). `summary_for_student` is the student-visible record, shown to the student only when COMPLETED |
 | `student_learning_profile.*`, `teacher_note.body`, `plan_item.tutor_notes` | Tutor-private | Never mapped to student DTOs (NFR-SEC-02); the learning-profile types are `@TutorPrivate` and the isolation world puts `SECRET-*` markers in every profile text field (T-M2.9) |
 | `question.content` / snapshot answer keys | Answer secrets until release | Redacted by the type handler for the student audience |
 | `audit_event.ip`, `user_agent` | Personal data | 1-year retention job (daily, T-M2.1) |
@@ -261,6 +275,7 @@ a server fault (500), never re-created. `extension_state` arrives with M6.
   backfill, no seed data) and `V202610090002__identity_credential_stamp.sql` (`user_account.credential_stamp bigint NOT NULL DEFAULT 0`; existing rows 0).
 - T-M2.35: `V202611250001__settings_workspace.sql` (`app.workspace_setting`, `pk_workspace_setting`, §2 as-built note) with its one structural
   row `workspace` (not domain content, coding-agent-rules §7).
+- T-M3.1: `V202612090001__lessons_lesson_session.sql` (`app.lesson_session` and the view `app.lesson_scheduled_v`, §2 as-built note). No seed data.
 - **No domain seed data** in migrations: no folders, no metrics, no tags. Dev/test fixtures live in `backend/src/test/resources/fixtures` and `scripts/seed-dev`.
 - Applied migrations are never edited. Destructive changes use expand → migrate → contract across two releases.
 - A snapshot schema change bumps `snapshot_schema_version`. Readers must support every version ever written (with an upcaster in `activities.internal.domain.snapshot`).

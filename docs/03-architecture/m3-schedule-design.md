@@ -53,7 +53,8 @@ milestone that creates the target, expand-only):
   `AccountApi.timeZoneOf(UUID userId)` (identity, added by T-M3.4; the stored `ZoneId`, default `Asia/Ho_Chi_Minh`). The "30 days" of the
   upcoming lists (§5, §6) is the instant range `[now, now + 30 days)`; no zone is needed.
 - Range queries are half-open `[from, to)`: a missing bound → 422 code `REQUIRED`; `to ≤ from` or a span over 62 days → 422 code
-  `INVALID_VALUE`; `errors[].field` = `from`|`to` (api-conventions §4/§5). The week and month views ask for their visible range in the account zone.
+  `INVALID_VALUE`; a bound more than 10 years from now → `INVALID_VALUE` on that bound (as built T-M3.1, SEC S4-3);
+  `errors[].field` = `from`|`to` (api-conventions §4/§5). The week and month views ask for their visible range in the account zone.
 - Validation (validation-rules "lessons"): a **new or moved** lesson's `startsAt` within one year before or after now.
 
 ## 4. Lesson state machine (domain-model §4.2, as API rules)

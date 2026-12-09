@@ -40,6 +40,8 @@ messaging. 3. Mandatory setup? None: one migration. 4. Weekly use? Every lesson.
   No other kept assertion covers notes.
 - **Shortcut ledger:** `grep -rnE '(shortcut|ponytail):'` over the area this packet touches before starting; report any marker this work fires.
 - Dependencies (module-boundaries): `notes` → `students`, `shared` **only**; `lessons` → `notes` (added here). The Modulith test must pass.
+- From T-M3.1 SEC (S4-4): `StudentLessonRow.noteExcerpt` is already `@TutorPrivate`; `LessonsApi.requireSessionOf` resolves RESCHEDULED
+  lessons too: fine for the tutor path here, a student-path caller must filter that status.
 - Packages follow `students`. Hard delete (DEC-211 (9)); `version` on `teacher_note`, stale → 409 `STALE_VERSION`.
 - `lessonId` filter: `notes` must not depend on `lessons`, so the filter only matches this student's notes: an unknown lesson or
   another student's lesson gives an **empty page** (no existence leak, no 404 path). The lesson-owner 404 lives in `lessons`
