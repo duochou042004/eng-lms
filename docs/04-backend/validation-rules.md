@@ -102,7 +102,7 @@ three properties → 422 `REQUIRED` on `displayName`. Every problem is reported 
 | cancelReason | text 0–500 |
 | attendanceNote | text 0–2,000 (tutor-private) |
 | summaryForStudent | text 0–5,000 (plain text; shown to the student only when COMPLETED) |
-| range `from` / `to` | both required (`REQUIRED`), with an offset (`INVALID_FORMAT`); `to ≤ from` or more than 62 days → `INVALID_VALUE` on `to`; `status` values → `INVALID_VALUE` |
+| range `from` / `to` | both required (`REQUIRED`), with an offset (`INVALID_FORMAT`); `to ≤ from` or more than 62 days → `INVALID_VALUE` on `to`; a bound more than 10 years from now → `INVALID_VALUE` on that bound; `status` values → `INVALID_VALUE` |
 | `scope` (per-student lists) | required (`REQUIRED`), `upcoming` or `history` (`INVALID_VALUE`); `page` ≥ 0, `size` 1–100 (default 20) |
 | transition | per domain-model §4.2 and m3-schedule-design §4; the reopen window is 7 days from `statusChangedAt` (server `Clock`) |
 | wrap-up | status ∈ {COMPLETED, STUDENT_ABSENT, CANCELLED}; homework `dueAt` > now; next lesson validated like a new lesson |
