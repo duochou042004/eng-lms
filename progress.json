@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T15:17:58Z",
-  "updatedBy": "lead-coordinator (M3 cluster G0 PASS)",
+  "updatedAt": "2026-12-09T16:14:52Z",
+  "updatedBy": "lead-coordinator (T-M3.1 implementation)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,16 +32,16 @@
   "currentTask": {
     "id": "T-M3.1",
     "title": "Lessons backend (T-M2.39 (a))",
-    "status": "ready",
+    "status": "in_progress",
     "ownerRole": "BE",
-    "branch": "docs/T-M3.1-m3-cluster-packets",
+    "branch": "feature/T-M3.1-lessons-backend",
     "packet": "docs/tasks/T-M3.1-lessons-backend.md",
-    "pr": "267",
-    "lastCommit": null,
-    "startedAt": null,
+    "pr": null,
+    "lastCommit": "679516b",
+    "startedAt": "2026-12-09T15:22:39Z",
     "nextSteps": [
-      "PR #267: G0 PASS (delta re-check); CI green, DOCS-REVIEW and LC-APPROVED comments, merge-gate",
-      "Then T-M3.1 by the backend-implementer on feature/T-M3.1-lessons-backend (tier H: SEC + QA); PO-5 measurement on it (DEC-160 (7))"
+      "PR open, CI; G3 tier H: SEC (security-reviewer) then QA (API-level), one at a time",
+      "PO-5 measurement vs T-M2.22 baseline §2 and §6; ask the PO PO-5 (DEC-160 (7))"
     ],
     "trace": [
       "DEC-097",
@@ -2149,6 +2149,11 @@
       "at": "2026-12-09T15:17:58Z",
       "actor": "lead-coordinator",
       "event": "M3 cluster G0 PASS: delta re-check (new docs-reviewer, BUDGET-OVERRIDE R4) PASS WITH MINOR at 9d62bf5 (S3-N1 AC1 404, 3 S4), fixed in de5cee9, confirmed PASS by the same agent. T-M3.1 ready; the others when their dependency merges."
+    },
+    {
+      "at": "2026-12-09T16:14:52Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.1 implemented by the backend-implementer (716e407, f1d24ec, 679516b; gate PASS 1110 s on f1d24ec; ~51 min, 352,610 tokens); LC rulings D1-D8 accepted (evidence/T-M3.1/summary.md). G3 next."
     }
   ]
 }
