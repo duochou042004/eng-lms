@@ -7,7 +7,7 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo def
 - **New device** (DEC-207): Debian 13, clone `/home/deb/Projects/eng-lms`. Done: `podman.socket` enabled, `gitlab` remote added, `.env` from
   `.env.example` with a fresh dev-only password, `check-docs` PASS, `scripts/tests/run-all.sh` PASS. JDK 25.0.5.1, Podman 5.4.2, gh 2.106.1,
   glab 1.136.0 authenticated, credential helpers set.
-- **T-M2.26 packet** drafted (`docs/tasks/T-M2.26-ci-scope-enforce.md`, tier L): shadow report over the 91 PRs since `d2db003` with a
+- **T-M2.26 packet** ready (G0, PR #263) (`docs/tasks/T-M2.26-ci-scope-enforce.md`, tier L): shadow report over the 91 PRs since `d2db003` with a
   read-only `scripts/ci-scope-report.sh`, two GitHub probes on one throwaway PR (PO OK first), then `scripts/ci-scope.mode` → `enforce`.
 - The agent ledger and `.claude/scratch/lc-records/` start empty on this device (lost with the old one, as foreseen).
 
