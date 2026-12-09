@@ -1,6 +1,6 @@
-# Handoff — 2026-12-09 (T-M3.1 merged; records PR, then T-M3.2)
+# Handoff — 2026-12-09 (PO-5 recorded; T-M3.2 next in a new session)
 
-Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.2** (ready) · Last merge on `develop`: `a9ffa7f` (T-M3.1, PR #268)
+Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.2** (ready) · Last merge on `develop`: `755dc02` (T-M3.1 records, PR #269)
 · Next: T-M3.2 in a new session (fresh subagent budget)
 
 ## Where we are
