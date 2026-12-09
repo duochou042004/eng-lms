@@ -39,7 +39,7 @@ is() { # <fast-path|full> <description> [VAR=value...]: PR mode on the current f
 
 echo " AC1: the text-only diff (through the PR mode)"
 pr_fixture 'echo b >>docs/a.md';                         is fast-path "a changed docs/a.md"
-expect_output_contains "mode=shadow" "the default mode is shadow"
+expect_output_contains "mode=enforce" "the default mode comes from the committed file (enforce, T-M2.26); shadow is tested through CI_SCOPE_MODE_FILE below"
 pr_fixture 'mkdir -p evidence/T-x; echo s >evidence/T-x/shot.txt';              is fast-path "an added evidence file"
 pr_fixture 'echo "{\"a\":1}" >progress.json';            is fast-path "a changed progress.json"
 pr_fixture 'echo b >>README.md';                         is fast-path "a changed root README.md"
@@ -123,15 +123,16 @@ mode_case ' enforce\n' full "enforce after a space"
 mode_case 'enforce\n' fast-path "exactly enforce with a final newline"
 mode_case 'enforce' fast-path "exactly enforce without a newline"
 scope pr CI_SCOPE_MODE_FILE="$tmp/no-such-mode" >/dev/null; out_is "scope=full" "a missing mode file: scope=full"
-pr_fixture 'echo b >>docs/a.md'; printf 'enforce\n' >"$tmp/mode"
-scope pr CI_SCOPE_MODE_FILE="$tmp/mode" GITHUB_ACTIONS=true >/dev/null; out_is "scope=full" "on a runner the mode-file override is ignored (G3 G-3): scope=full"
+pr_fixture 'echo b >>docs/a.md'; printf 'shadow\n' >"$tmp/mode"
+scope pr CI_SCOPE_MODE_FILE="$tmp/mode" GITHUB_ACTIONS=true >/dev/null; out_is "scope=fast-path" "on a runner the mode-file override is ignored (G3 G-3): the committed enforce wins, scope=fast-path"
+scope pr CI_SCOPE_MODE_FILE="$tmp/mode" >/dev/null; out_is "scope=full" "(control) off a runner the shadow override works: scope=full"
 printf '^web/\n' >"$tmp/wide.paths"; pr_fixture 'echo b >>web/src/a.ts'
 scope pr CI_SCOPE_ALLOW_FILE="$tmp/wide.paths" GITHUB_ACTIONS=true >/dev/null; out_is "verdict=full" "on a runner the allow-list override is ignored: verdict=full"
 scope pr CI_SCOPE_ALLOW_FILE="$tmp/wide.paths" >/dev/null; out_is "verdict=fast-path" "(control) off a runner the override works, so the two cases above test the guard"
 pr_fixture 'echo b >>docs/a.md'
 pr_fixture 'echo b >>web/src/a.ts'; printf 'enforce\n' >"$tmp/mode"; scope pr CI_SCOPE_MODE_FILE="$tmp/mode" >/dev/null
 out_is "scope=full" "enforce mode with a full verdict: scope=full"; out_is "verdict=full" "enforce mode with a full verdict: verdict=full"
-LAST_OUTPUT=$(cat "$ROOT/scripts/ci-scope.mode"); expect_output_contains "shadow" "the committed mode file holds shadow (T-M2.26 switches it)"
+LAST_OUTPUT=$(cat "$ROOT/scripts/ci-scope.mode"); expect_output_contains "enforce" "the committed mode file holds enforce (T-M2.26, DEC-209)"
 [[ "$(grep -vcE '^(#|$)' "$ROOT/scripts/ci-text-only.paths")" == 4 ]] && grep -qxF '^docs/' "$ROOT/scripts/ci-text-only.paths" && grep -qxF '^evidence/' "$ROOT/scripts/ci-text-only.paths" \
   && grep -qxF '^progress\.json$' "$ROOT/scripts/ci-text-only.paths" && grep -qxF '^[^/]+\.md$' "$ROOT/scripts/ci-text-only.paths" \
   && { PASS_COUNT=$((PASS_COUNT + 1)); echo "  ok   - the allow-list holds exactly its four lines (never widened without a PO decision)"; } \
