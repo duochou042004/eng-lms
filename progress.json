@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T17:18:30Z",
-  "updatedBy": "lead-coordinator (T-M3.1 records)",
+  "updatedAt": "2026-12-09T17:26:58Z",
+  "updatedBy": "lead-coordinator (PO-5 recorded)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -40,8 +40,8 @@
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "Records PR docs/T-M3.1-records merges first",
-      "T-M3.2 by the backend-implementer (tier H: SEC + QA at G3)"
+      "T-M3.2 by the backend-implementer on feature/T-M3.2-notes-backend (tier H: SEC + QA at G3), in a new session (this session used 4 of 6 subagents)",
+      "After merge: one records PR (DEC-213)"
     ],
     "trace": [
       "DEC-211",
@@ -1088,6 +1088,13 @@
       "status": "approved",
       "at": "2026-12-09T14:27:33Z",
       "ref": "DEC-211"
+    },
+    {
+      "what": "PO-5: one records PR per task (DEC-158 PO-5, after the DEC-160 (7) measurement)",
+      "by": "PO",
+      "status": "approved",
+      "at": "2026-12-09T17:26:58Z",
+      "ref": "DEC-213"
     }
   ],
   "environment": {
@@ -2170,6 +2177,11 @@
       "at": "2026-12-09T17:18:30Z",
       "actor": "lead-coordinator",
       "event": "T-M3.1 merged as a9ffa7f (PR #268, merge-gate, head 79a18b1, CI 7/7: 5 full); DEC-212. T-M3.2 ready. PO-5 question to the PO (measurement in evidence/T-M3.1/summary.md)."
+    },
+    {
+      "at": "2026-12-09T17:26:58Z",
+      "actor": "lead-coordinator",
+      "event": "PO-5 answered by the PO (\"One records PR\"): one docs/<task>-records PR per task (DEC-213; quality-gates G4)."
     }
   ]
 }
