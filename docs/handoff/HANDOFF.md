@@ -191,8 +191,10 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo def
   "the first page" break as it grows (`students.spec.ts:2252` failed at 468 active, DEC-162). Purged on the PO's ruling 2026-11-12;
   never purge again without one. T-M2.25 gives local E2E its own database per run.
 - **merge-gate step 6 (T-M2.23):** a real merge runs only from a checkout whose `HEAD` is `origin/develop`
-  (`git switch develop && git pull --ff-only` first); a dry run works anywhere. In shadow mode a text-only PR prints
-  `scope text-only; checks: 0 full, 5 fast-path` (the heavy jobs still ran in full; only their marker was skipped).
+  (`git switch develop && git pull --ff-only` first); a dry run works anywhere. A text-only PR prints
+  `scope text-only; checks: 0 full, 5 fast-path`. **Since T-M2.26 (`enforce`, DEC-209) its heavy jobs really skip their heavy steps**
+  (green in about a minute): expected, not a fault. merge-gate prints its scope line before a refusal too; on a merged PR its compare
+  call 404s, so `ci-scope-report.sh` runs it through a `GH_BIN` wrapper that answers only that call.
 - **API-limit pauses** can stop a subagent mid-run and empty the session scratchpad under `/tmp`: keep runners and raw results in
   `.claude/scratch/lc-records/`; before resuming, check `git status`, `git log`, the newest `evidence/<task>/gate-*.log`, `podman ps`
   and `pgrep -af 'java -jar'` (the VSCode Java language server is not ours), then resume with SendMessage (it keeps its context).

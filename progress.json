@@ -16,7 +16,7 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T06:03:21Z",
+  "updatedAt": "2026-12-09T10:03:02Z",
   "updatedBy": "lead-coordinator (device move 2, T-M2.26 packet)",
   "phase": {
     "id": "P1",
@@ -32,7 +32,7 @@
   "currentTask": {
     "id": "T-M2.26",
     "title": "Switch the CI scope on (after at least 10 shadow PRs; DEC-158 PO-1, PO-2)",
-    "status": "in_progress",
+    "status": "in_review",
     "ownerRole": "LC",
     "branch": "chore/T-M2.26-ci-scope-enforce",
     "packet": "docs/tasks/T-M2.26-ci-scope-enforce.md",
@@ -40,15 +40,16 @@
     "lastCommit": null,
     "startedAt": "2026-12-09T06:03:21Z",
     "nextSteps": [
-      "Shadow report: scripts/ci-scope-report.sh + fixture test (AC2), evidence/T-M2.26/shadow.md (AC3)",
-      "merge-gate scope-line echo move + test; ci-scope.test.sh :42/:127/:134; mode enforce last (AC4-AC6)"
+      "G3: resume the docs-reviewer with an adversarial brief; post DOCS-REVIEW T-M2.26 and LC-APPROVED T-M2.26 after CI green; merge-gate; then a records docs/ PR (review/docs.md)",
+      "After the merge: measure the first task after the switch against T-M2.22 baseline §2 and §6, then ask PO-5 (DEC-160 (7))"
     ],
     "trace": [
       "DEC-158",
       "DEC-160",
       "DEC-205",
       "DEC-207",
-      "DEC-208"
+      "DEC-208",
+      "DEC-209"
     ]
   },
   "nextTask": {
@@ -2082,6 +2083,11 @@
       "at": "2026-12-09T06:03:21Z",
       "actor": "lead-coordinator",
       "event": "T-M2.26 started: probes P1, P2 on throwaway PR #264 (PO OK), both as assumed; PR closed unmerged, branches deleted (evidence/T-M2.26/probes.md)."
+    },
+    {
+      "at": "2026-12-09T10:03:02Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26: shadow report clean (92 PRs, 0 wrong/disagree/missed); mode enforce committed (DEC-209); in review."
     }
   ]
 }
