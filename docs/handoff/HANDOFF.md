@@ -1,7 +1,7 @@
 # Handoff — 2026-12-09 (T-M3.1 merged; records PR, then T-M3.2)
 
 Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.2** (ready) · Last merge on `develop`: `a9ffa7f` (T-M3.1, PR #268)
-· Next: merge the T-M3.1 records PR, ask the PO PO-5, then T-M3.2
+· Next: merge the T-M3.1 records PR, then T-M3.2 (PO-5 asked; answer pending)
 
 ## Where we are
 - **M3 cluster G0 PASS** (PR #267 → `c61a5f9`, DEC-211): design `docs/03-architecture/m3-schedule-design.md`, six packets, linear order
@@ -18,7 +18,7 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
   T-M3.2 ready), `progress.json`, this handoff. Merge it (text-only CI, ~4 min), then cut `feature/T-M3.2-notes-backend` from `develop`.
 - **PO-5 asked** at the end of this session (one records PR per task instead of two): the measurement says a text-only PR now waits
   3.2–3.8 min (baseline 16) and a records PR is ~6 min open to merge (baseline up to 39). Record the answer in a DEC.
-- Backlog OQ candidate (QA note, pre-existing): `DELETE /tutor/guardians/{gid}?version=abc` → 204; not yet filed.
+- Filed as backlog T-M2.40 (QA note, pre-existing): `DELETE /tutor/guardians/{gid}?version=abc` → 204.
 
 ## Next steps (in this order)
 1. Merge the records PR (`DOCS`-only: a records review is not needed beyond check-docs; post `LC-APPROVED T-M3.1` after CI green, merge-gate).
@@ -30,7 +30,7 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
    after M3. M2's open G5 stays the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206).
 
 ## Pending PO decisions / actions
-- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)). PO-5 after the measurement (DEC-160 (7)).
+- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)). PO-5 asked 2026-12-09 after the measurement (DEC-160 (7)); answer pending.
 
 ## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without
