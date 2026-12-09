@@ -16,7 +16,7 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T14:25:11Z",
+  "updatedAt": "2026-12-09T14:27:33Z",
   "updatedBy": "lead-coordinator (M3 G0 round 1, handoff at the context limit)",
   "phase": {
     "id": "P1",
@@ -40,7 +40,7 @@
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "PR #267 G0 round 1 CHANGES REQUESTED (6 S2, 16 S3; HANDOFF): ask the PO about S3-2 (DEC-024 amendment); fix all S2/S3/S4; delta re-check (new reviewer, BUDGET-OVERRIDE); merge; T-M3.1 ready",
+      "PR #267 G0 round 1 CHANGES REQUESTED (6 S2, 16 S3; HANDOFF); S3-2 answered (PO allowed the view, DEC-211 (6)); fix all S2/S3/S4; delta re-check (new reviewer, BUDGET-OVERRIDE); merge; T-M3.1 ready",
       "Then T-M3.1 by the backend-implementer (tier H: SEC + QA); PO-5 measurement on it (DEC-160 (7))"
     ],
     "trace": [
@@ -1075,6 +1075,13 @@
       "status": "pending",
       "at": null,
       "ref": "DEC-206"
+    },
+    {
+      "what": "DEC-211 (6): lesson_next_v, a lessons-owned read-only view the students list joins (amends DEC-024)",
+      "by": "PO",
+      "status": "approved",
+      "at": "2026-12-09T14:27:33Z",
+      "ref": "DEC-211"
     }
   ],
   "environment": {
@@ -2127,6 +2134,11 @@
       "at": "2026-12-09T14:25:11Z",
       "actor": "lead-coordinator",
       "event": "M3 cluster PR #267: G0 round 1 CHANGES REQUESTED (6 S2: scope split by lesson end, meetingUrl in list DTOs, two unnamed kept-test changes, T-M3.4 tier H, MSW default handlers; 16 S3). Handed off at the context limit before the fixes."
+    },
+    {
+      "at": "2026-12-09T14:27:33Z",
+      "actor": "lead-coordinator",
+      "event": "PO allowed the lessons-owned lesson_next_v view (amends DEC-024; G0 S3-2), recorded in DEC-211 (6)."
     }
   ]
 }

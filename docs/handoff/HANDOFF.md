@@ -25,8 +25,8 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
   - S2-5 T-M3.4 adds an endpoint → **tier H** (quality-gates G3), not M.
   - S2-6 default MSW handlers in `web/src/test/server.ts` for Today and student lessons (22 test files land there; `onUnhandledRequest:
     'error'`); grep offline/route-failure E2E on Today/Home.
-  - S3 highlights needing a choice: S3-2 DEC-211 (6) amends the PO-approved DEC-024 (lessons-owned view read by students): **ask the PO**
-    or drop the view for an alternative; S3-13 size: split T-M3.2 back out of T-M3.1 (or move T-M2.39 (a) out) and split T-M3.5's student
+  - S3 highlights needing a choice: S3-2 DEC-211 (6) amends DEC-024: **the PO allowed the view** (chat 2026-12-09, recorded in DEC-211 (6));
+    still record the `lessons → identity` and `dashboard → identity` edges; S3-13 size: split T-M3.2 back out of T-M3.1 (or move T-M2.39 (a) out) and split T-M3.5's student
     part now; S3-14 T-M3.5 tier H (Markdown renderer = sanitisation). Others: `StudentDirectory` (not `StudentsApi`) and its needed methods,
     `now()` vs fixed clock in the view, reuse `IN_USE` not `LESSON_HAS_LINKS`, URL ≤ 2,048, mode-change rule, overlap excludes the original
     and the reopen case, offset parsing as a string, FR-LES-02 "note" at scheduling, A's note IDs in the scan, T-M3.4 depends on T-M3.3,
