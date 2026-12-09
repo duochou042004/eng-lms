@@ -72,8 +72,10 @@ No: a mode file changes; no new tool, secret or service. 4. Weekly use? Every te
   no merge-gate change. No `shortcut:`/`ponytail:` marker in `scripts/` or `.github/` fires (the two in `check_docs.py` are about
   Markdown parsing).
 - **Merge-gate's text-only result** in the report is read from the `merge-gate: scope text-only|full; …` line of
-  `./scripts/merge-gate.sh --dry-run <n>`, which merge-gate prints for a merged PR too (`fail()` only collects problems). `merge-gate.sh`
-  is not changed.
+  `./scripts/merge-gate.sh --dry-run <n>`. Today that line is printed only when every gate passes (`merge-gate.sh:402–409`: a merged PR is
+  refused first, G0 S2-R1), so the one allowed change to `merge-gate.sh` is output-only: `echo "merge-gate: $scope_line"` moves above
+  the refusal block and prints on stdout in both cases. No rule, check or exit path changes; one new `merge-gate.test.sh` assertion shows
+  a refused PR's output holds the scope line, and every existing assertion is kept.
 - **check-docs:** if `scripts/ci-scope-report.sh` mentions an allow-listed path (it writes under `evidence/`), add its entry to
   `scripts/ci-text-only.known-mentions` with its reason (a reviewer accepts it at G3); a build input must never read those paths.
 - **Independent recomputation:** `git diff --raw -z --no-renames <merge>^1 <merge>` against the allow-list with the T-M2.23 rules
@@ -93,7 +95,8 @@ No: a mode file changes; no new tool, secret or service. 4. Weekly use? Every te
   has at least 10 PRs whose verdict could be read (`unknown` excluded), at least one PR `fast-path` and at least one push `fast-path`
   (b1 or b2), shows 0 wrong verdicts and 0 disagreements, lists the missed savings, and gives the projected minutes saved with its formula.
 - AC4: `scripts/ci-scope.mode` holds exactly `enforce` (plus a final newline); `ci-scope.test.sh` asserts it; `ci-scope.sh`,
-  `ci-text-only.paths`, `merge-gate.sh` and the workflows are unchanged (`git diff --stat origin/develop`).
+  `ci-text-only.paths` and the workflows are unchanged, and `merge-gate.sh` differs only by the moved scope-line echo
+  (`git diff origin/develop -- scripts/`); G3 checks that diff.
 - AC5: ci-cd.md §1.2 states `enforce`, the rollback and this task's DEC; the backlog row, the handoff gotcha and `progress.json` agree.
 - AC6: `./scripts/tests/run-all.sh` and `./scripts/check-docs.sh` PASS; `./scripts/gate.sh` green once on the final head and CI green;
   existing assertions kept, except the three `ci-scope.test.sh` assertions (`:42`, `:127`, `:134`) rewritten as Design notes say.
