@@ -1,29 +1,27 @@
-# Handoff — 2026-12-09 (T-M2.26 in review, PR #265: G3 round 1 fixes done, delta re-check next)
+# Handoff — 2026-12-09 (T-M2.26 merged: CI scope enforced; records PR open)
 
-Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (in_review, PR #265, `chore/T-M2.26-ci-scope-enforce`) · Last merge on `develop`: `fff9e93`
-· Next: gate, docs-reviewer delta, merge (see Next steps 3)
+Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M3.1** (draft, packet next) · Last merge on `develop`: `14ad547` (T-M2.26, DEC-210)
+· Next: merge the T-M2.26 records PR, then the T-M3.1 packet (see Next steps)
 
 ## Where we are
-- **New device** (DEC-207, DEC-208): Debian 13, clone `/home/deb/Projects/eng-lms`; setup complete.
-- **T-M2.26** (`docs/tasks/T-M2.26-ci-scope-enforce.md`, tier L): probes, shadow report, `enforce`, DEC-209 on PR #265. G3 round 1
-  CHANGES REQUESTED (no S1/S2, no bypass; record `.claude/scratch/lc-records/T-M2.26-G3-round1.md`), fixed:
-  - **S3-1:** ci-cd.md §1.2 and DEC-209 say the rollback PR also flips the three `ci-scope.test.sh` assertions (how, per assertion); the
-    documented rollback applied in place passed 244/244 (restored).
-  - **S3-2:** `ci-scope-report.sh` `marker_of_run` reads a failed job's `ci-scope` check-run annotation (`verdict=`) instead of
-    `unknown`; three fixtures (full, fast-path not allowed → WRONG, no notice → unknown); the report re-run refreshed `shadow.md`. The two
-    first-run cells (runs 45838903021, 46163051004) say `verdict=full` (`summary.md`).
-  - S4-1 fixed.
+- **T-M2.26 done** (`14ad547`, PR #265, DEC-209, DEC-210): `scripts/ci-scope.mode` is `enforce`. A text-only PR and a post-merge run on an
+  already-tested tree skip the heavy steps (green in about a minute). Gate PASS on `8a22b00` (672 s); G3 round 1 CHANGES REQUESTED
+  (fixed), round 2 by a new reviewer with a logged `BUDGET-OVERRIDE` (R4) PASS WITH MINOR, confirmed PASS. Shadow report re-run: 0 wrong,
+  0 unknown, 1 fail-closed missed saving. Rollback: ci-cd.md §1.2 (mode file and three test assertions).
+- **Records PR** `docs/T-M2.26-records`: `evidence/T-M2.26/review/docs.md` (both rounds), DEC-210, backlog row and packet `done`,
+  `progress.json`, this handoff. Text-only: the first fast path under `enforce` (expect heavy jobs green in about a minute).
+- New device (DEC-207, DEC-208): Debian 13, clone `/home/deb/Projects/eng-lms`; setup complete.
 
 ## In flight / uncommitted
-- None beyond PR #265's branch: gate once on the final head, then the docs-reviewer delta (a new session: `BUDGET-OVERRIDE:` logged, R4).
+- The records PR (pushed by the LC; merge-gate needs `DOCS-REVIEW T-M2.26: PASS` on a docs/ branch: a resumed or BUDGET-OVERRIDE reviewer
+  confirms the records, then `LC-APPROVED T-M2.26`).
 
 ## Next steps (in this order)
 1. **Device move**: complete (DEC-208): gate PASS on `ff34e13` (684 s), gitlab-sync OK. nvm's default is 26: run `nvm use 24.21.0` after `source ~/.nvm/nvm.sh`.
 2. **T-M2.26 packet**: done (PR #263, G0 PASS; tokens re-posted as `T-M2.26`: merge-gate takes the task ID from the branch, not `-packet`).
-3. **T-M2.26** (PR #265): `gate.sh` once on the final head; docs-reviewer delta (this session: a new reviewer with a logged
-   `BUDGET-OVERRIDE`, R4); CI green; post `DOCS-REVIEW T-M2.26: PASS` and `LC-APPROVED T-M2.26` as separate comments; merge-gate from
-   develop; records `docs/` PR with `evidence/T-M2.26/review/docs.md` (both G3 rounds). Then the PO-5 measurement on the next task
-   (DEC-160 (7)); T-M2.39 after.
+3. **T-M2.26 records PR** (`docs/T-M2.26-records`): docs-reviewer confirmation, CI green (fast path), `DOCS-REVIEW T-M2.26: PASS` and
+   `LC-APPROVED T-M2.26` as separate comments, merge-gate. Then **T-M3.1** packet (G0) and the **PO-5 measurement** of the first task after
+   the switch against the T-M2.22 baseline §2 and §6 (DEC-160 (7)).
 4. T-M2.39 (M2 S4s and two flaky tests) stays unscheduled: batch it into the first M3 task touching the area.
 5. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
    demo or write a DEC marking M2 done before then; M2 stays `awaiting_approval` and G5 `pending` (DEC-206). After M3's G5, one demo covers

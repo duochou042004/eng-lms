@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T12:55:02Z",
-  "updatedBy": "lead-coordinator (T-M2.26 G3 round 1 fixes)",
+  "updatedAt": "2026-12-09T13:18:24Z",
+  "updatedBy": "lead-coordinator (T-M2.26 merged; records)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -30,26 +30,25 @@
     "exitCriteria": "FR-AUTH-01..10 and FR-STU-01..07 accepted; authorization-matrix and student-isolation harnesses fail on any unregistered endpoint; add-student flow E2E at 360/768/1280 within its step budget; security review of authentication passed (docs/01-product/roadmap.md)."
   },
   "currentTask": {
-    "id": "T-M2.26",
-    "title": "Switch the CI scope on (after at least 10 shadow PRs; DEC-158 PO-1, PO-2)",
-    "status": "in_review",
-    "ownerRole": "LC",
-    "branch": "chore/T-M2.26-ci-scope-enforce",
-    "packet": "docs/tasks/T-M2.26-ci-scope-enforce.md",
-    "pr": "265",
+    "id": "T-M3.1",
+    "title": "Lessons backend (sessions, transitions, range queries, overlap warning, student lessons API + isolation)",
+    "status": "draft",
+    "ownerRole": "BE",
+    "branch": null,
+    "packet": null,
+    "pr": null,
     "lastCommit": null,
-    "startedAt": "2026-12-09T06:03:21Z",
+    "startedAt": null,
     "nextSteps": [
-      "G3 round 2 S4 fixes confirmed by the same reviewer; CI green; DOCS-REVIEW and LC-APPROVED comments; merge-gate; records PR (review/docs.md, both rounds)",
-      "Then: PO-5 measurement on the first task after the switch (DEC-160 (7)); T-M2.39"
+      "Merge the T-M2.26 records PR (docs/T-M2.26-records: text-only, the first fast path under enforce)",
+      "Write the T-M3.1 packet (task-packet skill, G0); when M3 starts, move milestone/gates.G5 to M3 and keep 'M2 G5 PO demo' pending (DEC-206)",
+      "PO-5: measure the first task after the switch against the T-M2.22 baseline §2 and §6 and ask PO-5 then (DEC-160 (7))"
     ],
     "trace": [
-      "DEC-158",
       "DEC-160",
-      "DEC-205",
-      "DEC-207",
-      "DEC-208",
-      "DEC-209"
+      "DEC-206",
+      "DEC-209",
+      "DEC-210"
     ]
   },
   "nextTask": {
@@ -501,6 +500,14 @@
       "mergeCommit": "63a2d54",
       "evidence": "evidence/T-M2.7/summary.md",
       "note": "PR #240 via merge-gate (head e2bfd78, CI 7/7 (checks: 5 full, 0 fast-path)); QA PR #241; gate PASS on 023da0d (13 steps, 1157 s); G3 tier H: SEC APPROVED, QA PASS WITH MINOR, UX APPROVED; regression run 45817298721 green; S4s -> T-M2.39; DEC-206"
+    },
+    {
+      "id": "T-M2.26",
+      "title": "Switch the CI scope on (after at least 10 shadow PRs; DEC-158 PO-1, PO-2)",
+      "completedAt": "2026-12-09T13:18:24Z",
+      "mergeCommit": "14ad547",
+      "evidence": "evidence/T-M2.26/summary.md",
+      "note": "PR #265 via merge-gate (head 32ded9d, CI 7/7 (checks: 5 full, 0 fast-path)); gate PASS on 8a22b00 (13 steps, 672 s); G3 tier L: round 1 CHANGES REQUESTED (3 findings, fixed), round 2 (BUDGET-OVERRIDE, new reviewer) PASS WITH MINOR, confirmed PASS; scripts/ci-scope.mode enforce; DEC-209, DEC-210"
     }
   ],
   "tests": {
@@ -532,23 +539,23 @@
   "gates": {
     "G0": {
       "status": "pass",
-      "note": "T-M2.7: part A PASS (PR #238, DEC-204); parts B-D and the agent policy: the same docs-reviewer's delta PASS WITH MINOR on 5bd0a20, S3/S4 fixed, confirmed PASS (PR #239, DEC-205)"
+      "note": "T-M2.26: DOCS-REVIEW T-M2.26-packet PASS (PR #263, DEC-207)"
     },
     "G1": {
       "status": "pass",
-      "note": "T-M2.7: gate PASS (13 steps, 1157 s) on 023da0d"
+      "note": "T-M2.26: gate PASS (13 steps, 672 s) on 8a22b00"
     },
     "G2": {
       "status": "pass",
-      "note": "T-M2.7: CI 7/7 on e2bfd78 (checks: 5 full, 0 fast-path)"
+      "note": "T-M2.26: CI 7/7 on 32ded9d (checks: 5 full, 0 fast-path)"
     },
     "G3": {
       "status": "pass",
-      "note": "T-M2.7 tier H: SEC APPROVED (S4-1, S4-2), QA PASS WITH MINOR (4 S4 -> T-M2.39), UX APPROVED (DEC-206)"
+      "note": "T-M2.26 tier L: docs-reviewer round 1 CHANGES REQUESTED (fixed), round 2 PASS WITH MINOR, confirmed PASS (DEC-210)"
     },
     "G4": {
       "status": "pass",
-      "note": "T-M2.7 PR #240 merged via merge-gate (63a2d54); QA PR #241"
+      "note": "T-M2.26 PR #265 merged via merge-gate (14ad547)"
     },
     "G5": {
       "status": "pending",
@@ -623,7 +630,9 @@
       "DEC-189",
       "DEC-190",
       "DEC-204",
-      "DEC-205"
+      "DEC-205",
+      "DEC-209",
+      "DEC-210"
     ],
     "pendingPO": [
       "OQ-03",
@@ -2103,6 +2112,11 @@
       "at": "2026-12-09T12:55:02Z",
       "actor": "lead-coordinator",
       "event": "T-M2.26: gate PASS on 8a22b00 (13 steps, 672 s). G3 round 2 (new docs-reviewer, BUDGET-OVERRIDE logged: round 1 ran in an earlier session; 62,742 tokens, 2.7 min): PASS WITH MINOR, S4-1 missed-saving cause (a race, not a re-run) and S4-2 stale next-session prompt, both fixed."
+    },
+    {
+      "at": "2026-12-09T13:18:24Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 merged as 14ad547 (PR #265, merge-gate, head 32ded9d, CI 7/7: 5 full, 0 fast-path); G3 round 2 PASS confirmed; gitlab-sync fff9e93..14ad547; records PR next (DEC-210)."
     }
   ]
 }
