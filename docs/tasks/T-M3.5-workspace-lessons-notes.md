@@ -53,6 +53,7 @@ by the next lesson.
     per design §7 instead of always `fullName,asc`; the tests change to these values.
   - (e) Re-run the grep before starting (`grep -rn "tutor/students/\${\|students/:sid\|Họ tên" e2e/tests web/src`): the list above came from
     a G0 grep and may miss an indirect use; an extra file is listed, not skipped.
+- **Shortcut ledger:** `grep -rnE '(shortcut|ponytail):'` over the area this packet touches before starting; report any marker this work fires.
 - Markdown renderer: `web/src/lib/markdown` (no dependency): paragraphs, `**bold**`, `*italic*`, `- ` and `1. ` lists, links written as `[text]` then the URL in parentheses, with
   `http`/`https`/`mailto` only (any other scheme renders as plain text); builds React elements; never `dangerouslySetInnerHTML`; unit tests
   with hostile inputs (`javascript:`, nested brackets, HTML tags shown as text, 10,000 characters in linear time).

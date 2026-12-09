@@ -71,8 +71,8 @@ payment or conferencing (the meeting link is a URL only). 3. Mandatory setup add
   concurrent-update test.
 
 ## Acceptance criteria
-- AC1 (FR-LES-02): `POST /tutor/lessons` creates a SCHEDULED lesson from an offset instant; an archived or unknown student, an offset-less
-  instant (422 `INVALID_FORMAT`), a `startsAt` beyond ±1 year, a mode-field mismatch and each invalid field give the 422 codes of
+- AC1 (FR-LES-02): `POST /tutor/lessons` creates a SCHEDULED lesson from an offset instant; an unknown or other-owner student → 404; an
+  archived student (422 `INVALID_VALUE` on `studentId`), an offset-less instant (422 `INVALID_FORMAT`), a `startsAt` beyond ±1 year, a mode-field mismatch and each invalid field give the 422 codes of
   validation-rules; an intersecting SCHEDULED lesson gives 409 `LESSON_OVERLAP` with `overlaps[]`, and the same body with `allowOverlap: true` gives 201.
 - AC2 (FR-LES-03): every cell of design §4 behaves as written (table-driven test): reschedule creates the linked SCHEDULED copy, answers 201
   with it and never warns against the original; reopen warns on a reused slot; a PATCH changing `mode` clears the other field; reschedule and

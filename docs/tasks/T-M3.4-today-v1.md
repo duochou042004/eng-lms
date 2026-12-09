@@ -43,6 +43,7 @@ session start. 5. Hard-coded semantics? None.
   failures while on Today (`grep -ln "setOffline\|route(" e2e/tests` ∩ `/tutor/today`: `shells.spec.ts`, `navigation.spec.ts`, `polish.spec.ts`):
   the new fetch must not reach the console guard (wait for the Today data before going offline, or accept that request's failure line as
   `shells.spec.ts:915` does, L-05). List each change in the summary.
+- **Shortcut ledger:** `grep -rnE '(shortcut|ponytail):'` over the area this packet touches before starting; report any marker this work fires.
 - Module dependencies: `dashboard` → `lessons`, `students`, `identity`, `shared` (the `dashboard → identity` edge is new, DEC-211 (6);
   module-boundaries lists progress, activities, goals, settings for later milestones; only these four now).
 - The response reuses `LessonRow` (design §5, with `meetingUrl` for Join) as a dashboard-owned DTO copy (no DTO shared across modules' web

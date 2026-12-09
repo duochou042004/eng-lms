@@ -38,7 +38,9 @@ opens a URL). 3. Mandatory setup? None. 4. Weekly use? Every lesson. 5. Hard-cod
   card. (c) `grep -rln "student/home" web/src` and the E2E specs that go offline or route failures on Home (`grep -ln "setOffline\|route("
   e2e/tests` ∩ `/student/home`, incl. `student-home-account.spec.ts`, `shells.spec.ts`): the new `/student/lessons` fetch is covered by the
   default handler (unit) and must not reach the E2E console guard (wait for the data before going offline, or accept that line as
-  `shells.spec.ts:915` does, L-05).
+  `shells.spec.ts:915` does, L-05). `student-home-account.spec.ts:275` asserts no `alert` while offline: the Next lesson card shows no error
+  alert while its query is paused offline (it keeps the last data or its loading line).
+- **Shortcut ledger:** `grep -rnE '(shortcut|ponytail):'` over the area this packet touches before starting; report any marker this work fires.
 - Join: from 15 minutes before the start until the end, on the client clock, re-evaluated each minute (the same helper as T-M3.3).
 
 ## UI rules (DEC-131 (2))

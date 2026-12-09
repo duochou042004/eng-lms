@@ -41,6 +41,7 @@ in at most 5 steps, opens a lesson, edits it and moves it through its states, al
 - **Contradiction scan (L-03):** grep `navigation.spec.ts`, `shells.spec.ts` and the nav unit tests for assertions on the tutor nav item list
   (today Today and Students only, "no dead items"): adding Schedule changes them as the IA says (allowed by this AC, meaning kept: every listed
   item is a live route). List them in the summary.
+- **Shortcut ledger:** `grep -rnE '(shortcut|ponytail):'` over the area this packet touches before starting; report any marker this work fires.
 - Date and time inputs: native `type="date"` and `type="time"` through `ui/TextField` (extend its `type` prop; no new dependency, no new
   picker). Durations: a number field (5–600) with presets 30/45/60/90 as a `ui/SegmentedControl`.
 - Data: TanStack Query keys `['lessons', 'range', from, to, studentId]` and `['lessons', id]`; a mutation invalidates both families.

@@ -115,6 +115,8 @@ Field groups: **schedule fields** = `startsAt`, `durationMinutes`, `mode`, `meet
 
 ### 5.1 Upcoming and history (one rule for tutor and student lists)
 
+`scope` is required on both the tutor and the student endpoint: missing → 422 `REQUIRED`, another value → 422 `INVALID_VALUE` (field `scope`).
+
 With `end = startsAt + duration`:
 - **Upcoming** = SCHEDULED ∧ `end > now` ∧ `startsAt < now + 30 days`, ascending. A lesson in progress stays upcoming until its end, so Join
   works until the end (FR-LES-07).

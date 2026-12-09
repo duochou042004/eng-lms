@@ -38,6 +38,7 @@ messaging. 3. Mandatory setup? None: one migration. 4. Weekly use? Every lesson.
 - **Contradiction scan (L-03):** T-M3.1's tests assert `LessonView.notes = []`, `noteExcerpt = null` and `deletable = true` for a lesson
   without links; they keep passing (no note in those fixtures). Grep the T-M3.1 tests for those three and list any that a linked note changes.
   No other kept assertion covers notes.
+- **Shortcut ledger:** `grep -rnE '(shortcut|ponytail):'` over the area this packet touches before starting; report any marker this work fires.
 - Dependencies (module-boundaries): `notes` → `students`, `shared` **only**; `lessons` → `notes` (added here). The Modulith test must pass.
 - Packages follow `students`. Hard delete (DEC-211 (9)); `version` on `teacher_note`, stale → 409 `STALE_VERSION`.
 - `lessonId` filter: `notes` must not depend on `lessons`, so the filter only matches this student's notes: an unknown lesson or
