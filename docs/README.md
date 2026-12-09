@@ -28,6 +28,7 @@
 | | [module-boundaries.md](03-architecture/module-boundaries.md) | Module APIs, events, ownership, allowed dependency graph |
 | | [domain-model.md](03-architecture/domain-model.md) | Aggregates, invariants, state machines, content vs activity, audience matrix |
 | | [data-model.md](03-architecture/data-model.md) | Tables, keys, constraints, indexes, archive policy, sensitive fields |
+| | [m3-schedule-design.md](03-architecture/m3-schedule-design.md) | M3 cluster design (T-M3.1–T-M3.5): schema subset, time contract, lesson state machine as API rules, DTOs per audience, Today v1, UI routes |
 | | [tech-stack.md](03-architecture/tech-stack.md) | Every technology with its justification; environment inventory; version policy |
 | | [adr/README.md](03-architecture/adr/README.md) | ADR-0001..0016 |
 | 04 Backend | [api-conventions.md](04-backend/api-conventions.md) | REST, errors (RFC 9457), paging, concurrency, idempotency |
