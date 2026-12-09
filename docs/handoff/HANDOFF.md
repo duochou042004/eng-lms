@@ -1,33 +1,33 @@
-# Handoff — 2026-11-26 (M2 G5 records complete; the PO deferred the demo until after M3; ready for the device move)
+# Handoff — 2026-12-09 (device move 2, partial; T-M2.26 packet drafted)
 
-Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo pending, DEC-206) · Current task: **T-M2.26** (draft, on the new device) · Last merge on `develop`: `63a2d54`
-(records PR #242, `26b8c5d`) · Next: device move → T-M2.26 packet on the new device; the M2 demo after M3
+Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (draft, packet on `docs/T-M2.26-packet`) · Last merge on `develop`: `d863f98`
+· Next: the PO's device steps, the packet PR and its G0 review
 
 ## Where we are
-- **T-M2.7** merged (PR #240, `63a2d54`): student Home v0 (greeting by name in the session's zone), `/student/account`, `GET
-  /api/v1/student/account` (the first `..web.student..` handler), parts B and C S4s. One PO-approved regression run 45817298721: green.
-  QA PR #241 (`qa/T-M2.7`: QA report, `evidence/M2/qa/report.md`, the D3 `qa/` specs). Records PR `docs/T-M2.7-records`: DEC-206,
-  `evidence/M2/retro.md`, L-14, README/roadmap M2 awaiting the PO demo, T-M2.39 (four S4s carried past M2), §11.8 `flock` wording.
-- **Agent policy** ledger for T-M2.7: 4 fresh agents (BE, FE, SEC, QA) + 1 SEC resume, plus one docs-reviewer for the records with a
-  `BUDGET-OVERRIDE:` (R4: the G0 docs-reviewer could not be resumed from this session).
-- **Dev DB on this device** was empty before the G5 local run (QA-3): it now holds the `e2e-tutor` and E2E students; `scripts/dev-down.sh
-  --purge` resets it (PO decision; not needed for the move).
+- **New device** (DEC-207): Debian 13, clone `/home/deb/Projects/eng-lms`. Done: `podman.socket` enabled, `gitlab` remote added, `.env` from
+  `.env.example` with a fresh dev-only password, `check-docs` PASS, `scripts/tests/run-all.sh` PASS. JDK 25.0.5.1, Podman 5.4.2, gh 2.106.1,
+  glab 1.136.0 authenticated, credential helpers set.
+- **T-M2.26 packet** drafted (`docs/tasks/T-M2.26-ci-scope-enforce.md`, tier L): shadow report over the 93 PRs since `d2db003` with a
+  read-only `scripts/ci-scope-report.sh`, two GitHub probes on one throwaway PR (PO OK first), then `scripts/ci-scope.mode` → `enforce`.
+- The agent ledger and `.claude/scratch/lc-records/` start empty on this device (lost with the old one, as foreseen).
 
 ## In flight / uncommitted
-- Nothing: PRs #240, #241, #242 merged; `develop` = `origin` = `gitlab` (`26b8c5d` before this PR). Untracked `evidence/*/records/`, `evidence/*/impl/`, `evidence/T-M2.7/screenshots/`
-  are E2E noise; never stage them.
+- Branch `docs/T-M2.26-packet` (packet, DEC-207, backlog row, progress.json, this handoff): pushed, packet PR open (G0 pending).
 
 ## Next steps (in this order)
-1. **Device move** (below), then the T-M2.26 packet there. T-M2.39 (M2 S4s and two flaky tests) is unscheduled: batch it into the first
-   M3 task touching the area.
-2. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
+1. **PO, device (DEC-207 (1)):** run `./scripts/install-hooks.sh` (the session's auto-mode classifier refused it); approve the downloads:
+   Node 24 (`source ~/.nvm/nvm.sh && nvm install && corepack enable`; only Node 26 is installed, engines `>=24 <25`), Playwright Chromium
+   (`cd e2e && pnpm browsers`), the dev DB image (`./scripts/dev-up.sh`). Then `pnpm install` in `web/`, `e2e/`, `qa/` and `gitlab-sync.sh`.
+2. **T-M2.26 packet PR** (`docs/T-M2.26-packet`): `check-path-ownership.sh`, push, PR; G0 by one fresh docs-reviewer; fix; status `ready`.
+3. **T-M2.26** on `chore/T-M2.26-ci-scope-enforce`: ask the PO for the throwaway probe PR first; the gate once on the final head.
+4. T-M2.39 (M2 S4s and two flaky tests) stays unscheduled: batch it into the first M3 task touching the area.
+5. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
    demo or write a DEC marking M2 done before then; M2 stays `awaiting_approval` and G5 `pending` (DEC-206). After M3's G5, one demo covers
-   M2 and M3; its DEC sets M2 `done`, G5 `pass`, the README row ✅ and the roadmap status done. Recorded here and in `progress.json` only
-   (no DEC, at the PO's request). **When M3 starts** and the `milestone`/`gates.G5` objects move to M3, M2's open G5 stays as the
-   `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206): keep it, and name it in M3's G5 note.
+   M2 and M3; its DEC sets M2 `done`, G5 `pass`, the README row ✅ and the roadmap status done. **When M3 starts** and the `milestone`/`gates.G5`
+   objects move to M3, M2's open G5 stays as the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206): keep it, and name it in M3's G5 note.
 
 ## Pending PO decisions / actions
-- The M2 demo: deferred by the PO to a joint M2 + M3 review after M3. UX-1's copy (the account popover's first link, T-M2.39 (c)).
+- The device steps above (hooks, three downloads). The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
 
 ## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without
@@ -88,7 +88,7 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo pen
   A version bump through a timestamp field depends on the clock moving (G0 S2-1).
 - **`pnpm --dir web test` from the repo root fails** with corepack `ERR_PNPM_BAD_PM_VERSION`; run `cd web && pnpm test --run` (the gate's form).
 - **CI `e2e-smoke` can fail resolving a Maven plugin from Central** (`maven-jar-plugin:3.5.1` not found, PR #215): `gh run rerun <id> --failed`.
-- **This device (Debian 13, `/home/deb/App_sources/eng-lms`, DEC-185):** plain rootless Podman 5.4.2 works (`NoNewPrivs` 0, no
+- **The previous device (Debian 13, `/home/deb/App_sources/eng-lms`, DEC-185; this one: DEC-207):** plain rootless Podman 5.4.2 works (`NoNewPrivs` 0, no
   `CONTAINER_HOST`); `podman.socket` is enabled for Testcontainers (`source scripts/env.sh`). JDK 25.0.5.1 and Node 24.22.3 are used instead of the
   `.sdkmanrc`/`.nvmrc` patch pins (PO); `nvm use` would fail (24.21.0 not installed): don't call it. Playwright Chromium 1255 installed; WebKit
   and its host libraries are not (G5 WebKit smoke runs in the `regression` workflow). `python3-jsonschema` from apt.

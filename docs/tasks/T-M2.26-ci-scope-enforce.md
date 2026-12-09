@@ -1,0 +1,125 @@
+# T-M2.26: Switch the CI scope on (shadow report, two GitHub probes, `shadow` → `enforce`)
+
+| Field | Value |
+|---|---|
+| Milestone | M2 (carried; not an M2 exit criterion, DEC-205 (1)) |
+| Status | draft |
+| Owner role | LC (implements the report script, the probes, the switch and the docs; G3 by a docs-reviewer with an adversarial brief) |
+| Branch | `chore/T-M2.26-ci-scope-enforce` (from `develop`); this packet on `docs/T-M2.26-packet` |
+| Depends on | T-M2.23 (`d2db003`, DEC-162), merged in shadow mode; at least 10 PRs to `develop` since then (93 merged by 2026-12-09) |
+| Estimate | 1 agent-day |
+| Risk tier | **L**: one mode file, one read-only report script with its test, script-test and docs changes; no product code, endpoint, UI or data. It changes what CI runs, so G3 carries an adversarial brief (the backlog row, DEC-160) |
+| Trace | Backlog row T-M2.26; DEC-157 (T-M2.22 U2, validation (4)), DEC-158 (PO-1, PO-2), DEC-160 (1) split, (4) marker, (6) switch (b), (7) measurement; DEC-162 (T-M2.23 merged, its G3 entry conditions); DEC-205 (1) moved to the new device; DEC-207 (this packet); `docs/07-operations/ci-cd.md` §1.2; packet `T-M2.23-ci-scope.md` (terms, switches, constraints) |
+
+## Goal
+T-M2.23 built the two CI switches the PO accepted (DEC-158 PO-1, PO-2) and merged them in **shadow mode**: the classifier decides and
+reports, every heavy step still runs. This task checks those decisions on the real PRs since then, probes the two GitHub behaviours the
+T-M2.23 G3 named as entry conditions, and then changes `scripts/ci-scope.mode` from `shadow` to `enforce`, so a text-only PR and a
+post-merge run on an already-tested tree skip the heavy steps. Nothing beyond PO-1 and PO-2 changes: same allow-list, same merge-gate rules.
+
+## Terms
+As in the T-M2.23 packet (heavy job, allow-list, text-only diff, verdict, mode, fast path, marker step). Added here:
+- **Window:** every PR merged into `develop` from the merge of T-M2.23 (`d2db003`, PR #158) up to the
+  commit this task branches from, Dependabot PRs included, and every `push` run on `develop` in the same span.
+- **Wrong verdict:** a `fast-path` verdict where the independent recomputation (AC2) says the diff was not text-only, or (push) the
+  tree was not tested or the head was behind; or any disagreement between the classifier's verdict and merge-gate's text-only result on
+  the same PR. A `full` verdict on a text-only diff is a **missed saving** (fail closed), listed, not a wrong verdict.
+
+## Scope
+- In:
+  1. **Two probes** (entry conditions, T-M2.23 G3), on one throwaway PR from a probe branch with a one-line text change, **opened only after
+     the PO's OK** (an outward action on the repository; asked at the start of the task): (P1) a re-run (`gh run rerun <id>`) keeps the
+     original event (`pull_request`), and how the runs API (`run_attempt`) and the jobs API (`filter=all`, attempts) show attempts;
+     (P2) after a retarget to a second throwaway base branch plus a push, `refs/pull/<n>/merge`'s first parent is the new base's tip
+     (`git ls-remote` and `git show -s --format=%P`). Each recorded with its API answers in `evidence/T-M2.26/probes.md`. The PR is closed
+     unmerged and both throwaway branches deleted at the end. If either probe contradicts the classifier's assumption, stop: an OQ to the
+     PO, no switch.
+  2. **The shadow report** `evidence/T-M2.26/shadow.md`, produced by a read-only script `scripts/ci-scope-report.sh` (bash, `git`, `jq`,
+     `gh`; no new tool; reads only): per PR in the window its number, author, the files changed (count and whether all are on the
+     allow-list), the classifier's verdict per heavy job (from the marker step's conclusion in the jobs API, cross-checked with the
+     `ci-scope:` notice), merge-gate's own text-only result, and the independent recomputation; per `push` run its verdict and the
+     facts switch (b) depends on (tree equal to a tested PR head or text-only on a green first parent, 0 commits behind). Totals: PRs,
+     fast-path verdicts, wrong verdicts (must be 0), missed savings, and the **projected minutes saved** (the summed duration of the
+     heavy steps in fast-path runs). It says in its first lines that it is a regression check on real PRs, not proof (no job skipped in
+     shadow mode; the fixtures and the T-M2.23 adversarial reviews carry the proof).
+  3. **The switch:** `scripts/ci-scope.mode` holds `enforce`; `scripts/tests/ci-scope.test.sh` line 134 asserts the committed file holds
+     `enforce`; ci-cd.md §1.2 says the state is `enforce` (with this task and DEC), and how to roll back.
+  4. **Docs:** ci-cd.md §1.2 state line and rollback; `docs/tasks/backlog.md` row; DEC entry at merge; the handoff gotcha list (a skipped
+     heavy step on a text-only PR is expected from now on).
+- Out of scope (explicit):
+  - Any change to the allow-list `scripts/ci-text-only.paths`, the classifier's rules, merge-gate's rules or the marker steps (DEC-158:
+    nothing beyond PO-1, PO-2; never widen the allow-list).
+  - Measuring the saving on the first task after the switch and asking PO-5 (one records PR): the next task's job (DEC-160 (7)).
+  - Branch protection or required checks (DEC-031), sharding or extra runner minutes (DEC-158 PO-7), the `regression` workflow.
+  - Dependabot PRs themselves (the PO's; they are only read for the report).
+
+## Guardrail answers (scope.md §6)
+1. Trace: backlog row T-M2.26, DEC-158 PO-1/PO-2, DEC-160. 2. Drifts toward excluded scope? No: CI tooling only. 3. Mandatory setup added?
+No: a mode file changes; no new tool, secret or service. 4. Weekly use? Every text-only PR and post-merge run. 5. Hard-coded semantics? None.
+
+## Design notes
+- **Contradiction scan** (L-03): `scripts/tests/ci-scope.test.sh:134` asserts the committed mode file holds `shadow` ("T-M2.26 switches
+  it"): this task changes it to `enforce`, authorised by the backlog row and DEC-207. `ci-scope.test.sh:42` ("the default mode is
+  shadow") is about a fixture's mode: keep it if the fixture does not read the committed file; if it does, the fixture pins `shadow`
+  explicitly instead (the assertion's meaning is kept). ci-cd.md §1.2 lines 51–54 ("shadow mode", "Nothing below skips anything until
+  then") are rewritten. merge-gate's T-M2.23 fixtures already cover text-only PRs with skipped markers (`merge-gate.test.sh:528–538`):
+  no merge-gate change. No `shortcut:`/`ponytail:` marker in `scripts/` or `.github/` fires (the two in `check_docs.py` are about
+  Markdown parsing).
+- **Merge-gate's text-only result** in the report comes from merge-gate's own code (sourced or called), not a copy; if no read-only entry
+  exists, a minimal read-only flag on merge-gate with one test is allowed (no rule change).
+- **Independent recomputation:** `git diff --raw -z --no-renames <merge>^1 <merge>` against the allow-list with the T-M2.23 rules
+  (modes `100644`/`000000`, control characters off the list), written separately from `ci-scope.sh` so a shared bug cannot hide.
+- **Rollback:** a PR that sets `scripts/ci-scope.mode` back to `shadow` (not text-only, so it runs in full); any wrong verdict found later
+  → rollback first, then a failing fixture and the fix, and the 10-PR count restarts (backlog row).
+- **Order:** probes → report → if 0 wrong verdicts and both probes as assumed, the switch commit last. The switch PR itself is not
+  text-only (`scripts/`), so its own CI runs in full; the first fast path is seen on a later text-only PR (the records PR).
+
+## Acceptance criteria
+- AC1 (entry conditions): `evidence/T-M2.26/probes.md` records P1 and P2 with the commands, the API answers (fields named) and the
+  conclusion; the throwaway PR is closed unmerged and its branches deleted (`gh pr view <n> --json state,mergedAt`, `git ls-remote`).
+- AC2: `scripts/ci-scope-report.sh` is read-only (no `gh` write verb, no `git push`/`commit`), has a script test in `scripts/tests/`
+  (run by `run-all.sh`) that feeds it fixture API answers and shows it counting a planted wrong verdict, a planted classifier/merge-gate
+  disagreement and a missed saving; the test fails with that counting removed.
+- AC3: `evidence/T-M2.26/shadow.md` covers every PR and `push` run in the window (count matched against `gh pr list` and the runs API),
+  shows 0 wrong verdicts and 0 disagreements, lists the missed savings, and gives the projected minutes saved with its formula.
+- AC4: `scripts/ci-scope.mode` holds exactly `enforce` (plus a final newline); `ci-scope.test.sh` asserts it; no other line of
+  `ci-scope.sh`, `ci-text-only.paths`, `merge-gate.sh` or the workflows changes except as Design notes allow (`git diff --stat`).
+- AC5: ci-cd.md §1.2 states `enforce`, the rollback and this task's DEC; the backlog row, the handoff gotcha and `progress.json` agree.
+- AC6: `./scripts/tests/run-all.sh` and `./scripts/check-docs.sh` PASS; `./scripts/gate.sh` green once on the final head and CI green;
+  existing assertions kept (except `ci-scope.test.sh:134` as above).
+- AC7: if a probe or the report finds a problem: no switch; the finding is an OQ to the PO with its evidence (L-10), and the task stops
+  at the report.
+
+## Test plan
+- Implementation: the report script's fixture test (AC2); `run-all.sh`; the gate once; CI on the final head (which runs in full).
+- Independent review (G3, tier L, adversarial brief): try to find a PR in the window the report misclassifies or omits; a way a product
+  change reaches `develop` without a full run once `enforce` is on; whether the probes' answers really support switch (a)'s first-parent
+  rule and switch (b)'s attempt handling; whether anything beyond PO-1/PO-2 changed. Verdict token copied from
+  `.claude/agents/docs-reviewer.md`: `DOCS-REVIEW T-M2.26: PASS | PASS WITH MINOR | CHANGES REQUESTED`.
+
+## Evidence required
+- `evidence/T-M2.26/summary.md` (self-check list, the G3 cost table with the agent count), `probes.md`, `shadow.md`, one gate log on the
+  final head + green CI; the review record `evidence/T-M2.26/review/docs.md` on the records `docs/` branch (L-14).
+- The gate AC reads: "`./scripts/gate.sh` green once on the final head and CI green; existing assertions kept".
+- No `regression` run (scripts and docs only).
+
+## Docs to update
+- `docs/07-operations/ci-cd.md` §1.2; `docs/tasks/backlog.md` (row T-M2.26); `docs/10-governance/decision-log.md` (the merge DEC);
+  `docs/handoff/HANDOFF.md` (gotcha); `progress.json`.
+
+## Risks & assumptions
+- The jobs API keeps step conclusions for the whole window (runs older than GitHub's retention lose logs, not step conclusions); if a run
+  is unreadable it is listed as `unknown` and does not count toward the 10.
+- The probes need a CI run on the throwaway PR (a few runner minutes) and the PO's OK first.
+- `enforce` makes a broken classifier able to skip tests; mitigations: fail closed, merge-gate's own recomputation (DEC-160 (5)), the
+  one-line rollback.
+
+## Commands (reproducible)
+```bash
+source scripts/env.sh
+./scripts/ci-scope-report.sh d2db003 > evidence/T-M2.26/shadow.md   # read-only; window from T-M2.23's merge
+./scripts/ci-scope.sh replay 50                                     # offline cross-check (existing)
+./scripts/tests/run-all.sh && ./scripts/check-docs.sh
+./scripts/gate.sh
+./scripts/check-path-ownership.sh chore/T-M2.26-ci-scope-enforce origin/develop
+```

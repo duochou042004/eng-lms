@@ -3,7 +3,7 @@
   "project": {
     "name": "Eng-LMS",
     "description": "Private 1:1 teaching workspace for a single English tutor and their students (flexible LMS; not a school/centre LMS, SaaS, marketplace, booking, payment, chat, conferencing, Drive clone or AI tutor).",
-    "repoLocal": "/home/deb/App_sources/eng-lms",
+    "repoLocal": "/home/deb/Projects/eng-lms",
     "repoRemote": "https://github.com/duochou042004/eng-lms",
     "sources": [
       {
@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-11-26T14:31:33Z",
-  "updatedBy": "lead-coordinator (M2 demo deferral, device-move prep)",
+  "updatedAt": "2026-12-09T04:54:49Z",
+  "updatedBy": "lead-coordinator (device move 2, T-M2.26 packet)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -34,18 +34,21 @@
     "title": "Switch the CI scope on (after at least 10 shadow PRs; DEC-158 PO-1, PO-2)",
     "status": "draft",
     "ownerRole": "LC",
-    "branch": null,
-    "packet": null,
+    "branch": "docs/T-M2.26-packet",
+    "packet": "docs/tasks/T-M2.26-ci-scope-enforce.md",
     "pr": null,
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "Device move first (HANDOFF 'Moving to a new device'); then the T-M2.26 packet on the new device (PO, DEC-205)"
+      "G0: one fresh docs-reviewer on the packet PR; then status ready",
+      "PO: Node 24 (nvm install), Playwright Chromium, dev DB image, ./scripts/install-hooks.sh (DEC-207 (1))",
+      "At the task start: the PO OK for the throwaway probe PR (packet scope 1)"
     ],
     "trace": [
       "DEC-158",
       "DEC-160",
-      "DEC-205"
+      "DEC-205",
+      "DEC-207"
     ]
   },
   "nextTask": {
@@ -1068,16 +1071,16 @@
     "jdk": "Temurin 25.0.5.1 (SDKMAN, the only JDK installed; .sdkmanrc pins 25.0.4-tem: patch difference accepted by the PO, DEC-185); source ~/.sdkman/bin/sdkman-init.sh",
     "springBootCli": "not installed (no script uses it; DEC-185)",
     "buildTool": "Maven Wrapper (Maven 3.10.0; no global mvn/gradle installed)",
-    "node": "24.22.3 via nvm (nvm default; .nvmrc pins 24.21.0: patch difference accepted by the PO, DEC-185; engines >=24 <25); source ~/.nvm/nvm.sh; corepack enabled",
+    "node": "26.14.0 only via nvm (package.json engines >=24 <25): Node 24 not yet installed, needs the PO (download, DEC-207)",
     "pnpm": "12.6.0 in the projects via packageManager (corepack)",
-    "containerEngine": "Rootless Podman 5.4.2 + podman-compose 1.3.0 (Debian 13 packages; below development-setup §0 5.7+, PO: try it and record, DEC-185); plain podman works (NoNewPrivs=0, no CONTAINER_HOST needed); the user podman.socket enabled 2026-11-20 for Testcontainers. scripts/env.sh -> engine: podman (socket /run/user/1000/podman/podman.sock), DOCKER_HOST set, TESTCONTAINERS_RYUK_DISABLED=true. bash 5.2.37, zsh. No docker CLI",
-    "gh": "2.105.0, authenticated as duochou042004 (keyring; scopes repo, workflow, gist, read:org); git credential helper !/usr/bin/gh auth git-credential",
-    "host": "Debian GNU/Linux 13 (trixie), kernel 6.12.117+deb13-amd64, x86_64, 16 cores, 22 GB RAM, 114 GB free; clone /home/deb/App_sources/eng-lms; shellcheck not installed",
+    "containerEngine": "Rootless Podman 5.4.2 + podman-compose 1.3.0 (Debian 13); NoNewPrivs=0, no CONTAINER_HOST; user podman.socket enabled 2026-12-09; scripts/env.sh -> engine: podman. bash 5.2.37, zsh. No docker CLI",
+    "gh": "2.106.1, authenticated as duochou042004 (keyring; scopes repo, workflow, gist, read:org); git credential helpers set",
+    "host": "Debian GNU/Linux 13 (trixie), kernel 6.12.121+deb13-amd64, x86_64; clone /home/deb/Projects/eng-lms (DEC-207)",
     "python": "python3 (Debian 13) with python3-jsonschema 4.19.2 (apt, PO); jq present",
-    "playwright": "Chromium headless shell 1255 (Chrome 159.0.8154.6) for e2e/ (pnpm browsers, PO approval 2026-11-20); Firefox and WebKit not downloaded (Firefox out of the matrix, DEC-180; WebKit smoke for G5 needs PO sudo for host libraries)",
+    "playwright": "not installed on this device (download, needs the PO; DEC-207)",
     "githubActionsStorage": "PO freed the account artifact storage on 2026-09-26; artifacts are kept 5 days (DEC-056).",
-    "gitlab": "Private mirror gitlab.com/duochou042004/eng-lms (project 86941168), remote gitlab added 2026-11-20, glab /usr/bin/glab authenticated as duochou042004 (keyring); git credential helper !/usr/bin/glab auth git-credential; GitLab CI paused (DEC-107). Sync: ./scripts/gitlab-sync.sh",
-    "note": "Device moved 2026-11-20 (DEC-185): development-setup §0 steps 1-6 and 8 (step 7 optional, skipped); hooks installed, .env from .env.example, dev DB empty; check-docs PASS, scripts/tests/run-all.sh PASS, gate PASS on develop 6432d6a (13 steps, 556 s), gitlab-sync OK."
+    "gitlab": "Private mirror gitlab.com/duochou042004/eng-lms; remote gitlab added 2026-12-09; glab 1.136.0 authenticated as duochou042004 (keyring) with credential helper; GitLab CI paused (DEC-107); gitlab-sync not yet run on this device",
+    "note": "Device moved 2026-12-09 (DEC-207): check-docs PASS, scripts/tests/run-all.sh PASS; .env from .env.example (fresh dev password); open with the PO: Node 24, Playwright, dev DB image, install-hooks; no gate run yet"
   },
   "history": [
     {
@@ -2054,6 +2057,11 @@
       "at": "2026-11-26T14:31:33Z",
       "actor": "lead-coordinator",
       "event": "PO deferred the M2 demo until after M3 (joint review; chat 2026-11-26): no DEC marking M2 done; M2 stays awaiting_approval, G5 pending. Next: device move, then T-M2.26."
+    },
+    {
+      "at": "2026-12-09T04:54:49Z",
+      "actor": "lead-coordinator",
+      "event": "Device move 2 (DEC-207): partial (Node 24, Playwright, dev DB, hooks wait for the PO); T-M2.26 packet drafted on docs/T-M2.26-packet."
     }
   ]
 }
