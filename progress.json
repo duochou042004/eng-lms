@@ -16,7 +16,7 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T05:36:02Z",
+  "updatedAt": "2026-12-09T05:50:03Z",
   "updatedBy": "lead-coordinator (device move 2, T-M2.26 packet)",
   "phase": {
     "id": "P1",
@@ -40,14 +40,14 @@
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "PO: ./scripts/install-hooks.sh (refused by the session auto-mode classifier) and approve the downloads: Node 24 (nvm install), Playwright Chromium, dev DB image (DEC-207 (1)); then pnpm installs and gitlab-sync",
-      "Task start: ask the PO for the throwaway probe PR (packet scope 1), then the report, then the switch"
+      "Task start: ask the PO for the throwaway probe PR (packet scope 1), then the shadow report, then the switch"
     ],
     "trace": [
       "DEC-158",
       "DEC-160",
       "DEC-205",
-      "DEC-207"
+      "DEC-207",
+      "DEC-208"
     ]
   },
   "nextTask": {
@@ -1070,16 +1070,16 @@
     "jdk": "Temurin 25.0.5.1 (SDKMAN, the only JDK installed; .sdkmanrc pins 25.0.4-tem: patch difference accepted by the PO, DEC-185); source ~/.sdkman/bin/sdkman-init.sh",
     "springBootCli": "not installed (no script uses it; DEC-185)",
     "buildTool": "Maven Wrapper (Maven 3.10.0; no global mvn/gradle installed)",
-    "node": "26.14.0 only via nvm (package.json engines >=24 <25): Node 24 not yet installed, needs the PO (download, DEC-207)",
+    "node": "24.21.0 via nvm (.nvmrc; nvm default stays 26.14.0: run nvm use 24.21.0 after sourcing nvm.sh); corepack pnpm 12.6.0 (DEC-208)",
     "pnpm": "12.6.0 in the projects via packageManager (corepack)",
     "containerEngine": "Rootless Podman 5.4.2 + podman-compose 1.3.0 (Debian 13); NoNewPrivs=0, no CONTAINER_HOST; user podman.socket enabled 2026-12-09; scripts/env.sh -> engine: podman. bash 5.2.37, zsh. No docker CLI",
     "gh": "2.106.1, authenticated as duochou042004 (keyring; scopes repo, workflow, gist, read:org); git credential helpers set",
     "host": "Debian GNU/Linux 13 (trixie), kernel 6.12.121+deb13-amd64, x86_64; clone /home/deb/Projects/eng-lms (DEC-207)",
     "python": "python3 (Debian 13) with python3-jsonschema 4.19.2 (apt, PO); jq present",
-    "playwright": "not installed on this device (download, needs the PO; DEC-207)",
+    "playwright": "Chromium headless shell 1255 (Chrome 159.0.8154.6), PO approval 2026-12-09; WebKit not installed (G5 WebKit smoke in the regression workflow)",
     "githubActionsStorage": "PO freed the account artifact storage on 2026-09-26; artifacts are kept 5 days (DEC-056).",
-    "gitlab": "Private mirror gitlab.com/duochou042004/eng-lms; remote gitlab added 2026-12-09; glab 1.136.0 authenticated as duochou042004 (keyring) with credential helper; GitLab CI paused (DEC-107); gitlab-sync not yet run on this device",
-    "note": "Device moved 2026-12-09 (DEC-207): check-docs PASS, scripts/tests/run-all.sh PASS; .env from .env.example (fresh dev password); open with the PO: Node 24, Playwright, dev DB image, install-hooks; no gate run yet"
+    "gitlab": "Private mirror gitlab.com/duochou042004/eng-lms; remote gitlab added 2026-12-09; glab 1.136.0 authenticated with credential helper; GitLab CI paused (DEC-107); gitlab-sync OK 2026-12-09 (f4180b6..fff9e93)",
+    "note": "Device moved 2026-12-09 (DEC-207, DEC-208): hooks installed, .env from .env.example (fresh dev password), dev DB empty; check-docs PASS, scripts/tests/run-all.sh PASS, gate PASS on ff34e13 (13 steps, 684 s), gitlab-sync OK"
   },
   "history": [
     {
@@ -2071,6 +2071,11 @@
       "at": "2026-12-09T05:36:02Z",
       "actor": "lead-coordinator",
       "event": "T-M2.26 packet merged (PR #263, fff9e93; G0 PASS after 3 rounds, 1 fresh docs-reviewer + 2 resumes). Device move still partial: hooks and downloads wait for the PO."
+    },
+    {
+      "at": "2026-12-09T05:50:03Z",
+      "actor": "lead-coordinator",
+      "event": "Device move 2 complete (DEC-208): Node 24, pnpm installs, Playwright Chromium, dev DB, hooks; gate PASS on ff34e13 (684 s); gitlab-sync OK."
     }
   ]
 }

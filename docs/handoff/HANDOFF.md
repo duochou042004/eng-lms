@@ -1,4 +1,4 @@
-# Handoff — 2026-12-09 (device move 2, partial; T-M2.26 packet merged)
+# Handoff — 2026-12-09 (device move 2 complete; T-M2.26 packet merged)
 
 Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (draft, packet on `docs/T-M2.26-packet`) · Last merge on `develop`: `d863f98`
 · Next: the PO's device steps, the packet PR and its G0 review
@@ -12,12 +12,10 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo def
 - The agent ledger and `.claude/scratch/lc-records/` start empty on this device (lost with the old one, as foreseen).
 
 ## In flight / uncommitted
-- Packet PR #263 merged (`fff9e93`). Branch `chore/T-M2.26-ci-scope-enforce` holds one local, unpushed status commit (this handoff, progress.json).
+- Packet PR #263 merged (`fff9e93`). Branch `chore/T-M2.26-ci-scope-enforce` holds local, unpushed status commits (this handoff, progress.json, DEC-208).
 
 ## Next steps (in this order)
-1. **PO, device (DEC-207 (1)):** run `./scripts/install-hooks.sh` (the session's auto-mode classifier refused it); approve the downloads:
-   Node 24 (`source ~/.nvm/nvm.sh && nvm install && corepack enable`; only Node 26 is installed, engines `>=24 <25`), Playwright Chromium
-   (`cd e2e && pnpm browsers`), the dev DB image (`./scripts/dev-up.sh`). Then `pnpm install` in `web/`, `e2e/`, `qa/` and `gitlab-sync.sh`.
+1. **Device move**: complete (DEC-208): gate PASS on `ff34e13` (684 s), gitlab-sync OK. nvm's default is 26: run `nvm use 24.21.0` after `source ~/.nvm/nvm.sh`.
 2. **T-M2.26 packet**: done (PR #263, G0 PASS; tokens re-posted as `T-M2.26`: merge-gate takes the task ID from the branch, not `-packet`).
 3. **T-M2.26** on `chore/T-M2.26-ci-scope-enforce`: ask the PO for the throwaway probe PR first; the gate once on the final head.
 4. T-M2.39 (M2 S4s and two flaky tests) stays unscheduled: batch it into the first M3 task touching the area.
@@ -27,7 +25,7 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo def
    objects move to M3, M2's open G5 stays as the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206): keep it, and name it in M3's G5 note.
 
 ## Pending PO decisions / actions
-- The device steps above (hooks, three downloads). The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
+- The probe PR OK at the T-M2.26 start. The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
 
 ## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without
