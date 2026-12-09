@@ -18,8 +18,9 @@ Branch `chore/T-M2.26-ci-scope-enforce`; packet `docs/tasks/T-M2.26-ci-scope-enf
 - AC2: the report's fixture test (above), run by `run-all.sh`.
 - AC3: `shadow.md`, `d2db003..origin/develop` at `fff9e93`: 92 PRs (91 at the packet plus the packet PR #263), all readable; 53 PR
   fast-paths; 92 push rows, 379 push fast-path job verdicts (b1 and b2 both seen); **0 wrong, 0 disagreements**, 1 missed saving
-  (push `141c763` e2e-smoke, run 44099522964: the notice says `verdict=full`, "the first parent is not green", while the report finds that
-  parent's newest e2e-smoke push run green, presumably a later re-run; fail closed, listed only); 0 `unknown` (the 13 failed jobs of the
+  (push `141c763` e2e-smoke, run 44099522964: the notice says `verdict=full`, "the first parent is not green": the parent `1d6ace4`'s
+  e2e-smoke push run 44097096932 (attempt 1) was still in progress when the classifier ran (merge run created 14:06:35Z, parent run
+  finished green 14:09:43Z); a race, fail closed, listed only; G3 round 2 S4-1); 0 `unknown` (the 13 failed jobs of the
   first run are read through their notices since G3 S3-2: 10 fast paths, each allowed by b1 or b2, and 3 `full`: 26b8c5d e2e-smoke,
   7f1a3aa web, and 141c763 e2e-smoke, the missed saving). Projected saving over the window: 1,261 job-minutes on PRs, 1,802 on pushes (time after the `CI scope` step in fast-path
   jobs). Generated 2026-12-09 on `fff9e93` (39 min).
@@ -49,7 +50,9 @@ Branch `chore/T-M2.26-ci-scope-enforce`; packet `docs/tasks/T-M2.26-ci-scope-enf
   The report was re-run after the fix (AC3 above): 0 wrong, 0 disagreements, 0 `unknown`, 1 missed saving.
 
 ## Verification
-- `scripts/tests/run-all.sh` PASS, `check-docs` PASS, `./scripts/gate.sh` on the final head: see `gate-*.log`; CI green on the PR head.
+- `scripts/tests/run-all.sh` PASS, `check-docs` PASS; `./scripts/gate.sh` PASS on `8a22b00` (13 steps, 672 s; `gate-8a22b00.log`,
+  trimmed to its `gate:` lines and totals); later commits on the branch are text only (this log, S4 wording, the next-session prompt).
+  CI green on the PR head.
 
 ## G3 cost table
 | Agent | Tokens | Duration |

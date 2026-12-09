@@ -1,0 +1,75 @@
+# gate.sh on 8a22b00 (T-M2.26 final code head), 2026-12-09T12:54Z; trimmed: every gate: line plus the test totals
+gate: 8a22b00 2026-12-09T12:43:23Z, steps: docs scripts backend web-install web-lint web-typecheck web-test web-build web-budget web-contrast contract-drift qa-typecheck e2e
+gate: ==> docs
+gate: <== docs OK (2s)
+gate: ==> scripts
+  -> 21 passed, 0 failed
+  -> 86 passed, 0 failed
+  -> 15 passed, 0 failed
+  -> 244 passed, 0 failed
+  -> 97 passed, 0 failed
+  -> 9 passed, 0 failed
+  -> 164 passed, 0 failed
+  -> 193 passed, 0 failed
+  -> 98 passed, 0 failed
+  -> 11 passed, 0 failed
+  -> 419 passed, 0 failed
+  -> 15 passed, 0 failed
+  -> 15 passed, 0 failed
+  -> 11 passed, 0 failed
+  -> 10 passed, 0 failed
+script tests: PASS
+gate: <== scripts OK (192s)
+gate: ==> backend
+gate: backend skipped: no backend/ or api/ change (CI runs it; ENGLMS_GATE_FULL=1 forces it)
+gate: <== backend OK (0s)
+gate: ==> web-install
+gate: <== web-install OK (0s)
+gate: ==> web-lint
+gate: <== web-lint OK (5s)
+gate: ==> web-typecheck
+gate: <== web-typecheck OK (6s)
+gate: ==> web-test
+ Test Files  81 passed (81)
+      Tests  1068 passed (1068)
+gate: <== web-test OK (53s)
+gate: ==> web-build
+gate: <== web-build OK (7s)
+gate: ==> web-budget
+gate: <== web-budget OK (0s)
+gate: ==> web-contrast
+gate: <== web-contrast OK (0s)
+gate: ==> contract-drift
+gate: contract-drift skipped: no backend/ or api/ change (CI runs it)
+gate: <== contract-drift OK (0s)
+gate: ==> qa-typecheck
+gate: <== qa-typecheck OK (2s)
+gate: ==> e2e
+  ✓    9 [phone-small] › tests/auth.spec.ts:209:3 › anonymous › AC4: the forced change cannot be bypassed; /login logs out first; the change lands on /student/home (10.5s)
+  ✓   87 [phone-small] › tests/polish.spec.ts:325:5 › AC4 [vi]: a failed lazy load on a client navigation → error page → "go to the start page" (1 step) (2.7s)
+  ✓   89 [phone-small] › tests/polish.spec.ts:325:5 › AC4 [en]: a failed lazy load on a client navigation → error page → "go to the start page" (1 step) (2.7s)
+  ✓   88 [phone-small] › tests/polish.spec.ts:394:3 › AC4 [vi]: no start-page link when the failed route is / itself (4.7s)
+  ✓   90 [phone-small] › tests/polish.spec.ts:394:3 › AC4 [en]: no start-page link when the failed route is / itself (4.9s)
+  ✓  184 [phone-small] › tests/students-focus.spec.ts:130:3 › Focus after an action removes or disables its own control (T-M2.19 AC4) › D-4: the guardians error: Try again (503 until the alert, then passed through) focuses the section heading (4.9s)
+  ✓  209 [phone-small] › tests/student-home-account.spec.ts:317:3 › the shared student › AC6: the page at the viewport; a failed name read: alert with Retry, the rest usable, Retry recovers, focus kept (6.4s)
+  ✓  217 [phone-small] › tests/student-home-account.spec.ts:362:3 › the shared student › AC6: a 422 moves focus to the summary; a failed save shows the alert; leaving with a change asks first (2.5s)
+  ✓  244 [tablet] › tests/auth.spec.ts:209:3 › anonymous › AC4: the forced change cannot be bypassed; /login logs out first; the change lands on /student/home (9.4s)
+  ✓  323 [tablet] › tests/polish.spec.ts:325:5 › AC4 [vi]: a failed lazy load on a client navigation → error page → "go to the start page" (1 step) (2.9s)
+  ✓  325 [tablet] › tests/polish.spec.ts:325:5 › AC4 [en]: a failed lazy load on a client navigation → error page → "go to the start page" (1 step) (3.0s)
+  ✓  324 [tablet] › tests/polish.spec.ts:394:3 › AC4 [vi]: no start-page link when the failed route is / itself (5.2s)
+  ✓  326 [tablet] › tests/polish.spec.ts:394:3 › AC4 [en]: no start-page link when the failed route is / itself (5.0s)
+  ✓  419 [tablet] › tests/students-focus.spec.ts:130:3 › Focus after an action removes or disables its own control (T-M2.19 AC4) › D-4: the guardians error: Try again (503 until the alert, then passed through) focuses the section heading (5.1s)
+  ✓  445 [tablet] › tests/student-home-account.spec.ts:317:3 › the shared student › AC6: the page at the viewport; a failed name read: alert with Retry, the rest usable, Retry recovers, focus kept (6.7s)
+  ✓  453 [tablet] › tests/student-home-account.spec.ts:362:3 › the shared student › AC6: a 422 moves focus to the summary; a failed save shows the alert; leaving with a change asks first (2.9s)
+  ✓  481 [laptop] › tests/auth.spec.ts:209:3 › anonymous › AC4: the forced change cannot be bypassed; /login logs out first; the change lands on /student/home (9.0s)
+  ✓  559 [laptop] › tests/polish.spec.ts:325:5 › AC4 [vi]: a failed lazy load on a client navigation → error page → "go to the start page" (1 step) (3.3s)
+  ✓  561 [laptop] › tests/polish.spec.ts:325:5 › AC4 [en]: a failed lazy load on a client navigation → error page → "go to the start page" (1 step) (3.2s)
+  ✓  560 [laptop] › tests/polish.spec.ts:394:3 › AC4 [vi]: no start-page link when the failed route is / itself (5.1s)
+  ✓  562 [laptop] › tests/polish.spec.ts:394:3 › AC4 [en]: no start-page link when the failed route is / itself (5.1s)
+  ✓  656 [laptop] › tests/students-focus.spec.ts:130:3 › Focus after an action removes or disables its own control (T-M2.19 AC4) › D-4: the guardians error: Try again (503 until the alert, then passed through) focuses the section heading (5.2s)
+  ✓  681 [laptop] › tests/student-home-account.spec.ts:317:3 › the shared student › AC6: the page at the viewport; a failed name read: alert with Retry, the rest usable, Retry recovers, focus kept (6.7s)
+  ✓  689 [laptop] › tests/student-home-account.spec.ts:362:3 › the shared student › AC6: a 422 moves focus to the summary; a failed save shows the alert; leaving with a change asks first (3.1s)
+  640 passed (5.3m)
+gate: e2e repeat: no new or changed spec
+gate: <== e2e OK (405s)
+gate: PASS (13 steps, 672s)
