@@ -23,6 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * identity and audit migrations apply on an empty database (this context) and on top of the M1 schema
  * ({@link #upgradesTheM1SchemaToTheLatestVersion}); the database enforces the single tutor (I-01) and append-only audit.
  * T-M2.3: the student table and its constraints. T-M2.9: guardians, the learning profile and the credential stamp.
+ * T-M3.1: lesson_session and lesson_scheduled_v.
  */
 @Tag("container")
 @SpringBootTest
@@ -43,7 +44,7 @@ class FlywayMigrationTest {
 				SELECT version FROM app.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank""",
 				String.class))
 			.containsExactly("202609250001", "202610040001", "202610040002", "202610070001", "202610090001",
-					"202610090002", "202611250001");
+					"202610090002", "202611250001", "202612090001");
 	}
 
 	@Test
@@ -71,10 +72,11 @@ class FlywayMigrationTest {
 				"SELECT table_name FROM information_schema.tables WHERE table_schema = 'app' ORDER BY table_name",
 				String.class))
 			.as("V1: platform tables only; T-M2.1: identity, Spring Session, remember-me and audit (data-model.md §4, DEC-036); "
-					+ "T-M2.3: student; T-M2.9: student_guardian, student_learning_profile; T-M2.35: workspace_setting")
-			.containsExactly("audit_event", "event_publication", "flyway_schema_history", "persistent_logins",
-					"spring_session", "spring_session_attributes", "student", "student_guardian",
-					"student_learning_profile", "user_account", "workspace_setting");
+					+ "T-M2.3: student; T-M2.9: student_guardian, student_learning_profile; T-M2.35: workspace_setting; "
+					+ "T-M3.1: lesson_session and the view lesson_scheduled_v")
+			.containsExactly("audit_event", "event_publication", "flyway_schema_history", "lesson_scheduled_v",
+					"lesson_session", "persistent_logins", "spring_session", "spring_session_attributes", "student",
+					"student_guardian", "student_learning_profile", "user_account", "workspace_setting");
 	}
 
 	@Test
@@ -118,8 +120,8 @@ class FlywayMigrationTest {
 		assertThat(m1.migrate().migrationsExecuted).isOne();
 		Flyway latest = Flyway.configure().dataSource(jdbcUrl, user, password).schemas("app").defaultSchema("app").load();
 
-		assertThat(latest.migrate().migrationsExecuted).isEqualTo(6);
-		assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("202611250001");
+		assertThat(latest.migrate().migrationsExecuted).isEqualTo(7);
+		assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("202612090001");
 	}
 
 	/** T-M2.3: one student per account, a known status, and an account with a student cannot be deleted. */
@@ -182,6 +184,66 @@ class FlywayMigrationTest {
 			jdbc.update("DELETE FROM app.student");
 			jdbc.update("DELETE FROM app.user_account");
 		}
+	}
+
+	/**
+	 * T-M3.1 (m3-schedule-design §2): the lesson checks (mode fields, completed_at ⇔ COMPLETED, RESCHEDULED ⇒ a target,
+	 * duration 5–600), one original per copy, the view's rows (SCHEDULED only, ends_at = start + duration, no time
+	 * filter), and a student's lessons, a reschedule pair included, go with the student.
+	 */
+	@Test
+	void lessonChecksTheScheduledViewAndTheCascadeFromTheStudent() {
+		UUID account = insertAccount("student.l", "STUDENT");
+		try {
+			UUID student = insertStudent(account, "ACTIVE");
+			UUID copy = insertLesson(student, "SCHEDULED", "ONLINE", "'https://m.example.org'", "NULL", "NULL", "NULL");
+			UUID original = insertLesson(student, "RESCHEDULED", "ONLINE", "NULL", "NULL", "NULL", "'" + copy + "'");
+			UUID done = insertLesson(student, "COMPLETED", "OFFLINE", "NULL", "'Room 1'", "now()", "NULL");
+			UUID past = UUID.randomUUID();
+			jdbc.update("""
+					INSERT INTO app.lesson_session (id, student_id, starts_at, duration_minutes, mode, status, created_at,
+					    updated_at)
+					VALUES (?, ?, '2020-01-01T00:00:00Z', 90, 'ONLINE', 'SCHEDULED', now(), now())""", past, student);
+			for (String[] bad : new String[][] {
+					{ "OFFLINE", "'https://m.example.org'", "NULL", "SCHEDULED", "NULL", "NULL",
+							"ck_lesson_session__mode_fields" },
+					{ "ONLINE", "NULL", "'Room'", "SCHEDULED", "NULL", "NULL", "ck_lesson_session__mode_fields" },
+					{ "ONLINE", "NULL", "NULL", "COMPLETED", "NULL", "NULL", "ck_lesson_session__completed_at" },
+					{ "ONLINE", "NULL", "NULL", "SCHEDULED", "now()", "NULL", "ck_lesson_session__completed_at" },
+					{ "ONLINE", "NULL", "NULL", "RESCHEDULED", "NULL", "NULL", "ck_lesson_session__rescheduled" },
+					{ "ONLINE", "NULL", "NULL", "RESCHEDULED", "NULL", "'" + copy + "'",
+							"ux_lesson_session__rescheduled_to_id" } }) {
+				assertThatThrownBy(() -> insertLesson(student, bad[3], bad[0], bad[1], bad[2], bad[4], bad[5]))
+					.as(bad[6])
+					.isInstanceOf(DataIntegrityViolationException.class)
+					.hasMessageContaining(bad[6]);
+			}
+			assertThatThrownBy(() -> jdbc.update("UPDATE app.lesson_session SET duration_minutes = 601 WHERE id = ?", copy))
+				.hasMessageContaining("ck_lesson_session__duration_minutes");
+
+			assertThat(jdbc.queryForList("SELECT lesson_id FROM app.lesson_scheduled_v ORDER BY starts_at", UUID.class))
+				.containsExactly(past, copy);
+			assertThat(jdbc.queryForObject("SELECT ends_at - starts_at = interval '90 minutes' FROM "
+					+ "app.lesson_scheduled_v WHERE lesson_id = ?", Boolean.class, past)).isTrue();
+
+			jdbc.update("DELETE FROM app.student WHERE id = ?", student);
+			assertThat(jdbc.queryForObject("SELECT count(*) FROM app.lesson_session WHERE id IN (?, ?, ?)", Integer.class,
+					copy, original, done)).isZero();
+		}
+		finally {
+			jdbc.update("DELETE FROM app.student");
+			jdbc.update("DELETE FROM app.user_account");
+		}
+	}
+
+	private UUID insertLesson(UUID studentId, String status, String mode, String url, String location,
+			String completedAt, String rescheduledTo) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("INSERT INTO app.lesson_session (id, student_id, starts_at, duration_minutes, mode, meeting_url, "
+				+ "location, status, completed_at, rescheduled_to_id, created_at, updated_at) VALUES (?, ?, now(), 60, '"
+				+ mode + "', " + url + ", " + location + ", '" + status + "', " + completedAt + ", " + rescheduledTo
+				+ ", now(), now())", id, studentId);
+		return id;
 	}
 
 	/** T-M2.35: exactly one seeded workspace document, version 0, no displayName (the configured name applies). */

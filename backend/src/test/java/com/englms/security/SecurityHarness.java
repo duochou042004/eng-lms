@@ -68,7 +68,7 @@ public final class SecurityHarness {
 			case MUST_CHANGE -> world.mustChange();
 		};
 		Browser browser = (actor == Actor.ANONYMOUS) ? browser() : signedIn(acting);
-		String body = (policy.body() != null) ? policy.body().apply(acting) : null;
+		String body = (policy.body() != null) ? world.resolve(policy.body().apply(acting)) : null;
 		return browser.send(policy.method(), world.resolve(policy.path()), body,
 				!SAFE_METHODS.contains(policy.method()));
 	}
@@ -87,7 +87,7 @@ public final class SecurityHarness {
 	public void assertNoLeak(Policy policy) {
 		IsolationWorld world = world();
 		Browser browser = signedIn(world.studentA());
-		String body = (policy.body() != null) ? policy.body().apply(world.studentA()) : null;
+		String body = (policy.body() != null) ? world.resolve(policy.body().apply(world.studentA())) : null;
 		Response response = browser.send(policy.method(), world.resolve(policy.path()), body,
 				!SAFE_METHODS.contains(policy.method()));
 		StringBuilder text = new StringBuilder();

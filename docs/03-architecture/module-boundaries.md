@@ -15,7 +15,8 @@
 > Rules: (1) no module touches another module's `internal` package or tables; (2) no JPA associations across modules, only
 > IDs (`UUID` value types); (3) cross-module reads go through the API, never shared repositories; (4) DB foreign keys across
 > modules **are allowed** for integrity (DEC-024), but queries must not join another module's tables (exceptions: the read-only
-> `progress` and `dashboard` modules may use SQL views declared in their own migrations and documented here).
+> `progress` and `dashboard` modules may use SQL views declared in their own migrations and documented here; and `students` reads lessons'
+> view `lesson_scheduled_v` in its list query, DEC-211 (6), T-M3.1).
 
 ## identity
 - **Owns:** `user_account`, Spring Session tables, `persistent_logins`, login throttling state.
@@ -62,6 +63,10 @@
   `internal.web.tutor` `TutorGuardianController`, `TutorLearningProfileController`. No new API, event or dependency. Usernames, passwords and account status go through
   `AccountApi` in the same transaction; queries never join `user_account`.
   **T-M2.7:** `internal.web.student` (`StudentAccountController`, the first `..web.student..` package: `GET /api/v1/student/account`, DTO `StudentAccountResponse {fullName, username}`), served by `StudentService.account(studentId)` (`CurrentStudent`'s own row; the username through `AccountApi`). No new API, event or dependency.
+  **T-M3.1:** `StudentDirectory.StudentRef` gains `status` (the status name, `archived()`), and `namesOf(Collection<UUID>) → Map<UUID, String>`
+  (one query; unknown IDs absent) for lessons' rows. The list query moves from a JPA `Specification` to the repository fragment
+  `internal.persistence.StudentListQuery` (native SQL, one statement per page) that reads **lessons' view `lesson_scheduled_v`** for each row's
+  `nextLesson` and the `nextLesson` sort (the DEC-211 (6) exception; an SQL view, no Java dependency on `lessons`, so no module cycle).
 
 ## goals
 - **Owns:** `metric_definition`, `learning_goal`, `metric_observation`.
@@ -93,6 +98,15 @@
 - **API:** `LessonsApi.upcomingFor(studentId)`, `historyFor`, `requireSessionOf(studentId, sessionId)`; the `WrapUpService` orchestration.
 - **Provides:** a `FileAccessResolver` (files of materials attached to a student's lessons).
 - **Depends on:** students, library, activities (assign), notes (create note), files, shared.
+- **As built (T-M3.1):** `@ApplicationModule(allowedDependencies = {"shared", "students"})` (Modulith-verified; `notes` joins with T-M3.2,
+  library/activities/files with M4/M5). Owns `lesson_session` and the read-only view `lesson_scheduled_v` (read by `students`, DEC-211 (6)).
+  Public API (root): `LessonsApi.inRange(from, to, statuses) → List<LessonRow>` (with `studentName`, for Today, T-M3.4) and
+  `requireSessionOf(studentId, lessonId)` (404 unless the student's), records `LessonsApi.LessonRow`, enums `LessonStatus`, `LessonMode`.
+  `upcomingFor`/`historyFor` are not built: the per-student lists are this module's own endpoints. `internal.domain` (`Lesson`: the §4 state
+  machine), `internal.persistence` (`LessonRepository`: owner-scoped `findByIdAndStudentId`, native queries for the lesson end), `internal.app`
+  (`LessonService`, `LessonFields`, `LessonRequests`, the views `LessonView`, `StudentLessonRow`, `OwnLesson`, `Overlap`, `LessonScope`),
+  `internal.web.tutor` (`TutorLessonController`), `internal.web.student` (`StudentLessonController`, DTO `StudentLessonResponse`). Names via
+  `StudentDirectory.namesOf` (no join); the tutor's user ID from the request principal's name (no `identity` dependency). No events, no audit.
 
 ## notes
 - **Owns:** `teacher_note`.
@@ -180,7 +194,8 @@ questions → library, files
 goals     → students
 notes     → students
 library   → files, students
-students  → identity          (as built in T-M2.3)
+lessons   → students          (as built in T-M3.1; the rest of the line above arrives with T-M3.2, M4, M5)
+students  → identity          (as built in T-M2.3; reads lessons' view lesson_scheduled_v in SQL, no Java edge, DEC-211 (6))
 identity  → settings          (as built in T-M2.35: SettingsApi.accountDefaults)
 audit     → (events only)     (as built: identity :: events, students :: events)
 all       → shared

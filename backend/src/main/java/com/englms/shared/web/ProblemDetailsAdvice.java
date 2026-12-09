@@ -41,6 +41,7 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
 		if (!ex.errors().isEmpty()) {
 			body.setProperty("errors", ex.errors());
 		}
+		ex.properties().forEach(body::setProperty);
 		HttpHeaders headers = new HttpHeaders();
 		if (ex.retryAfter() != null) {
 			headers.set(HttpHeaders.RETRY_AFTER, Long.toString(Math.max(1, (ex.retryAfter().toMillis() + 999) / 1000)));
@@ -79,7 +80,8 @@ class ProblemDetailsAdvice extends ResponseEntityExceptionHandler {
 		ProblemDetail problem = (body instanceof ProblemDetail pd) ? pd : ProblemDetail.forStatus(statusCode);
 		ProblemCodes code = (ex instanceof ProblemException typed) ? typed.code() : codeFor(statusCode);
 		problem.setType(URI.create(TYPE_PREFIX + ProblemResponses.slug(code)));
-		problem.setDetail(null);
+		// Only a typed error's own detail (written by the application, never an exception message).
+		problem.setDetail((ex instanceof ProblemException typed) ? typed.detail() : null);
 		if (request instanceof ServletWebRequest servletWebRequest) {
 			problem.setInstance(URI.create(servletWebRequest.getRequest().getRequestURI()));
 		}

@@ -26,6 +26,7 @@ import org.flywaydb.core.Flyway;
 
 import org.springframework.boot.WebApplicationType;
 import org.springframework.boot.builder.SpringApplicationBuilder;
+import org.springframework.boot.logging.LoggingSystem;
 import org.springframework.boot.test.system.CapturedOutput;
 import org.springframework.boot.test.system.OutputCaptureExtension;
 import org.springframework.boot.web.server.context.WebServerApplicationContext;
@@ -37,7 +38,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 
 /**
  * Whole-application starts against one PostgreSQL container: the tutor bootstrap (T-M2.1 AC1), sessions that survive
- * a restart (AC2) and the Secure-cookie guard (AC2, NFR-SEC-04). Each scenario starts and closes its own application.
+ * a restart (AC2), the Secure-cookie guard (AC2, NFR-SEC-04) and the production logging guard (T-M3.1 AC8). Each scenario starts and closes its own application.
  */
 @Tag("container")
 @ExtendWith(OutputCaptureExtension.class)
@@ -184,6 +185,26 @@ class StartupScenariosTest {
 				"spring.profiles.active", "local,prod")))
 			.rootCause()
 			.hasMessageContaining("never with 'prod'");
+	}
+
+	/**
+	 * T-M2.39 (a), T-M3.1 AC8: under {@code prod}, a configured child logger of {@code org.springframework.web} at DEBUG
+	 * stops startup with a message naming it; the default levels start. Fails if the guard is removed.
+	 */
+	@Test
+	void aWebLoggerBelowInfoStopsAProdStartNamingItAndTheDefaultsStart() {
+		String logger = "org.springframework.web.servlet.mvc.method.annotation";
+		try {
+			assertThatThrownBy(() -> start(WebApplicationType.SERVLET,
+					Map.of("spring.profiles.active", "prod", "logging.level." + logger, "DEBUG")))
+				.rootCause()
+				.hasMessageContaining("not allowed with the 'prod' profile")
+				.hasMessageContaining(logger + " (DEBUG)");
+		}
+		finally {
+			LoggingSystem.get(getClass().getClassLoader()).setLogLevel(logger, null);
+		}
+		close(start(WebApplicationType.SERVLET, Map.of("spring.profiles.active", "prod")));
 	}
 
 	/** SEC review S4-8: a server without server.forward-headers-strategy (outside 'local') warns at startup. */

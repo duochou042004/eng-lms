@@ -429,7 +429,7 @@ class StudentsApiIntegrationTest {
 		assertThat(names(list)).containsExactly("Alpha Active", "Bravo Paused");
 		assertThat(list.json().path("totalItems").asLong()).isEqualTo(2);
 		assertThat(list.json().path("items").get(0).propertyNames()).containsExactlyInAnyOrder("id", "fullName",
-				"username", "status", "email", "phone", "createdAt");
+				"username", "status", "email", "phone", "createdAt", "nextLesson");
 		assertThat(names(tutor.get(STUDENTS + "?status=ARCHIVED"))).containsExactly("Charlie Archived");
 		assertThat(names(tutor.get(STUDENTS + "?status=ACTIVE&status=ARCHIVED"))).containsExactly("Alpha Active",
 				"Charlie Archived");
@@ -488,7 +488,7 @@ class StudentsApiIntegrationTest {
 
 	@Test
 	void anUnknownSortOrStatusOrAnOutOfRangePageIs422NamingTheField() {
-		for (String query : List.of("sort=nextLesson", "sort=fullName,up", "sort=email", "status=DELETED",
+		for (String query : List.of("sort=recentlyActive", "sort=nextLesson,desc", "sort=fullName,up", "sort=email", "status=DELETED",
 				"status=active", "size=101", "size=0", "page=-1", "page=2147483647&size=100", "page=85899346", "q=a%00b",
 				"q=%07")) {
 			Response response = tutor.get(STUDENTS + "?" + query);
@@ -517,6 +517,51 @@ class StudentsApiIntegrationTest {
 		// Account status check (S4-1), username lookup for q, the page, the page's usernames in one batch.
 		assertThat(statementsOf(STUDENTS + "?q=row")).isEqualTo(few).isLessThanOrEqualTo(4);
 		assertThat(statementsOf(STUDENTS)).isEqualTo(fewUnfiltered).isLessThanOrEqualTo(3);
+	}
+
+	// ---- T-M3.1 AC6: the next lesson (FR-STU-02, m3-schedule-design §7) ----------------------------------------
+
+	String lessonFor(String sid, Instant startsAt) {
+		Response created = tutor.post("/api/v1/tutor/lessons", "{\"studentId\":\"" + sid + "\",\"startsAt\":\""
+				+ startsAt + "\",\"durationMinutes\":60,\"mode\":\"ONLINE\",\"allowOverlap\":true}");
+		assertThat(created.status()).as(created.body()).isEqualTo(201);
+		return created.json().path("id").asString();
+	}
+
+	@Test
+	void rowsCarryTheNextLessonTheDefaultSortNullsLastThenNameAndTheClockMovesItOn() {
+		String carol = sid(createStudent("Carol", "carol"));
+		String bob = sid(createStudent("Bob", "bob"));
+		createStudent("Alice", "alice");
+		String dan = sid(createStudent("Dan", "dan"));
+		String carolsFirst = lessonFor(carol, NOW.plus(Duration.ofHours(1)));
+		String carolsSecond = lessonFor(carol, NOW.plus(Duration.ofDays(3)));
+		lessonFor(bob, NOW.plus(Duration.ofDays(1)));
+		String dansDone = lessonFor(dan, NOW.plus(Duration.ofHours(2)));
+		assertThat(tutor.post("/api/v1/tutor/lessons/" + dansDone + "/complete", "{\"version\":0}").status())
+			.isEqualTo(200);
+
+		Response list = tutor.get(STUDENTS);
+		assertThat(names(list)).containsExactly("Carol", "Bob", "Alice", "Dan");
+		JsonNode next = list.json().path("items").get(0).path("nextLesson");
+		assertThat(next.path("id").asString()).isEqualTo(carolsFirst);
+		assertThat(next.path("startsAt").asString()).isEqualTo("2026-10-07T04:00:00Z");
+		assertThat(next.propertyNames()).containsExactlyInAnyOrder("id", "startsAt");
+		assertThat(list.json().path("items").get(3).path("nextLesson").isNull()).as("a COMPLETED lesson is not next")
+			.isTrue();
+		assertThat(names(tutor.get(STUDENTS + "?sort=nextLesson"))).containsExactly("Carol", "Bob", "Alice", "Dan");
+		assertThat(names(tutor.get(STUDENTS + "?sort=nextLesson,asc&size=2&page=1"))).containsExactly("Alice", "Dan");
+		assertThat(names(tutor.get(STUDENTS + "?sort=fullName"))).containsExactly("Alice", "Bob", "Carol", "Dan");
+		assertThat(statementsOf(STUDENTS)).as("the next lesson comes with the page").isLessThanOrEqualTo(3);
+
+		// In progress, it stays next until its end; then the next one takes over, without a write.
+		clock.set(NOW.plus(Duration.ofMinutes(119)));
+		assertThat(tutor.get(STUDENTS).json().path("items").get(0).path("nextLesson").path("id").asString())
+			.isEqualTo(carolsFirst);
+		clock.set(NOW.plus(Duration.ofHours(2)));
+		Response later = tutor.get(STUDENTS);
+		assertThat(names(later)).containsExactly("Bob", "Carol", "Alice", "Dan");
+		assertThat(later.json().path("items").get(1).path("nextLesson").path("id").asString()).isEqualTo(carolsSecond);
 	}
 
 	long statementsOf(String url) {

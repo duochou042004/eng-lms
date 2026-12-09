@@ -9,6 +9,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import com.englms.identity.AccountApi.TemporaryCredentials;
 import com.englms.students.internal.app.StudentCommands;
+import com.englms.students.internal.app.StudentService;
 import com.englms.students.internal.app.StudentView;
 import com.englms.students.internal.domain.ContactHandle;
 import com.englms.students.internal.domain.StudentStatus;
@@ -149,16 +150,26 @@ final class TutorStudentDtos {
 
 	}
 
-	@Schema(requiredProperties = { "id", "fullName", "username", "status", "email", "phone", "createdAt" })
+	@Schema(requiredProperties = { "id", "fullName", "username", "status", "email", "phone", "createdAt",
+			"nextLesson" })
 	record StudentRow(UUID id, String fullName, String username, StudentStatus status,
 			@Schema(types = { "string", "null" }) String email, @Schema(types = { "string", "null" }) String phone,
-			Instant createdAt) {
+			Instant createdAt,
+			@Schema(types = { "object", "null" }, description = "The earliest SCHEDULED lesson not yet ended (T-M3.1)")
+			NextLesson nextLesson) {
 
-		static StudentRow of(StudentView view) {
+		static StudentRow of(StudentService.Listed listed) {
+			StudentView view = listed.student();
 			return new StudentRow(view.id(), view.fullName(), view.username(), view.status(), view.email(),
-					view.phone(), view.createdAt());
+					view.phone(), view.createdAt(),
+					(listed.nextLesson() == null) ? null
+							: new NextLesson(listed.nextLesson().id(), listed.nextLesson().startsAt()));
 		}
 
+	}
+
+	@Schema(requiredProperties = { "id", "startsAt" })
+	record NextLesson(UUID id, Instant startsAt) {
 	}
 
 	/** Shown once: the temporary password is never returned again (FR-STU-01, FR-AUTH-07). */

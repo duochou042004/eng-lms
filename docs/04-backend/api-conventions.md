@@ -57,7 +57,7 @@ The version lives in the path (`v1`). Breaking changes → `v2` routes side by s
 | 401 | `UNAUTHENTICATED`, `SESSION_EXPIRED` | No valid session: `UNAUTHENTICATED` without a session cookie (and for every failed login), `SESSION_EXPIRED` when the cookie names no live session (unknown, idle-expired, logged out), when the session's account is no longer `ACTIVE` (the session is invalidated, SEC S4-1) and when a student principal has no student row (`CurrentStudent`; the session is invalidated). **Live** (T-M2.1; T-M2.3) |
 | 403 | `FORBIDDEN_ROLE`, `PASSWORD_CHANGE_REQUIRED`, `CSRF_INVALID` | Wrong namespace or role, gate, missing or wrong `X-XSRF-TOKEN`. **Live** (T-M2.1) |
 | 404 | `NOT_FOUND` | Missing **or not owned** (students always get 404 for foreign resources) |
-| 409 | `STALE_VERSION`, `IN_USE`, `INVALID_STATE_TRANSITION`, `ORDER_MISMATCH`, `USERNAME_TAKEN`, `ATTEMPT_CLOSED`, `ATTEMPT_IN_PROGRESS`, `NO_ATTEMPTS_LEFT` | Conflicts with the current state |
+| 409 | `STALE_VERSION`, `IN_USE`, `INVALID_STATE_TRANSITION`, `LESSON_OVERLAP`, `ORDER_MISMATCH`, `USERNAME_TAKEN`, `ATTEMPT_CLOSED`, `ATTEMPT_IN_PROGRESS`, `NO_ATTEMPTS_LEFT` | Conflicts with the current state |
 | 413 / 415 | `FILE_TOO_LARGE`, `FILE_TYPE_NOT_ALLOWED` | Upload limits |
 | 422 | `VALIDATION_FAILED` (+ `errors[]`) | Semantic validation |
 | 423 | — | **Not used.** Login answers the generic 401 `UNAUTHENTICATED` while an account is locked: a 423 would reveal that the account exists (security.md T16; DEC-089 (6), confirmed DEC-091) |
@@ -72,6 +72,10 @@ The `code` values form a closed enum in `shared.ProblemCodes`, exported in OpenA
 phone), `INVALID_VALUE` (unknown enum or list parameter), `USERNAME_INVALID` (validation-rules username rule), `USERNAME_TAKEN` (with the top-level
 409 `USERNAME_TAKEN`, `errors[0].field = "username"`); list fields are named with an index (`contactHandles[2].label`). Top-level 409 codes live since
 T-M2.3: `USERNAME_TAKEN`, `STALE_VERSION` (also an optimistic-locking failure at flush), `INVALID_STATE_TRANSITION`.
+**Since T-M3.1** (lessons): `IN_USE` (a delete refused because something links to the resource) and `LESSON_OVERLAP` (the overlap
+warning, with the extension member `overlaps: [{id, startsAt, durationMinutes, studentName}]`, resent with `allowOverlap: true`);
+`INVALID_STATE_TRANSITION` of a lesson carries a developer `detail` naming the state (or "student archived"). A `ProblemException`
+may carry its own `detail` and extension members; every other `detail` stays empty (no exception message is ever exposed).
 A version below 0 is `INVALID_VALUE` (a missing one `REQUIRED`). Backstop: a database refusal of an input character (SQLState 22021, 22P05,
 e.g. a NUL in text or jsonb) answers 422 `VALIDATION_FAILED` and is logged without its message or parameters (`ProblemDetailsAdvice`, T-M2.3 G3).
 Application code throws `shared.ProblemException` (status, code, field errors, `Retry-After`); `ProblemDetailsAdvice` maps it.

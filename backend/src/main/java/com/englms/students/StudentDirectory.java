@@ -1,5 +1,7 @@
 package com.englms.students;
 
+import java.util.Collection;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -13,7 +15,16 @@ public interface StudentDirectory {
 
 	Optional<UUID> studentIdForUser(UUID userId);
 
-	record StudentRef(UUID studentId, UUID userId, String fullName) {
+	/** The full names of the known students among {@code studentIds}, in one query (T-M3.1); unknown IDs are absent. */
+	Map<UUID, String> namesOf(Collection<UUID> studentIds);
+
+	/** {@code status} is the status name ({@code ACTIVE}, {@code PAUSED}, {@code ARCHIVED}), as in the events. */
+	record StudentRef(UUID studentId, UUID userId, String fullName, String status) {
+
+		public boolean archived() {
+			return "ARCHIVED".equals(status);
+		}
+
 	}
 
 }

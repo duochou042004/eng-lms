@@ -165,6 +165,18 @@ The **authz matrix test** enumerates `RequestMappingHandlerMapping`. For each ha
   403, B-on-A n/a). The isolation world gains student rows (A, B, C archived, must-change) with `SECRET-*` markers in the note and a contact-handle
   value (`StudentsWorldContributor`, sample key `sid`). T-M2.9 adds the guardian and learning-profile endpoints (sample key `gid` = A's guardian) and,
   for A, B and C, a guardian and a stored learning profile with `SECRET-*` markers in every tutor-only text field (B's guardian ID is B's).
+- **Lessons (as built, T-M3.1; m3-schedule-design §6):** eleven tutor handlers (`lessons.internal.web.tutor.TutorLessonController`,
+  `@Audience(TUTOR)`; anonymous 401, tutor 200/201/204, student A and must-change 403, B-on-A n/a; the `reopen` sample's lesson is
+  SCHEDULED, so the tutor's entry is the state machine's 409 after authorization, its 200 is in `LessonsApiIntegrationTest`) and two student
+  handlers (`lessons.internal.web.student.StudentLessonController`, `@Audience(STUDENT)`, `CurrentStudent` only, repository calls
+  `findByIdAndStudentId`/`student_id = :me`): `GET /student/lessons` (anonymous 401, tutor 403, A 200, must-change 403, B-on-A n/a) and
+  `GET /student/lessons/{lid}` (B-on-A **404**; a RESCHEDULED own lesson is 404 too). `StudentLessonResponse` has nine fields and never
+  `body_html`, `cancelReason`, `attendanceNote` or notes; `summaryForStudent` only when COMPLETED; `LessonView`'s private components and the
+  entity's private fields are `@TutorPrivate` (ArchUnit rule 4 keeps them out of `..web.student..`). `LessonsWorldContributor` gives A a
+  SCHEDULED lesson tomorrow (sample key `lid`), a COMPLETED, a CANCELLED and a RESCHEDULED one with its copy, and B two lessons (B's IDs);
+  every lesson carries `SECRET-*` markers in `cancel_reason` (where set), `attendance_note` and `body_html`. Mutation shown in T-M3.1's evidence:
+  adding `cancelReason` to `StudentLessonResponse` turns the scan red (`SECRET-LESSON-CANCEL-A` on `GET /student/lessons`). The harness resolves
+  `{key}` in sample **bodies** too since T-M3.1 (the create sample names `{sid}`).
 - **Rule 3 and scan extensions (DEC-097 (4), T-M2.9):** ArchUnit rule 3 also checks `@RequestHeader`, `@CookieValue` and `@MatrixVariable` names and the
   fields of `@RequestBody`/`@RequestPart`/`@ModelAttribute` (and unannotated) parameter types, `@JsonProperty`/`@JsonAlias` names included, nested,
   through arrays, collections, `Optional`, `Map` values and type arguments, `@Valid` parameters included, and the name `sid` (test-strategy §4). Rule 4 stays non-transitive. The isolation scan also matches B's UUIDs
@@ -255,6 +267,12 @@ leaves no row); no temporary password or hash appears in any row (tested).
 Never commit a secret. gitleaks runs in pre-commit (optional locally) and in CI (required).
 
 **Request bodies in logs (T-M2.7 B1, DEC-202 S4-1):** Jackson's read errors quote the offending token (a numeric `password` included), and Spring MVC logs the `HttpMessageNotReadableException` message at DEBUG (`InvocableHandlerMethod`, `ExceptionHandlerExceptionResolver`). The server's JSON converter (`shared.web.RedactedJsonReadErrorsConfiguration`) replaces every read error by one naming only the Jackson exception type, without the cause, so no level logs the sent value; the 400 `MALFORMED_REQUEST` body is unchanged (`MismatchedScalarLoggingTest`, DEBUG on). Production never runs `org.springframework.web` or `com.englms` at DEBUG (deployment.md).
+
+**Production logging guard (T-M2.39 (a), SEC S4-1, DEC-206; as built T-M3.1):** with the `prod` Spring profile, startup fails when the
+**effective** level of the root logger, of `org.springframework.web` or `com.englms`, or of any existing logger under those two (e.g.
+`org.springframework.web.servlet.mvc.method.annotation`, which logs read bodies through `toString()` at DEBUG) is below INFO. The message
+names each such logger and its level (`shared.ProductionLoggingGuard`; `ProductionLoggingGuardTest` on the real logging system,
+`StartupScenariosTest` for the whole application, which fails when the guard is removed). INFO and above start; other profiles are not checked.
 
 ## 11. Security review checklist (per PR, used by the Security Reviewer)
 

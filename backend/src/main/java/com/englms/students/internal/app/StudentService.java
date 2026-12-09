@@ -3,13 +3,13 @@ package com.englms.students.internal.app;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
-
-import jakarta.persistence.criteria.Predicate;
+import java.util.stream.Collectors;
 
 import com.englms.identity.AccountApi;
 import com.englms.identity.AccountApi.TemporaryCredentials;
@@ -29,12 +29,11 @@ import com.englms.students.internal.domain.Student;
 import com.englms.students.internal.domain.StudentProfile;
 import com.englms.students.internal.domain.StudentStatus;
 import com.englms.students.internal.domain.UsernameSuggestions;
+import com.englms.students.internal.persistence.StudentListQuery;
 import com.englms.students.internal.persistence.StudentRepository;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -102,28 +101,27 @@ public class StudentService implements StudentDirectory, StudentPrincipals {
 		return new Created(StudentView.of(student, credentials.username()), credentials);
 	}
 
+	/** A list row: the student and its next lesson ({@code null} when none; FR-STU-02, T-M3.1). */
+	public record Listed(StudentView student, NextLesson nextLesson) {
+	}
+
+	public record NextLesson(UUID id, Instant startsAt) {
+	}
+
 	/**
 	 * FR-STU-02: {@code q} matches the full name, email, phone and handle values ({@code search_text}) and the username
 	 * (identity, one lookup), accent- and case-insensitively and literally; the page's usernames come in one batch call.
+	 * The next lesson is the earliest SCHEDULED lesson not yet ended at the {@link Clock}'s now (m3-schedule-design §7).
 	 */
 	@Transactional(readOnly = true)
-	public Page<StudentView> list(String q, Set<StudentStatus> statuses, PageRequest page) {
+	public Page<Listed> list(String q, Set<StudentStatus> statuses, PageRequest page) {
 		String fragment = (q != null) ? Usernames.normalize(q) : "";
 		Set<UUID> byUsername = fragment.isEmpty() ? Set.of() : accounts.studentUserIdsWithUsernameContaining(fragment);
-		Specification<Student> spec = (root, query, cb) -> {
-			Predicate status = root.get("status").in(statuses);
-			if (fragment.isEmpty()) {
-				return status;
-			}
-			Predicate match = cb.like(root.get("searchText"), Like.contains(fragment), Like.ESCAPE);
-			if (!byUsername.isEmpty()) {
-				match = cb.or(match, root.get("userId").in(byUsername));
-			}
-			return cb.and(status, match);
-		};
-		Page<Student> found = students.findAll(spec, page.withSort(page.getSort().and(Sort.by("id"))));
-		Map<UUID, String> usernames = accounts.usernames(found.map(Student::userId).toList());
-		return found.map(student -> StudentView.of(student, usernames.get(student.userId())));
+		Page<StudentListQuery.Row> found = students.findPage(statuses,
+				fragment.isEmpty() ? null : Like.contains(fragment), byUsername, StudentFields.now(clock), page);
+		Map<UUID, String> usernames = accounts.usernames(found.map(row -> row.student().userId()).toList());
+		return found.map(row -> new Listed(StudentView.of(row.student(), usernames.get(row.student().userId())),
+				(row.nextLessonId() == null) ? null : new NextLesson(row.nextLessonId(), row.nextLessonStartsAt())));
 	}
 
 	@Transactional(readOnly = true)
@@ -237,7 +235,18 @@ public class StudentService implements StudentDirectory, StudentPrincipals {
 	@Transactional(readOnly = true)
 	public StudentRef require(UUID studentId) {
 		Student student = load(studentId);
-		return new StudentRef(student.id(), student.userId(), student.fullName());
+		return new StudentRef(student.id(), student.userId(), student.fullName(), student.status().name());
+	}
+
+	@Override
+	@Transactional(readOnly = true)
+	public Map<UUID, String> namesOf(Collection<UUID> studentIds) {
+		if (studentIds.isEmpty()) {
+			return Map.of();
+		}
+		return students.findAllById(Set.copyOf(studentIds))
+			.stream()
+			.collect(Collectors.toMap(Student::id, Student::fullName));
 	}
 
 	@Override

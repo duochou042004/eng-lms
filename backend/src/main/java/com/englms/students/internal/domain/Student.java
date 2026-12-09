@@ -7,10 +7,13 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import jakarta.persistence.Column;
+import jakarta.persistence.ColumnResult;
+import jakarta.persistence.EntityResult;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import jakarta.persistence.Id;
+import jakarta.persistence.SqlResultSetMapping;
 import jakarta.persistence.Table;
 import jakarta.persistence.Version;
 
@@ -27,7 +30,13 @@ import com.englms.identity.Usernames;
  */
 @Entity
 @Table(name = "student")
+@SqlResultSetMapping(name = Student.WITH_NEXT_LESSON, entities = @EntityResult(entityClass = Student.class),
+		columns = { @ColumnResult(name = "next_lesson_id", type = UUID.class),
+				@ColumnResult(name = "next_lesson_starts_at", type = Instant.class) })
 public class Student {
+
+	/** The result mapping of the students list: the row and its next lesson (StudentListQuery, T-M3.1). */
+	public static final String WITH_NEXT_LESSON = "StudentWithNextLesson";
 
 	@Id
 	private UUID id;

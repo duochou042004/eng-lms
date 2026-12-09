@@ -36,6 +36,11 @@ public enum ProblemCodes {
 	STALE_VERSION,
 	INVALID_STATE_TRANSITION,
 
+	// T-M3.1: lessons (api-conventions.md §5). IN_USE: a delete refused because something links to the resource;
+	// LESSON_OVERLAP: the overlap warning, with the extension member overlaps[].
+	IN_USE,
+	LESSON_OVERLAP,
+
 	// T-M2.3: field codes of errors[] (validation-rules.md).
 	REQUIRED,
 	TOO_LONG,

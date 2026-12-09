@@ -81,13 +81,13 @@ class TutorStudentController {
 
 	@GetMapping("/students")
 	@Operation(summary = "List students: q (accent-insensitive), status (repeatable; default ACTIVE, PAUSED), "
-			+ "page, size, sort = fullName|createdAt[,asc|desc]")
+			+ "page, size, sort = nextLesson (default; asc only: nulls last, then fullName) | fullName|createdAt[,asc|desc]")
 	@ApiResponse(responseCode = "200", description = "A page of students")
 	@ApiResponse(responseCode = "422", description = "VALIDATION_FAILED: unknown status or sort, page or size out of range",
 			content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))
 	PageResponse<StudentRow> list(@RequestParam(required = false) String q,
 			@RequestParam(required = false) List<String> status, @RequestParam(defaultValue = "0") int page,
-			@RequestParam(defaultValue = "25") int size, @RequestParam(defaultValue = "fullName,asc") String sort) {
+			@RequestParam(defaultValue = "25") int size, @RequestParam(defaultValue = "nextLesson") String sort) {
 		List<FieldProblem> problems = new ArrayList<>();
 		Set<StudentStatus> statuses = statuses(status, problems);
 		Sort order = sort(sort, problems);
@@ -210,15 +210,19 @@ class TutorStudentController {
 		return null;
 	}
 
-	/** api-conventions §4 allow-list: {@code fullName} (default) or {@code createdAt}, {@code asc} (default) or {@code desc}. */
+	/**
+	 * api-conventions §4 allow-list: {@code nextLesson} (default, {@code asc} only; m3-schedule-design §7),
+	 * {@code fullName} or {@code createdAt}; {@code asc} (default) or {@code desc}.
+	 */
 	private static Sort sort(String value, List<FieldProblem> problems) {
 		String[] parts = value.split(",", -1);
 		String property = parts[0];
 		String direction = (parts.length > 1) ? parts[1] : "asc";
-		if (parts.length > 2 || !List.of("fullName", "createdAt").contains(property)
-				|| !List.of("asc", "desc").contains(direction)) {
+		if (parts.length > 2 || !List.of("nextLesson", "fullName", "createdAt").contains(property)
+				|| !List.of("asc", "desc").contains(direction)
+				|| (property.equals("nextLesson") && direction.equals("desc"))) {
 			problems.add(new FieldProblem("sort", ProblemCodes.INVALID_VALUE,
-					"fullName or createdAt, optionally ,asc or ,desc"));
+					"nextLesson (asc only), or fullName or createdAt optionally with ,asc or ,desc"));
 			return Sort.unsorted();
 		}
 		return Sort.by(Sort.Direction.fromString(direction), property);

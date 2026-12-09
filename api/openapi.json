@@ -277,9 +277,109 @@
         "tags" : [ "student: account" ]
       }
     },
+    "/api/v1/student/lessons" : {
+      "get" : {
+        "operationId" : "list_2",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "scope",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "oneOf" : [ {
+                    "type" : "array",
+                    "items" : {
+                      "$ref" : "#/components/schemas/StudentLessonResponse"
+                    }
+                  }, {
+                    "$ref" : "#/components/schemas/StudentLessonResponsePage"
+                  } ]
+                }
+              }
+            },
+            "description" : "upcoming: StudentLessonResponse[]; history: a page"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: scope, page or size"
+          }
+        },
+        "summary" : "Own lessons: scope=upcoming (an array, ascending, the next 30 days) or scope=history (a page, newest first; page, size ≤ 100, default 20)",
+        "tags" : [ "student: lessons" ]
+      }
+    },
+    "/api/v1/student/lessons/{lid}" : {
+      "get" : {
+        "operationId" : "get_4",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/StudentLessonResponse"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND"
+          }
+        },
+        "summary" : "One own lesson; another student's or a RESCHEDULED one → 404",
+        "tags" : [ "student: lessons" ]
+      }
+    },
     "/api/v1/tutor/guardians/{gid}" : {
       "delete" : {
-        "operationId" : "delete",
+        "operationId" : "delete_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "gid",
@@ -308,7 +408,7 @@
         "tags" : [ "tutor: students" ]
       },
       "patch" : {
-        "operationId" : "update_2",
+        "operationId" : "update_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "gid",
@@ -372,6 +472,549 @@
         },
         "summary" : "Update a guardian; version required",
         "tags" : [ "tutor: students" ]
+      }
+    },
+    "/api/v1/tutor/lessons" : {
+      "get" : {
+        "operationId" : "range",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "studentId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/LessonRow"
+                  }
+                }
+              }
+            },
+            "description" : "The lessons, ordered by startsAt"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND: unknown studentId"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: from, to (REQUIRED, INVALID_FORMAT, INVALID_VALUE) or status"
+          }
+        },
+        "summary" : "The schedule range [from, to) by startsAt (instants with an offset, at most 62 days); studentId optional; status repeatable, default all but RESCHEDULED",
+        "tags" : [ "tutor: lessons" ]
+      },
+      "post" : {
+        "operationId" : "create_1",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "Created; Location names the lesson"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND: unknown studentId"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "LESSON_OVERLAP with overlaps[] (resend with allowOverlap: true)"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED with field codes"
+          }
+        },
+        "summary" : "Schedule a lesson (SCHEDULED)",
+        "tags" : [ "tutor: lessons" ]
+      }
+    },
+    "/api/v1/tutor/lessons/{lid}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "version",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION, INVALID_STATE_TRANSITION or IN_USE"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: version"
+          }
+        },
+        "summary" : "Delete a SCHEDULED lesson nothing links to; version required",
+        "tags" : [ "tutor: lessons" ]
+      },
+      "get" : {
+        "operationId" : "get_3",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND"
+          }
+        },
+        "summary" : "A lesson's detail",
+        "tags" : [ "tutor: lessons" ]
+      },
+      "patch" : {
+        "operationId" : "update_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "The updated lesson"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION, INVALID_STATE_TRANSITION or LESSON_OVERLAP"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED with field codes (studentId: INVALID_VALUE)"
+          }
+        },
+        "summary" : "Edit: schedule fields while SCHEDULED, record fields (title, summaryForStudent, attendanceNote) unless RESCHEDULED; version required",
+        "tags" : [ "tutor: lessons" ]
+      }
+    },
+    "/api/v1/tutor/lessons/{lid}/absent" : {
+      "post" : {
+        "operationId" : "absent",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION or INVALID_STATE_TRANSITION"
+          }
+        },
+        "summary" : "SCHEDULED → STUDENT_ABSENT",
+        "tags" : [ "tutor: lessons" ]
+      }
+    },
+    "/api/v1/tutor/lessons/{lid}/cancel" : {
+      "post" : {
+        "operationId" : "cancel",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CancelLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION or INVALID_STATE_TRANSITION"
+          }
+        },
+        "summary" : "SCHEDULED → CANCELLED, with an optional reason (tutor only)",
+        "tags" : [ "tutor: lessons" ]
+      }
+    },
+    "/api/v1/tutor/lessons/{lid}/complete" : {
+      "post" : {
+        "operationId" : "complete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/VersionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION or INVALID_STATE_TRANSITION"
+          }
+        },
+        "summary" : "SCHEDULED → COMPLETED",
+        "tags" : [ "tutor: lessons" ]
+      }
+    },
+    "/api/v1/tutor/lessons/{lid}/reopen" : {
+      "post" : {
+        "operationId" : "reopen",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/ReopenLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "The lesson"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION, INVALID_STATE_TRANSITION or LESSON_OVERLAP"
+          }
+        },
+        "summary" : "COMPLETED, STUDENT_ABSENT or CANCELLED → SCHEDULED within 7 days of the status change",
+        "tags" : [ "tutor: lessons" ]
+      }
+    },
+    "/api/v1/tutor/lessons/{lid}/reschedule" : {
+      "post" : {
+        "operationId" : "reschedule",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/RescheduleLessonRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/LessonView"
+                }
+              }
+            },
+            "description" : "The new lesson; Location names it"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION, INVALID_STATE_TRANSITION or LESSON_OVERLAP"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED with field codes"
+          }
+        },
+        "summary" : "SCHEDULED → RESCHEDULED plus a new SCHEDULED copy at the new time; answers the copy",
+        "tags" : [ "tutor: lessons" ]
       }
     },
     "/api/v1/tutor/settings" : {
@@ -484,7 +1127,7 @@
           "required" : false,
           "schema" : {
             "type" : "string",
-            "default" : "fullName,asc"
+            "default" : "nextLesson"
           }
         } ],
         "responses" : {
@@ -509,7 +1152,7 @@
             "description" : "VALIDATION_FAILED: unknown status or sort, page or size out of range"
           }
         },
-        "summary" : "List students: q (accent-insensitive), status (repeatable; default ACTIVE, PAUSED), page, size, sort = fullName|createdAt[,asc|desc]",
+        "summary" : "List students: q (accent-insensitive), status (repeatable; default ACTIVE, PAUSED), page, size, sort = nextLesson (default; asc only: nulls last, then fullName) | fullName|createdAt[,asc|desc]",
         "tags" : [ "tutor: students" ]
       },
       "post" : {
@@ -865,6 +1508,86 @@
         "tags" : [ "tutor: students" ]
       }
     },
+    "/api/v1/tutor/students/{sid}/lessons" : {
+      "get" : {
+        "operationId" : "studentLessons",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "scope",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "oneOf" : [ {
+                    "type" : "array",
+                    "items" : {
+                      "$ref" : "#/components/schemas/StudentLessonRow"
+                    }
+                  }, {
+                    "$ref" : "#/components/schemas/StudentLessonRowPage"
+                  } ]
+                }
+              }
+            },
+            "description" : "upcoming: StudentLessonRow[]; history: a page of StudentLessonRow"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: scope, page or size"
+          }
+        },
+        "summary" : "A student's lessons: scope=upcoming (an array, ascending, the next 30 days) or scope=history (a page, newest first; page, size ≤ 100, default 20)",
+        "tags" : [ "tutor: lessons" ]
+      }
+    },
     "/api/v1/tutor/students/{sid}/password-reset" : {
       "post" : {
         "operationId" : "resetPassword",
@@ -1039,6 +1762,20 @@
   },
   "components" : {
     "schemas" : {
+      "CancelLessonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "cancelReason" : {
+            "type" : "string",
+            "description" : "Optional, 0-500"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "properties" : {
@@ -1061,6 +1798,41 @@
             "type" : "string"
           }
         }
+      },
+      "CreateLessonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "allowOverlap" : {
+            "type" : "boolean",
+            "description" : "true: schedule even when it overlaps another SCHEDULED lesson"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "meetingUrl" : {
+            "type" : "string"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "OFFLINE" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "An ISO-8601 date-time with an offset, e.g. 2026-12-15T09:00:00+07:00"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "durationMinutes", "mode", "startsAt", "studentId" ]
       },
       "CreateStudentRequest" : {
         "type" : "object",
@@ -1262,6 +2034,131 @@
         },
         "required" : [ "currentLevel", "customFields", "learningNotes", "strengths", "updatedAt", "version", "weaknesses" ]
       },
+      "LessonRow" : {
+        "type" : "object",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "OFFLINE" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "COMPLETED", "STUDENT_ABSENT", "CANCELLED", "RESCHEDULED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "durationMinutes", "id", "location", "meetingUrl", "mode", "startsAt", "status", "studentId", "studentName", "title" ]
+      },
+      "LessonView" : {
+        "type" : "object",
+        "properties" : {
+          "attendanceNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "cancelReason" : {
+            "type" : [ "string", "null" ]
+          },
+          "completedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "deletable" : {
+            "type" : "boolean"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "OFFLINE" ]
+          },
+          "notes" : {
+            "type" : "array",
+            "description" : "The notes linked to the lesson: empty until T-M3.2",
+            "items" : { }
+          },
+          "reopenableUntil" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "rescheduledFromId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "rescheduledToId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "COMPLETED", "STUDENT_ABSENT", "CANCELLED", "RESCHEDULED" ]
+          },
+          "statusChangedAt" : {
+            "type" : [ "string", "null" ],
+            "format" : "date-time"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "summaryForStudent" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "attendanceNote", "cancelReason", "completedAt", "deletable", "durationMinutes", "id", "location", "meetingUrl", "mode", "notes", "reopenableUntil", "rescheduledFromId", "rescheduledToId", "startsAt", "status", "statusChangedAt", "studentId", "studentName", "summaryForStudent", "title", "version" ]
+      },
       "LoginRequest" : {
         "type" : "object",
         "properties" : {
@@ -1297,6 +2194,20 @@
           }
         },
         "required" : [ "displayName", "locales", "name", "version" ]
+      },
+      "NextLesson" : {
+        "type" : "object",
+        "properties" : {
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "id", "startsAt" ]
       },
       "PageResponseStudentRow" : {
         "type" : "object",
@@ -1392,7 +2303,54 @@
       },
       "ProblemCode" : {
         "type" : "string",
-        "enum" : [ "MALFORMED_REQUEST", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "NOT_ACCEPTABLE", "VALIDATION_FAILED", "INTERNAL_ERROR", "UNAUTHENTICATED", "SESSION_EXPIRED", "FORBIDDEN_ROLE", "PASSWORD_CHANGE_REQUIRED", "CSRF_INVALID", "RATE_LIMITED", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_COMMON", "PASSWORD_EQUALS_USERNAME", "PASSWORD_UNCHANGED", "CURRENT_PASSWORD_INCORRECT", "USERNAME_TAKEN", "STALE_VERSION", "INVALID_STATE_TRANSITION", "REQUIRED", "TOO_LONG", "TOO_MANY", "INVALID_FORMAT", "INVALID_VALUE", "USERNAME_INVALID" ]
+        "enum" : [ "MALFORMED_REQUEST", "NOT_FOUND", "METHOD_NOT_ALLOWED", "UNSUPPORTED_MEDIA_TYPE", "NOT_ACCEPTABLE", "VALIDATION_FAILED", "INTERNAL_ERROR", "UNAUTHENTICATED", "SESSION_EXPIRED", "FORBIDDEN_ROLE", "PASSWORD_CHANGE_REQUIRED", "CSRF_INVALID", "RATE_LIMITED", "PASSWORD_TOO_SHORT", "PASSWORD_TOO_LONG", "PASSWORD_TOO_COMMON", "PASSWORD_EQUALS_USERNAME", "PASSWORD_UNCHANGED", "CURRENT_PASSWORD_INCORRECT", "USERNAME_TAKEN", "STALE_VERSION", "INVALID_STATE_TRANSITION", "IN_USE", "LESSON_OVERLAP", "REQUIRED", "TOO_LONG", "TOO_MANY", "INVALID_FORMAT", "INVALID_VALUE", "USERNAME_INVALID" ]
+      },
+      "ReopenLessonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "allowOverlap" : {
+            "type" : "boolean"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "RescheduleLessonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "allowOverlap" : {
+            "type" : "boolean"
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "meetingUrl" : {
+            "type" : "string"
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "OFFLINE" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "An ISO-8601 date-time with an offset, e.g. 2026-12-15T09:00:00+07:00"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "startsAt", "version" ]
       },
       "SessionResponse" : {
         "type" : "object",
@@ -1494,6 +2452,149 @@
         },
         "required" : [ "fullName", "username" ]
       },
+      "StudentLessonResponse" : {
+        "type" : "object",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "OFFLINE" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "COMPLETED", "STUDENT_ABSENT", "CANCELLED", "RESCHEDULED" ]
+          },
+          "summaryForStudent" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "durationMinutes", "id", "location", "meetingUrl", "mode", "startsAt", "status", "summaryForStudent", "title" ]
+      },
+      "StudentLessonResponsePage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudentLessonResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
+      "StudentLessonRow" : {
+        "type" : "object",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "OFFLINE" ]
+          },
+          "noteExcerpt" : {
+            "type" : [ "string", "null" ],
+            "description" : "The newest linked note's first 140 characters (T-M3.2)"
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "COMPLETED", "STUDENT_ABSENT", "CANCELLED", "RESCHEDULED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "summaryForStudent" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "durationMinutes", "id", "location", "meetingUrl", "mode", "noteExcerpt", "startsAt", "status", "studentId", "studentName", "summaryForStudent", "title" ]
+      },
+      "StudentLessonRowPage" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/StudentLessonRow"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
+      },
       "StudentResponse" : {
         "type" : "object",
         "properties" : {
@@ -1558,6 +2659,11 @@
             "type" : "string",
             "format" : "uuid"
           },
+          "nextLesson" : {
+            "type" : [ "object", "null" ],
+            "$ref" : "#/components/schemas/NextLesson",
+            "description" : "The earliest SCHEDULED lesson not yet ended (T-M3.1)"
+          },
           "phone" : {
             "type" : [ "string", "null" ]
           },
@@ -1569,7 +2675,7 @@
             "type" : "string"
           }
         },
-        "required" : [ "createdAt", "email", "fullName", "id", "phone", "status", "username" ]
+        "required" : [ "createdAt", "email", "fullName", "id", "nextLesson", "phone", "status", "username" ]
       },
       "UpdateGuardianRequest" : {
         "type" : "object",
@@ -1587,6 +2693,46 @@
             "type" : [ "string", "null" ]
           },
           "relationship" : {
+            "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "UpdateLessonRequest" : {
+        "type" : "object",
+        "properties" : {
+          "allowOverlap" : {
+            "type" : "boolean"
+          },
+          "attendanceNote" : {
+            "type" : [ "string", "null" ]
+          },
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "OFFLINE" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "description" : "An ISO-8601 date-time with an offset, e.g. 2026-12-15T09:00:00+07:00"
+          },
+          "summaryForStudent" : {
+            "type" : [ "string", "null" ]
+          },
+          "title" : {
             "type" : [ "string", "null" ]
           },
           "version" : {
@@ -1651,6 +2797,16 @@
           }
         },
         "required" : [ "username" ]
+      },
+      "VersionRequest" : {
+        "type" : "object",
+        "properties" : {
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
       }
     }
   }

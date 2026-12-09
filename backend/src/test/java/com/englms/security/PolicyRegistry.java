@@ -2,6 +2,9 @@ package com.englms.security;
 
 import static com.englms.identity.Browser.quote;
 
+import java.time.Clock;
+import java.time.Duration;
+import java.time.temporal.ChronoUnit;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -105,7 +108,32 @@ public final class PolicyRegistry {
 			// same-values PATCH, so the shared row is not changed for the next test class).
 			Policy.of("GET", "/api/v1/tutor/settings", null, 401, 200, 403, NA, 403),
 			Policy.of("PATCH", "/api/v1/tutor/settings", account -> "{\"version\":0,\"defaultLocale\":\"vi\"}", 401,
-					200, 403, NA, 403));
+					200, 403, NA, 403),
+			// T-M3.1, tutor: lessons ({lid} = student A's SCHEDULED lesson of tomorrow, version 0, nothing links to it;
+			// LessonsWorldContributor). Tutor-only; B-on-A does not apply. Times are relative to the real clock.
+			Policy.of("GET", "/api/v1/tutor/lessons?from=2026-01-01T00:00:00Z&to=2026-03-01T00:00:00Z", null, 401, 200,
+					403, NA, 403),
+			Policy.of("POST", "/api/v1/tutor/lessons", account -> "{\"studentId\":\"{sid}\",\"startsAt\":\"" + inDays(3)
+					+ "\",\"durationMinutes\":60,\"mode\":\"OFFLINE\",\"allowOverlap\":true}", 401, 201, 403, NA, 403),
+			Policy.of("GET", "/api/v1/tutor/lessons/{lid}", null, 401, 200, 403, NA, 403),
+			Policy.of("PATCH", "/api/v1/tutor/lessons/{lid}", account -> "{\"version\":0,\"title\":\"Matrix\"}", 401,
+					200, 403, NA, 403),
+			Policy.of("DELETE", "/api/v1/tutor/lessons/{lid}?version=0", null, 401, 204, 403, NA, 403),
+			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/complete", account -> "{\"version\":0}", 401, 200, 403, NA,
+					403),
+			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/absent", account -> "{\"version\":0}", 401, 200, 403, NA, 403),
+			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/cancel", account -> "{\"version\":0,\"cancelReason\":\"Ill\"}",
+					401, 200, 403, NA, 403),
+			// The sample lesson is SCHEDULED, so the tutor passes authorization and gets the state machine's 409; the
+			// 200 of a reopen is proved in LessonsApiIntegrationTest.
+			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/reopen", account -> "{\"version\":0}", 401, 409, 403, NA, 403),
+			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/reschedule", account -> "{\"version\":0,\"startsAt\":\""
+					+ inDays(4) + "\",\"allowOverlap\":true}", 401, 201, 403, NA, 403),
+			Policy.of("GET", "/api/v1/tutor/students/{sid}/lessons?scope=history", null, 401, 200, 403, NA, 403),
+			// T-M3.1, student: lessons. Own lessons only (CurrentStudent); history holds A's COMPLETED and CANCELLED
+			// lessons, whose private columns carry SECRET-* markers; {lid} of A is 404 for B.
+			Policy.of("GET", "/api/v1/student/lessons?scope=history", null, 401, 403, 200, NA, 403),
+			Policy.of("GET", "/api/v1/student/lessons/{lid}", null, 401, 403, 200, 404, 403));
 
 	private PolicyRegistry() {
 	}
@@ -121,6 +149,11 @@ public final class PolicyRegistry {
 
 	static String newStudent(Account account) {
 		return "{\"fullName\":\"Matrix Student\",\"username\":\"matrix-student\"}";
+	}
+
+	/** An instant {@code days} from the real clock (lesson samples must lie within a year of now). */
+	static String inDays(int days) {
+		return Clock.systemUTC().instant().plus(Duration.ofDays(days)).truncatedTo(ChronoUnit.MINUTES).toString();
 	}
 
 	static String tooShortNewPassword(Account account) {
