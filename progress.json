@@ -16,56 +16,55 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T13:18:24Z",
-  "updatedBy": "lead-coordinator (T-M2.26 merged; records)",
+  "updatedAt": "2026-12-09T14:16:14Z",
+  "updatedBy": "lead-coordinator (M3 cluster planning, DEC-211)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
     "status": "in_progress"
   },
   "milestone": {
-    "id": "M2",
-    "name": "Identity and student management",
-    "status": "awaiting_approval",
-    "exitCriteria": "FR-AUTH-01..10 and FR-STU-01..07 accepted; authorization-matrix and student-isolation harnesses fail on any unregistered endpoint; add-student flow E2E at 360/768/1280 within its step budget; security review of authentication passed (docs/01-product/roadmap.md)."
+    "id": "M3",
+    "name": "Schedule, lessons and private notes",
+    "status": "in_progress",
+    "exitCriteria": "FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted; Today v1 shows the schedule; a student sees only their own lessons (docs/01-product/roadmap.md)."
   },
   "currentTask": {
     "id": "T-M3.1",
-    "title": "Lessons backend (sessions, transitions, range queries, overlap warning, student lessons API + isolation)",
+    "title": "Lessons and notes backend (absorbs T-M3.2; T-M2.39 (a))",
     "status": "draft",
     "ownerRole": "BE",
-    "branch": null,
-    "packet": null,
+    "branch": "docs/T-M3.1-m3-cluster-packets",
+    "packet": "docs/tasks/T-M3.1-lessons-notes-backend.md",
     "pr": null,
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "Merge the T-M2.26 records PR (docs/T-M2.26-records: text-only, the first fast path under enforce)",
-      "Write the T-M3.1 packet (task-packet skill, G0); when M3 starts, move milestone/gates.G5 to M3 and keep 'M2 G5 PO demo' pending (DEC-206)",
-      "PO-5: measure the first task after the switch against the T-M2.22 baseline §2 and §6 and ask PO-5 then (DEC-160 (7))"
+      "G0: one docs-reviewer over the design and the four packets (DEC-211); fix; merge the planning PR; packets ready",
+      "Then T-M3.1 implementation by the backend-implementer; tier H G3 (SEC + QA); the PO-5 measurement on it (DEC-160 (7))"
     ],
     "trace": [
+      "DEC-097",
       "DEC-160",
       "DEC-206",
-      "DEC-209",
-      "DEC-210"
+      "DEC-211"
     ]
   },
   "nextTask": {
-    "id": "T-M2.39",
-    "title": "M2 S4 follow-ups from T-M2.7 G3 (DEC-206)",
+    "id": "T-M3.3",
+    "title": "Schedule UI (T-M2.39 (d), (f))",
     "status": "draft",
-    "ownerRole": "BE+FE",
+    "ownerRole": "FE",
     "branch": null,
-    "packet": null,
+    "packet": "docs/tasks/T-M3.3-schedule-ui.md",
     "pr": null,
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "Unscheduled; batch into the first M3 task that touches the area or its own packet (backlog 'Carried past M2')"
+      "After T-M3.1 merges; then T-M3.4 and T-M3.5 (DEC-211 order)"
     ],
     "trace": [
-      "DEC-206"
+      "DEC-211"
     ]
   },
   "completed": [
@@ -538,8 +537,8 @@
   },
   "gates": {
     "G0": {
-      "status": "pass",
-      "note": "T-M2.26: DOCS-REVIEW T-M2.26-packet PASS (PR #263, DEC-207)"
+      "status": "pending",
+      "note": "M3 cluster (DEC-211): design + packets T-M3.1, T-M3.3, T-M3.4, T-M3.5, one docs-reviewer"
     },
     "G1": {
       "status": "pass",
@@ -559,7 +558,7 @@
     },
     "G5": {
       "status": "pending",
-      "note": "M2: regression run 45817298721 on e2bfd78, 1,253 passed, 169 skipped, 0 failed (6 Chromium viewports + WebKit smoke); local E2E_KEEP_DB=1 1,247 passed, 0 failed (dev DB empty, QA-3); records evidence/M2/; G5 records complete; awaiting the PO demo, deferred by the PO until after M3 (joint M2 + M3 review; done/pass in the DEC that records it)"
+      "note": "M3: not started. M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo' (pending, DEC-206): one joint M2 + M3 review after M3's G5."
     }
   },
   "blockers": [],
@@ -632,7 +631,8 @@
       "DEC-204",
       "DEC-205",
       "DEC-209",
-      "DEC-210"
+      "DEC-210",
+      "DEC-211"
     ],
     "pendingPO": [
       "OQ-03",
@@ -2117,6 +2117,11 @@
       "at": "2026-12-09T13:18:24Z",
       "actor": "lead-coordinator",
       "event": "T-M2.26 merged as 14ad547 (PR #265, merge-gate, head 32ded9d, CI 7/7: 5 full, 0 fast-path); G3 round 2 PASS confirmed; gitlab-sync fff9e93..14ad547; records PR next (DEC-210)."
+    },
+    {
+      "at": "2026-12-09T14:16:14Z",
+      "actor": "lead-coordinator",
+      "event": "M3 started: cluster planning on the PO's idea (DEC-211): shared design m3-schedule-design.md and packets T-M3.1 (absorbs T-M3.2), T-M3.3, T-M3.4, T-M3.5 for one G0 review; T-M2.39 items batched."
     }
   ]
 }

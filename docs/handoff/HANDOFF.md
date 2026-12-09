@@ -1,31 +1,30 @@
-# Handoff — 2026-12-09 (T-M2.26 merged: CI scope enforced; records PR open)
+# Handoff — 2026-12-09 (M3 started: cluster planning T-M3.1–T-M3.5 in G0)
 
-Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M3.1** (draft, packet next) · Last merge on `develop`: `14ad547` (T-M2.26, DEC-210)
-· Next: merge the T-M2.26 records PR, then the T-M3.1 packet (see Next steps)
+Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.1** (draft, packet in G0) · Last merge on `develop`: `336d77e` (T-M2.26 records)
+· Next: G0 of the M3 cluster (see Next steps)
 
 ## Where we are
-- **T-M2.26 done** (`14ad547`, PR #265, DEC-209, DEC-210): `scripts/ci-scope.mode` is `enforce`. A text-only PR and a post-merge run on an
-  already-tested tree skip the heavy steps (green in about a minute). Gate PASS on `8a22b00` (672 s); G3 round 1 CHANGES REQUESTED
-  (fixed), round 2 by a new reviewer with a logged `BUDGET-OVERRIDE` (R4) PASS WITH MINOR, confirmed PASS. Shadow report re-run: 0 wrong,
-  0 unknown, 1 fail-closed missed saving. Rollback: ci-cd.md §1.2 (mode file and three test assertions).
-- **Records PR** `docs/T-M2.26-records`: `evidence/T-M2.26/review/docs.md` (both rounds), DEC-210, backlog row and packet `done`,
-  `progress.json`, this handoff. Text-only: the first fast path under `enforce` (expect heavy jobs green in about a minute).
-- New device (DEC-207, DEC-208): Debian 13, clone `/home/deb/Projects/eng-lms`; setup complete.
+- **T-M2.26 done** (`14ad547`, DEC-209, DEC-210): the CI scope is `enforce`; text-only PRs skip the heavy steps (PR #266 was the first).
+- **M3 cluster planning (PO idea, DEC-211):** one shared design `docs/03-architecture/m3-schedule-design.md` and four packets planned together
+  for **one G0 review**: T-M3.1 lessons and notes backend (absorbs T-M3.2; T-M2.39 (a); tier H), T-M3.3 schedule UI (T-M2.39 (d), (f); M),
+  T-M3.4 Today v1 (M), T-M3.5 workspace Lessons/Notes, students-list next lesson, student Lessons and Home (T-M2.39 (b), (e); M). Order:
+  T-M3.1 → T-M3.3 → T-M3.4 → T-M3.5. Gates per packet unchanged (DEC-211 (4)). T-M3.6 (OQ-13) outside; T-M2.39 (c) waits for the PO's copy.
+- Branch `docs/T-M3.1-m3-cluster-packets` (design, packets, DEC-211, backlog, `progress.json`, this handoff).
 
 ## In flight / uncommitted
-- The records PR (pushed by the LC; merge-gate needs `DOCS-REVIEW T-M2.26: PASS` on a docs/ branch: a resumed or BUDGET-OVERRIDE reviewer
-  confirms the records, then `LC-APPROVED T-M2.26`).
+- The M3 planning PR: G0 by one fresh docs-reviewer over the design and the four packets; then merge, packets `ready`.
 
 ## Next steps (in this order)
 1. **Device move**: complete (DEC-208): gate PASS on `ff34e13` (684 s), gitlab-sync OK. nvm's default is 26: run `nvm use 24.21.0` after `source ~/.nvm/nvm.sh`.
 2. **T-M2.26 packet**: done (PR #263, G0 PASS; tokens re-posted as `T-M2.26`: merge-gate takes the task ID from the branch, not `-packet`).
-3. **T-M2.26 records PR** (`docs/T-M2.26-records`): docs-reviewer confirmation, CI green (fast path), `DOCS-REVIEW T-M2.26: PASS` and
-   `LC-APPROVED T-M2.26` as separate comments, merge-gate. Then **T-M3.1** packet (G0) and the **PO-5 measurement** of the first task after
-   the switch against the T-M2.22 baseline §2 and §6 (DEC-160 (7)).
-4. T-M2.39 (M2 S4s and two flaky tests) stays unscheduled: batch it into the first M3 task touching the area.
+3. **M3 cluster G0** (DEC-211): one docs-reviewer (fresh: first G0 of T-M3.1) reviews the design and the four packets; fix; the same
+   reviewer confirms; `DOCS-REVIEW T-M3.1: PASS` and `LC-APPROVED T-M3.1` as separate comments; merge-gate; set the four packets `ready`
+   (a records commit on the next branch). Then T-M3.1 by the backend-implementer (tier H: SEC + QA at G3) and the **PO-5 measurement** on
+   it against the T-M2.22 baseline §2 and §6 (DEC-160 (7)).
+4. T-M2.39: items batched into the M3 packets (DEC-211); only (c) (UX-1 copy, the PO's call) remains.
 5. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
    demo or write a DEC marking M2 done before then; M2 stays `awaiting_approval` and G5 `pending` (DEC-206). After M3's G5, one demo covers
-   M2 and M3; its DEC sets M2 `done`, G5 `pass`, the README row ✅ and the roadmap status done. **When M3 starts** and the `milestone`/`gates.G5`
+   M2 and M3; its DEC sets M2 `done`, G5 `pass`, the README row ✅ and the roadmap status done. **M3 has started (DEC-211)**; the `milestone`/`gates.G5`
    objects move to M3, M2's open G5 stays as the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206): keep it, and name it in M3's G5 note.
 
 ## Pending PO decisions / actions
