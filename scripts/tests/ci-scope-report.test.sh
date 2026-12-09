@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tests for scripts/ci-scope-report.sh (T-M2.26 AC2): fixture merges, a fake gh and a fake merge-gate; planted wrong verdicts,
 # disagreements and a missed saving must be counted.
-source "$(dirname "$0")/lib.sh"
 set -uo pipefail
+source "$(dirname "$0")/lib.sh"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 repo=$tmp/repo FIX=$tmp/fix; mkdir -p "$repo" "$FIX"
 g() { git -C "$repo" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@"; }
