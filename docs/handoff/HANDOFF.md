@@ -1,7 +1,7 @@
 # Handoff — 2026-12-09 (T-M3.1 merged; records PR, then T-M3.2)
 
 Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.2** (ready) · Last merge on `develop`: `a9ffa7f` (T-M3.1, PR #268)
-· Next: merge the T-M3.1 records PR, then T-M3.2 (PO-5 asked; answer pending)
+· Next: T-M3.2 in a new session (fresh subagent budget)
 
 ## Where we are
 - **M3 cluster G0 PASS** (PR #267 → `c61a5f9`, DEC-211): design `docs/03-architecture/m3-schedule-design.md`, six packets, linear order
@@ -14,23 +14,20 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
   `requireSessionOf` resolves RESCHEDULED). T-M3.3 got a bidi-isolation note for shown links (SEC S4-2).
 
 ## In flight / uncommitted
-- **Records PR** `docs/T-M3.1-records`: reviewer records in `evidence/T-M3.1/review/` (G0 rounds, SEC, QA), DEC-212, statuses (T-M3.1 done,
-  T-M3.2 ready), `progress.json`, this handoff. Merge it (text-only CI, ~4 min), then cut `feature/T-M3.2-notes-backend` from `develop`.
-- **PO-5 asked** at the end of this session (one records PR per task instead of two): the measurement says a text-only PR now waits
-  3.2–3.8 min (baseline 16) and a records PR is ~6 min open to merge (baseline up to 39). Record the answer in a DEC.
-- Filed as backlog T-M2.40 (QA note, pre-existing): `DELETE /tutor/guardians/{gid}?version=abc` → 204.
+- T-M3.1 records merged (PR #269, `755dc02`). PO-5 answered "One records PR" → DEC-213 (quality-gates G4), on `docs/T-M3.2-po5-records-pr`.
+- This session stopped before T-M3.2: it had used 4 of 6 subagents (R3); T-M3.2 needs an implementer, SEC and QA.
+- Backlog T-M2.40 filed (guardian DELETE with a non-numeric `version` → 204, pre-existing).
 
 ## Next steps (in this order)
-1. Merge the records PR (`DOCS`-only: a records review is not needed beyond check-docs; post `LC-APPROVED T-M3.1` after CI green, merge-gate).
-2. PO-5: record the PO's answer (DEC).
-3. **T-M3.2** by the backend-implementer on `feature/T-M3.2-notes-backend` (tier H: SEC + QA, one at a time); then T-M3.3, T-M3.4, T-M3.5,
-   T-M3.7 in order. A rule the code proves wrong → design + packets fixed by a delta review (DEC-211 (4)).
-4. T-M2.39: only (c) (UX-1 copy, the PO's call) remains.
-5. **M2 demo deferred (PO, chat 2026-11-26):** do **not** ask for it or write a DEC marking M2 done before M3's G5; one joint M2 + M3 review
+1. If the PO-5 PR is still open: merge it (DOCS-REVIEW + LC-APPROVED after CI green, merge-gate).
+2. **T-M3.2** by the backend-implementer on `feature/T-M3.2-notes-backend` (tier H: SEC + QA, one at a time); then T-M3.3, T-M3.4, T-M3.5,
+   T-M3.7 in order; after each merge one records PR (DEC-213). A rule the code proves wrong → design + packets fixed by a delta review (DEC-211 (4)).
+3. T-M2.39: only (c) (UX-1 copy, the PO's call) remains.
+4. **M2 demo deferred (PO, chat 2026-11-26):** do **not** ask for it or write a DEC marking M2 done before M3's G5; one joint M2 + M3 review
    after M3. M2's open G5 stays the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206).
 
 ## Pending PO decisions / actions
-- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)). PO-5 asked 2026-12-09 after the measurement (DEC-160 (7)); answer pending.
+- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)). PO-5 answered: one records PR per task (DEC-213).
 
 ## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without

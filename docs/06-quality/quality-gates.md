@@ -64,6 +64,8 @@ Review effort follows the packet's **risk tier** (set by the LC at G0, DEC-131 (
 - [ ] LC approval recorded as a PR review or comment `LC-APPROVED <task-id>`, and in `progress.json` (`approvals`).
 - [ ] Merge with a merge commit (`gh pr merge --merge --delete-branch`), which is the `--no-ff` equivalent and keeps task history grouped.
 - [ ] The records quote merge-gate's scope line, e.g. "CI 7/7 (5 fast-path)" (T-M2.23).
+- [ ] After the merge: one records PR per task (`docs/<task>-records`: the reviewer records in `evidence/<task>/review/`, the merge DEC,
+  statuses, handoff; DEC-213, PO-5).
 - [ ] After the merge: `progress.json` on develop reflects `done` (it arrived with the branch). The next task packet is set to `ready`. The handoff is updated.
 
 ## G5 Milestone gate. Owners: LC + PO
