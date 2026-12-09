@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T16:59:12Z",
-  "updatedBy": "lead-coordinator (T-M3.1 G3)",
+  "updatedAt": "2026-12-09T17:18:30Z",
+  "updatedBy": "lead-coordinator (T-M3.1 records)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -30,38 +30,36 @@
     "exitCriteria": "FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted; Today v1 shows the schedule; a student sees only their own lessons (docs/01-product/roadmap.md)."
   },
   "currentTask": {
-    "id": "T-M3.1",
-    "title": "Lessons backend (T-M2.39 (a))",
-    "status": "in_progress",
-    "ownerRole": "BE",
-    "branch": "feature/T-M3.1-lessons-backend",
-    "packet": "docs/tasks/T-M3.1-lessons-backend.md",
-    "pr": "268",
-    "lastCommit": "8bb6e57",
-    "startedAt": "2026-12-09T15:22:39Z",
-    "nextSteps": [
-      "PR #268: G3 SEC APPROVED, QA PASS WITH MINOR, all findings fixed; gate PASS on 8bb6e57; CI green, verdict comments, merge-gate",
-      "Then records PR (reviews into evidence/T-M3.1/review/), PO-5 question to the PO, T-M3.2 ready"
-    ],
-    "trace": [
-      "DEC-097",
-      "DEC-160",
-      "DEC-206",
-      "DEC-211"
-    ]
-  },
-  "nextTask": {
     "id": "T-M3.2",
     "title": "Notes backend",
-    "status": "draft",
+    "status": "ready",
     "ownerRole": "BE",
-    "branch": null,
+    "branch": "feature/T-M3.2-notes-backend",
     "packet": "docs/tasks/T-M3.2-notes-backend.md",
     "pr": null,
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "After T-M3.1 merges; then T-M3.3, T-M3.4, T-M3.5, T-M3.7 (DEC-211 (1) order)"
+      "Records PR docs/T-M3.1-records merges first",
+      "T-M3.2 by the backend-implementer (tier H: SEC + QA at G3)"
+    ],
+    "trace": [
+      "DEC-211",
+      "DEC-212"
+    ]
+  },
+  "nextTask": {
+    "id": "T-M3.3",
+    "title": "Schedule UI (T-M2.39 (d), (f))",
+    "status": "draft",
+    "ownerRole": "FE",
+    "branch": null,
+    "packet": "docs/tasks/T-M3.3-schedule-ui.md",
+    "pr": null,
+    "lastCommit": null,
+    "startedAt": null,
+    "nextSteps": [
+      "Ready when T-M3.2 merges; then T-M3.4, T-M3.5, T-M3.7 (DEC-211 (1))"
     ],
     "trace": [
       "DEC-211"
@@ -507,11 +505,19 @@
       "mergeCommit": "14ad547",
       "evidence": "evidence/T-M2.26/summary.md",
       "note": "PR #265 via merge-gate (head 32ded9d, CI 7/7 (checks: 5 full, 0 fast-path)); gate PASS on 8a22b00 (13 steps, 672 s); G3 tier L: round 1 CHANGES REQUESTED (3 findings, fixed), round 2 (BUDGET-OVERRIDE, new reviewer) PASS WITH MINOR, confirmed PASS; scripts/ci-scope.mode enforce; DEC-209, DEC-210"
+    },
+    {
+      "id": "T-M3.1",
+      "title": "Lessons backend (T-M2.39 (a))",
+      "completedAt": "2026-12-09T17:17:50Z",
+      "mergeCommit": "a9ffa7f",
+      "evidence": "evidence/T-M3.1/summary.md",
+      "note": "PR #268 via merge-gate (head 79a18b1, CI 7/7 (checks: 5 full, 0 fast-path)); gate PASS on 8bb6e57 (13 steps, 1104 s); G0 with the M3 cluster (PR #267, DEC-211); G3 tier H: SEC APPROVED, QA PASS WITH MINOR, all findings fixed by the LC; DEC-212"
     }
   ],
   "tests": {
-    "lastRun": "2026-11-26T10:43:02Z",
-    "summary": "T-M2.7 head 023da0d: gate PASS (13 steps, 1157 s); e2e repeat x3 on shells.spec.ts and student-home-account.spec.ts; regression run 45817298721: 1,253 passed, 169 skipped, 0 failed.",
+    "lastRun": "2026-12-09T17:18:30Z",
+    "summary": "T-M3.1 head 8bb6e57: gate PASS (13 steps, 1104 s; e2e 640 passed, 68 skipped).",
     "suites": [
       {
         "name": "backend (./mvnw -B verify)",
@@ -538,23 +544,23 @@
   "gates": {
     "G0": {
       "status": "pass",
-      "note": "M3 cluster G0: round 1 CHANGES REQUESTED (f7685b2); delta re-check by a new docs-reviewer (BUDGET-OVERRIDE, R4) PASS WITH MINOR at 9d62bf5, confirmed PASS at de5cee9 (DEC-211)"
+      "note": "T-M3.2: G0 PASS with the M3 cluster (PR #267, DEC-211); dependency T-M3.1 merged"
     },
     "G1": {
       "status": "pass",
-      "note": "T-M2.26: gate PASS (13 steps, 672 s) on 8a22b00"
+      "note": "T-M3.1: gate PASS (13 steps, 1104 s) on 8bb6e57"
     },
     "G2": {
       "status": "pass",
-      "note": "T-M2.26: CI 7/7 on 32ded9d (checks: 5 full, 0 fast-path)"
+      "note": "T-M3.1: CI 7/7 on 79a18b1 (checks: 5 full, 0 fast-path)"
     },
     "G3": {
       "status": "pass",
-      "note": "T-M2.26 tier L: docs-reviewer round 1 CHANGES REQUESTED (fixed), round 2 PASS WITH MINOR, confirmed PASS (DEC-210)"
+      "note": "T-M3.1 tier H: SEC APPROVED (1 S3, 4 S4 fixed), QA PASS WITH MINOR (2 S4 fixed) (DEC-212)"
     },
     "G4": {
       "status": "pass",
-      "note": "T-M2.26 PR #265 merged via merge-gate (14ad547)"
+      "note": "T-M3.1 PR #268 merged via merge-gate (a9ffa7f)"
     },
     "G5": {
       "status": "pending",
@@ -2159,6 +2165,11 @@
       "at": "2026-12-09T16:59:12Z",
       "actor": "lead-coordinator",
       "event": "T-M3.1 G3: SEC APPROVED (1 S3, 4 S4, fixed 153e372), QA PASS WITH MINOR (2 S4 docs, fixed 8bb6e57); gate PASS on 8bb6e57 (1104 s). PO-5 measurement in evidence/T-M3.1/summary.md."
+    },
+    {
+      "at": "2026-12-09T17:18:30Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.1 merged as a9ffa7f (PR #268, merge-gate, head 79a18b1, CI 7/7: 5 full); DEC-212. T-M3.2 ready. PO-5 question to the PO (measurement in evidence/T-M3.1/summary.md)."
     }
   ]
 }
