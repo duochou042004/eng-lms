@@ -19,7 +19,9 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
   (1)–(13) (numbering shared with design §10), backlog and `progress.json`. Key choices: upcoming/history by lesson end (design §5.1),
   `LessonRow` with `meetingUrl`/`location`, `lesson_scheduled_v` without a time filter (`:now` from the `Clock`), `IN_USE` reused,
   `AccountApi.timeZoneOf` moved to T-M3.4 (only Today needs a zone), `lessonId` note filter → empty page (`notes` cannot call `lessons`).
-  Next: the delta re-check by a new docs-reviewer (`BUDGET-OVERRIDE`, R4: the round 1 reviewer ran in an earlier session).
+  Delta re-check by a new docs-reviewer (`BUDGET-OVERRIDE` logged, R4): PASS WITH MINOR at `9d62bf5` (S3-N1 T-M3.1 AC1 unknown student → 404;
+  S4 shortcut ledgers, `scope` 422, offline alert), fixed in `de5cee9`, confirmed **PASS** (records `.claude/scratch/lc-records/T-M3.1-G0-round2.md`).
+  **T-M3.1 ready.** Next: CI green, verdict comments, merge-gate.
 
 ## Next steps (in this order)
 1. **Device move**: complete (DEC-208): gate PASS on `ff34e13` (684 s), gitlab-sync OK. nvm's default is 26: run `nvm use 24.21.0` after `source ~/.nvm/nvm.sh`.

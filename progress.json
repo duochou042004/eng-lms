@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T15:13:32Z",
-  "updatedBy": "lead-coordinator (M3 G0 round 1 fixes)",
+  "updatedAt": "2026-12-09T15:17:58Z",
+  "updatedBy": "lead-coordinator (M3 cluster G0 PASS)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,7 +32,7 @@
   "currentTask": {
     "id": "T-M3.1",
     "title": "Lessons backend (T-M2.39 (a))",
-    "status": "draft",
+    "status": "ready",
     "ownerRole": "BE",
     "branch": "docs/T-M3.1-m3-cluster-packets",
     "packet": "docs/tasks/T-M3.1-lessons-backend.md",
@@ -40,8 +40,8 @@
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "PR #267 G0 round 1 fixes committed (all S2/S3/S4; T-M3.2 split back out, T-M3.7 split from T-M3.5, DEC-211 (1)); delta re-check by a new docs-reviewer (BUDGET-OVERRIDE, R4); merge; T-M3.1 ready",
-      "Then T-M3.1 by the backend-implementer (tier H: SEC + QA); PO-5 measurement on it (DEC-160 (7))"
+      "PR #267: G0 PASS (delta re-check); CI green, DOCS-REVIEW and LC-APPROVED comments, merge-gate",
+      "Then T-M3.1 by the backend-implementer on feature/T-M3.1-lessons-backend (tier H: SEC + QA); PO-5 measurement on it (DEC-160 (7))"
     ],
     "trace": [
       "DEC-097",
@@ -537,8 +537,8 @@
   },
   "gates": {
     "G0": {
-      "status": "fail",
-      "note": "M3 cluster G0 round 1 CHANGES REQUESTED (6 S2, 16 S3, f7685b2); all fixed on the PR; delta re-check next (DEC-211)"
+      "status": "pass",
+      "note": "M3 cluster G0: round 1 CHANGES REQUESTED (f7685b2); delta re-check by a new docs-reviewer (BUDGET-OVERRIDE, R4) PASS WITH MINOR at 9d62bf5, confirmed PASS at de5cee9 (DEC-211)"
     },
     "G1": {
       "status": "pass",
@@ -2144,6 +2144,11 @@
       "at": "2026-12-09T15:13:32Z",
       "actor": "lead-coordinator",
       "event": "M3 cluster PR #267: G0 round 1 fixed (all S2/S3/S4): upcoming/history by lesson end, LessonRow with meetingUrl/location, kept-test lists, T-M3.4 and T-M3.5 tier H, MSW defaults, IN_USE, lesson_scheduled_v with :now; T-M3.2 split back out of T-M3.1 and T-M3.7 out of T-M3.5 (DEC-211 (1)). Delta re-check next."
+    },
+    {
+      "at": "2026-12-09T15:17:58Z",
+      "actor": "lead-coordinator",
+      "event": "M3 cluster G0 PASS: delta re-check (new docs-reviewer, BUDGET-OVERRIDE R4) PASS WITH MINOR at 9d62bf5 (S3-N1 AC1 404, 3 S4), fixed in de5cee9, confirmed PASS by the same agent. T-M3.1 ready; the others when their dependency merges."
     }
   ]
 }
