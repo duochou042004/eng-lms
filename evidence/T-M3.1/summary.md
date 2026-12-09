@@ -60,9 +60,29 @@ none fired, none added.
 student handlers take only `CurrentStudent`, owner-scoped, 404 for foreign lessons; private fields `@TutorPrivate`; registry and isolation entries
 with a mutation; statement-count tests; contract regenerated; packet docs updated; no exam identifiers; no new dependency.
 
-## PO-5 measurement (DEC-160 (7))
-Implementation wall clock 15:22:39Z → gate start 15:54:55Z → gate end ~16:13:25Z (≈ 51 min, one agent, 352,610 tokens, 112 tool uses).
-Comparison with the T-M2.22 baseline §2 and §6 and the G3 cost table: added at G3.
+## G3 (tier H: SEC + QA, one at a time)
+
+| Review | Agent | Head | Tokens | Wall clock | Verdict | Findings → resolution |
+|---|---|---|---|---|---|---|
+| SEC | security-reviewer | `c6ba10d` | 100,899 | 11.2 min | **APPROVED** | S3-1 the isolation scan never read `scope=upcoming` → second registry sample (student and tutor); S4-1 JDBC loggers outside the guard → `org.hibernate.SQL`, `org.hibernate.orm.jdbc.bind`, `org.springframework.jdbc` watched, the actuator `loggers` limit recorded in security.md §10; S4-2 `\p{Cf}` in `meetingUrl` → refused (`INVALID_FORMAT`), bidi isolation noted for T-M3.3; S4-3 far-year range bounds (likely 500) → within 10 years of now (`INVALID_VALUE`); S4-4 `noteExcerpt` → `@TutorPrivate`, `requireSessionOf` note in T-M3.2. All in `153e372` (LC) |
+| QA | qa-evaluator (API-level black box, throwaway DB) | `153e372` | 141,748 | 12.5 min | **PASS WITH MINOR** | QA-1 the 10-year bound missing from api-catalog and validation-rules; QA-2 deployment.md's guarded-logger list → both fixed in `8bb6e57` (LC). Notes: PATCH moves an archived student's lesson (spec-consistent); pre-existing outside the packet: `DELETE /tutor/guardians/{gid}?version=abc` → 204 (backlog OQ candidate) |
+
+Agents for the task: 1 implementer + 2 reviewers (the cluster G0: 2 docs-reviewer runs). The LC fixed every finding; no new round (quality-gates G3).
+Final gate: **PASS** on `8bb6e57`, 13 steps, 1104 s (`gate-20261209T165856Z.log`).
+
+## PO-5 measurement (DEC-160 (7); T-M2.22 baseline §2 and §6)
+
+The first task after T-M2.26 (scope `enforce`). Measured on PR #267 (packet, text-only), PR #268 (implementation) and PR #266 (T-M2.26 records).
+
+| Measure | Baseline (T-M2.22) | Measured now |
+|---|---|---|
+| CI wait of a docs-only PR (critical path) | `e2e-smoke` 16.0 min p50 on every PR | `docs-check` 3.2–3.8 min; the other six checks fast-path in 10–40 s (#267 heads `9d62bf5`, `de5cee9`, `f3d8f54`; #266) |
+| A records PR, opened → merged | #138: 39 min; union per task 43–77 min (§6) | #266: 6 min |
+| Packet PR, opened → merged | (incl. G0) | #267: 65 min, two G0 rounds and a confirmation; CI was never the wait |
+| Implementation PR CI | `e2e-smoke` 16.0 / 17.7 min | full run (code changes): unchanged by design |
+
+Reading: the scope switch removed the browser run from text-only PRs, so a second records PR now costs about 6 minutes and one extra
+merge, not 17–40. PO-5 (one records PR per task instead of two) is the PO's call: the saving is now small; the gain is one fewer PR per task.
 
 ## Not verified by the implementer
 CI; any UI effect (the web still sends `fullName,asc`). Untracked E2E run records under `evidence/T-M3.1/records/` are not committed.

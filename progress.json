@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T16:14:52Z",
-  "updatedBy": "lead-coordinator (T-M3.1 implementation)",
+  "updatedAt": "2026-12-09T16:59:12Z",
+  "updatedBy": "lead-coordinator (T-M3.1 G3)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -37,11 +37,11 @@
     "branch": "feature/T-M3.1-lessons-backend",
     "packet": "docs/tasks/T-M3.1-lessons-backend.md",
     "pr": "268",
-    "lastCommit": "679516b",
+    "lastCommit": "8bb6e57",
     "startedAt": "2026-12-09T15:22:39Z",
     "nextSteps": [
-      "PR open, CI; G3 tier H: SEC (security-reviewer) then QA (API-level), one at a time",
-      "PO-5 measurement vs T-M2.22 baseline §2 and §6; ask the PO PO-5 (DEC-160 (7))"
+      "PR #268: G3 SEC APPROVED, QA PASS WITH MINOR, all findings fixed; gate PASS on 8bb6e57; CI green, verdict comments, merge-gate",
+      "Then records PR (reviews into evidence/T-M3.1/review/), PO-5 question to the PO, T-M3.2 ready"
     ],
     "trace": [
       "DEC-097",
@@ -2154,6 +2154,11 @@
       "at": "2026-12-09T16:14:52Z",
       "actor": "lead-coordinator",
       "event": "T-M3.1 implemented by the backend-implementer (716e407, f1d24ec, 679516b; gate PASS 1110 s on f1d24ec; ~51 min, 352,610 tokens); LC rulings D1-D8 accepted (evidence/T-M3.1/summary.md). G3 next."
+    },
+    {
+      "at": "2026-12-09T16:59:12Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.1 G3: SEC APPROVED (1 S3, 4 S4, fixed 153e372), QA PASS WITH MINOR (2 S4 docs, fixed 8bb6e57); gate PASS on 8bb6e57 (1104 s). PO-5 measurement in evidence/T-M3.1/summary.md."
     }
   ]
 }
