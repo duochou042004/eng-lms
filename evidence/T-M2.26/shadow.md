@@ -1,4 +1,4 @@
-# CI-scope shadow report (d2db003..origin/develop, generated 2026-12-09T10:02Z)
+# CI-scope shadow report (d2db003..origin/develop, generated 2026-12-09T12:39Z)
 
 A regression check on real PRs, not proof: in shadow mode no heavy step was skipped; the fixtures and the T-M2.23 adversarial reviews
 carry the proof. A wrong verdict is a fast-path the recomputation refutes; a disagreement is classifier vs merge-gate (or merge-gate vs
@@ -132,20 +132,20 @@ own) on one PR; a missed saving is a full verdict where a fast path was allowed 
 | 9264956 | #184 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 3894451 | #185 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | e6fecac | #186 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
-| a1bcf12 | #187 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:unknown(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
+| a1bcf12 | #187 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | bda1715 | #188 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:full(b1=0,b2=0) web:fast-path(b1=0,b2=1) |
 | 6ccd792 | #189 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 1d6ace4 | #190 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
-| 141c763 | #191 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:unknown(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
+| 141c763 | #191 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:full(b1=0,b2=1)missed-saving web:fast-path(b1=0,b2=1) |
 | 5da7c89 | #192 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:full(b1=0,b2=0) web:fast-path(b1=0,b2=1) |
 | 357c4c4 | #193 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 3dc7f77 | #194 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 6822841 | #195 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
-| ea365bb | #196 | ok | backend:unknown(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
+| ea365bb | #196 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 4bdec97 | #197 | ok | backend:full(b1=0,b2=0) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | c4c4d7a | #198 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 000640e | #199 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
-| 594cc92 | #200 | ok | backend:fast-path(b1=0,b2=1) container:unknown(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
+| 594cc92 | #200 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 0f49822 | #201 | ok | backend:fast-path(b1=0,b2=1) container:full(b1=0,b2=0) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | b9819f5 | #205 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | 2ad5aad | #202 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
@@ -153,9 +153,9 @@ own) on one PR; a missed saving is a full verdict where a fast path was allowed 
 | 028fa59 | #210 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 6cca511 | #211 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | fb425e7 | #212 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
-| e187dd3 | #213 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:unknown(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
+| e187dd3 | #213 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 38fa45d | #214 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:full(b1=0,b2=0) web:fast-path(b1=0,b2=1) |
-| edaa7bb | #215 | ok | backend:unknown(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
+| edaa7bb | #215 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | 22ceb1e | #216 | ok | backend:full(b1=0,b2=0) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | d41926a | #217 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 8c7691c | #218 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
@@ -170,10 +170,10 @@ own) on one PR; a missed saving is a full verdict where a fast path was allowed 
 | 4c070ca | #207 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
 | ed5dd62 | #208 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | 9ad116b | #227 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
-| 100e114 | #228 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:unknown(b1=0,b2=1) |
+| 100e114 | #228 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | a915817 | #229 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:full(b1=0,b2=0) |
 | a84c753 | #230 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
-| a43b17b | #231 | ok | backend:fast-path(b1=1,b2=0) container:unknown(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
+| a43b17b | #231 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | 7273fd7 | #232 | ok | backend:fast-path(b1=0,b2=1) container:full(b1=0,b2=0) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 0a00361 | #233 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | 68d870f | #234 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
@@ -183,23 +183,23 @@ own) on one PR; a missed saving is a full verdict where a fast path was allowed 
 | 58f3220 | #238 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 | b79f986 | #239 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | 63a2d54 | #240 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
-| c90149e | #241 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:unknown(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
-| 26b8c5d | #242 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:unknown(b1=0,b2=0) web:fast-path(b1=0,b2=1) |
+| c90149e | #241 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
+| 26b8c5d | #242 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:full(b1=0,b2=0) web:fast-path(b1=0,b2=1) |
 | f4180b6 | #243 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:full(b1=0,b2=0) web:fast-path(b1=0,b2=1) |
 | 995b294 | #244 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | f4a700d | #245 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
 | 635b7bf | #249 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
 | 97031c6 | #250 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
 | 350cc38 | #251 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
-| 7f1a3aa | #252 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:unknown(b1=1,b2=0) |
-| 3968f41 | #256 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:unknown(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
+| 7f1a3aa | #252 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
+| 3968f41 | #256 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | a081791 | #259 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
-| cbee49d | #260 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:unknown(b1=1,b2=0) |
+| cbee49d | #260 | ok | backend:fast-path(b1=1,b2=0) container:fast-path(b1=1,b2=0) contract-drift:fast-path(b1=1,b2=0) e2e-smoke:fast-path(b1=1,b2=0) web:fast-path(b1=1,b2=0) |
 | d863f98 | #261 |  tree-differs head-behind | backend:full(b1=1,b2=0) container:full(b1=1,b2=0) contract-drift:full(b1=1,b2=0) e2e-smoke:full(b1=1,b2=0) web:full(b1=1,b2=0) |
 | fff9e93 | #263 | ok | backend:fast-path(b1=0,b2=1) container:fast-path(b1=0,b2=1) contract-drift:fast-path(b1=0,b2=1) e2e-smoke:fast-path(b1=0,b2=1) web:fast-path(b1=0,b2=1) |
 
 ## Totals
 
-Missed savings: none
-Projected minutes saved (time after the scope step in fast-path jobs): PRs 1261, pushes 1735
-TOTALS: prs=92 prs_readable=92 pr_fast_path=53 pushes=92 push_fast_path=369 wrong=0 disagree=0 missed=0
+Missed savings: push 141c763 e2e-smoke
+Projected minutes saved (time after the scope step in fast-path jobs): PRs 1261, pushes 1802
+TOTALS: prs=92 prs_readable=92 pr_fast_path=53 pushes=92 push_fast_path=379 wrong=0 disagree=0 missed=1

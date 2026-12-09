@@ -43,12 +43,20 @@ own_text_only() { # <old> <new> → 0 when the diff is text-only by the T-M2.23 
   ((n > 0))
 }
 marker_of_run() { # <run id> → full | fast-path | unknown (every job's marker)
-  local jobs; jobs=$(api "repos/{owner}/{repo}/actions/runs/$1/jobs?per_page=100") || { echo unknown; return; }
-  # A skipped marker is a fast path only in a green job: a failed earlier step skips it too (the classifier may have said full).
-  jq -r --arg m "$MARKER" '[.jobs[]? | ([.steps[]? | select(.name == $m) | .conclusion][0] // "none") as $mc
-      | if $mc == "skipped" and .conclusion != "success" then "failed" else $mc end] as $c
-    | if ($c | length) == 0 then "unknown" elif ($c | all(. == "success")) then "full" elif ($c | all(. == "skipped")) then "fast-path" else "unknown" end' \
-    <<<"$jobs" 2>/dev/null || echo unknown
+  local jobs id c v all=()
+  jobs=$(api "repos/{owner}/{repo}/actions/runs/$1/jobs?per_page=100") || { echo unknown; return; }
+  while IFS=$'\t' read -r id c; do
+    # A failed earlier step skips the marker too, so a failed job's verdict is read from its ci-scope notice (annotation) instead.
+    if [[ "$c" == failed ]]; then
+      v=$(api "repos/{owner}/{repo}/check-runs/$id/annotations" \
+        | jq -r '[.[]? | select(.title == "ci-scope") | .message | capture("verdict=(?<v>[a-z-]+)").v][0] // ""' 2>/dev/null)
+      case "$v" in full) c=success;; fast-path) c=skipped;; *) c=unknown;; esac
+    fi
+    all+=("$c")
+  done < <(jq -r --arg m "$MARKER" '.jobs[]? | ([.steps[]? | select(.name == $m) | .conclusion][0] // "none") as $mc
+      | [.id, (if $mc == "skipped" and .conclusion != "success" then "failed" else $mc end)] | @tsv' <<<"$jobs" 2>/dev/null)
+  local u; u=$(printf '%s\n' "${all[@]}" | sort -u)
+  case "$u" in success) echo full;; skipped) echo fast-path;; *) echo unknown;; esac   # none, mixed or no job: unknown
 }
 newest() { # <runs json> <workflow> <sha> <event> → the newest run of that workflow file as JSON (empty when none)
   jq -c --arg p ".github/workflows/$2.yml" --arg s "$3" --arg e "$4" \

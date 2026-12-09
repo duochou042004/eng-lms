@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T10:08:03Z",
-  "updatedBy": "lead-coordinator (device move 2, T-M2.26 packet)",
+  "updatedAt": "2026-12-09T12:39:47Z",
+  "updatedBy": "lead-coordinator (T-M2.26 G3 round 1 fixes)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -40,7 +40,7 @@
     "lastCommit": null,
     "startedAt": "2026-12-09T06:03:21Z",
     "nextSteps": [
-      "Fix G3 S3-1 (rollback flips three assertions: doc or tests) and S3-2 (report reads the ci-scope annotation for failed jobs; fixture; re-run shadow.md) per HANDOFF; gate once; resume reviewer (new session: BUDGET-OVERRIDE); CI green; comments; merge-gate; records PR",
+      "G3 S3-1 and S3-2 fixed (shadow.md re-run: 0 wrong, 0 unknown, 1 missed saving); gate once on the final head; docs-reviewer delta (new reviewer, BUDGET-OVERRIDE, R4); CI green; comments; merge-gate; records PR",
       "Then: PO-5 measurement on the first task after the switch (DEC-160 (7)); T-M2.39"
     ],
     "trace": [
@@ -2093,6 +2093,11 @@
       "at": "2026-12-09T10:08:03Z",
       "actor": "lead-coordinator",
       "event": "T-M2.26 PR #265: G3 round 1 CHANGES REQUESTED (S3-1 rollback vs tests, S3-2 failed-job verdicts in the report; no bypass found). Session handed off at the context limit."
+    },
+    {
+      "at": "2026-12-09T12:39:47Z",
+      "actor": "lead-coordinator",
+      "event": "T-M2.26 G3 round 1 fixed: S3-1 rollback documented with the three test flips (checked in place, 244/244); S3-2 the report reads a failed job's ci-scope notice (3 fixtures); shadow.md re-run: 0 wrong, 0 disagreements, 0 unknown, 1 missed saving (141c763 e2e-smoke)."
     }
   ]
 }

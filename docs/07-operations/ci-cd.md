@@ -53,8 +53,10 @@ The GitLab images are outside Dependabot: bump their digests by hand with the mo
 **State: enforced (T-M2.26, DEC-209).** `scripts/ci-scope.mode` holds `enforce`: a heavy job whose verdict is `fast-path` ends green
 without its heavy steps. Built in shadow mode by T-M2.23; switched on after the shadow report (`evidence/T-M2.26/shadow.md`: every merge
 since `d2db003` without a wrong verdict) and the two GitHub probes (`evidence/T-M2.26/probes.md`). **Rollback:** a PR that sets the file
-back to `shadow` (it is not text-only, so it runs in full). A wrong verdict found later: roll back first, then a failing fixture and the
-fix; the count of 10 shadow PRs restarts. `scripts/ci-scope-report.sh <from> [<to>]` (read-only) re-checks any span of merges.
+back to `shadow` (it is not text-only, so it runs in full) and flips the three `scripts/tests/ci-scope.test.sh` assertions that read the
+committed file: the default-mode and committed-mode checks expect `shadow`; the runner-override check gets an `enforce` override file
+and expects `scope=full` on a runner, `scope=fast-path` off one (its control). A wrong verdict found later: roll back first, then a
+failing fixture and the fix; the count of 10 shadow PRs restarts. `scripts/ci-scope-report.sh <from> [<to>]` (read-only) re-checks any span of merges.
 
 - **Heavy jobs:** `e2e-smoke`, `backend`, `web`, `contract-drift`, `container-build`. **Always-full jobs:** `docs-check`, `secrets-scan`.
   Every job always starts and reports (no `paths:` filter, no job-level `if:`); the switch is inside the job.

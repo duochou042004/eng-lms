@@ -1,32 +1,29 @@
-# Handoff — 2026-12-09 (T-M2.26 in review, PR #265: G3 round 1 CHANGES REQUESTED, two S3 fixes left)
+# Handoff — 2026-12-09 (T-M2.26 in review, PR #265: G3 round 1 fixes done, delta re-check next)
 
 Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo deferred until after M3, DEC-206) · Current task: **T-M2.26** (in_review, PR #265, `chore/T-M2.26-ci-scope-enforce`) · Last merge on `develop`: `fff9e93`
-· Next: fix G3 S3-1 and S3-2, gate, docs-reviewer delta, merge (see Next steps 3)
+· Next: gate, docs-reviewer delta, merge (see Next steps 3)
 
 ## Where we are
-- **New device** (DEC-207): Debian 13, clone `/home/deb/Projects/eng-lms`. Done: `podman.socket` enabled, `gitlab` remote added, `.env` from
-  `.env.example` with a fresh dev-only password, `check-docs` PASS, `scripts/tests/run-all.sh` PASS. JDK 25.0.5.1, Podman 5.4.2, gh 2.106.1,
-  glab 1.136.0 authenticated, credential helpers set.
-- **T-M2.26 packet** ready (G0, PR #263) (`docs/tasks/T-M2.26-ci-scope-enforce.md`, tier L): shadow report over the 91 PRs since `d2db003` with a
-  read-only `scripts/ci-scope-report.sh`, two GitHub probes on one throwaway PR (PO OK first), then `scripts/ci-scope.mode` → `enforce`.
-- The agent ledger and `.claude/scratch/lc-records/` start empty on this device (lost with the old one, as foreseen).
+- **New device** (DEC-207, DEC-208): Debian 13, clone `/home/deb/Projects/eng-lms`; setup complete.
+- **T-M2.26** (`docs/tasks/T-M2.26-ci-scope-enforce.md`, tier L): probes, shadow report, `enforce`, DEC-209 on PR #265. G3 round 1
+  CHANGES REQUESTED (no S1/S2, no bypass; record `.claude/scratch/lc-records/T-M2.26-G3-round1.md`), fixed:
+  - **S3-1:** ci-cd.md §1.2 and DEC-209 say the rollback PR also flips the three `ci-scope.test.sh` assertions (how, per assertion); the
+    documented rollback applied in place passed 244/244 (restored).
+  - **S3-2:** `ci-scope-report.sh` `marker_of_run` reads a failed job's `ci-scope` check-run annotation (`verdict=`) instead of
+    `unknown`; three fixtures (full, fast-path not allowed → WRONG, no notice → unknown); the report re-run refreshed `shadow.md`. The two
+    first-run cells (runs 45838903021, 46163051004) say `verdict=full` (`summary.md`).
+  - S4-1 fixed.
 
 ## In flight / uncommitted
-- **T-M2.26 PR #265** (`chore/T-M2.26-ci-scope-enforce`, pushed): probes, report, shadow report (0 wrong verdicts), `enforce`, DEC-209;
-  gate run started on `0130c6c` (its log in the session scratchpad only: re-run once after the fixes). **G3 round 1 CHANGES REQUESTED**
-  (record `.claude/scratch/lc-records/T-M2.26-G3-round1.md`): no S1/S2; no bypass found.
-  - **S3-1:** the rollback (mode back to `shadow`) fails `ci-scope.test.sh` :42/:127/:134. Simplest fix: ci-cd.md §1.2 rollback sentence
-    and DEC-209 say the rollback PR also flips those three assertions (or make them follow the committed mode, override = the opposite).
-  - **S3-2:** `ci-scope-report.sh` `marker_of_run` turns a skipped marker in a failed job into `unknown`; read the job's
-    `check-runs/<job>/annotations` `verdict=` for those (fixture: failed job, `verdict=fast-path`, (b) not allowed → WRONG), then re-run
-    the report (~40 min, background) to refresh `shadow.md`; at minimum count such cells as "needs manual check" and record the two
-    lookups (runs 45838903021, 46163051004) in `summary.md`.
-  - S4-1 (this line, now fixed).
+- None beyond PR #265's branch: gate once on the final head, then the docs-reviewer delta (a new session: `BUDGET-OVERRIDE:` logged, R4).
 
 ## Next steps (in this order)
 1. **Device move**: complete (DEC-208): gate PASS on `ff34e13` (684 s), gitlab-sync OK. nvm's default is 26: run `nvm use 24.21.0` after `source ~/.nvm/nvm.sh`.
 2. **T-M2.26 packet**: done (PR #263, G0 PASS; tokens re-posted as `T-M2.26`: merge-gate takes the task ID from the branch, not `-packet`).
-3. **T-M2.26** (PR #265): fix S3-1, S3-2; `gate.sh` once on the final head; resume the same docs-reviewer for a delta (R4; a new session needs a logged `BUDGET-OVERRIDE`, it cannot resume); CI green; post `DOCS-REVIEW T-M2.26: PASS` and `LC-APPROVED T-M2.26` as separate comments; merge-gate from develop; records `docs/` PR with `evidence/T-M2.26/review/docs.md` (both G3 rounds). Then the PO-5 measurement on the next task (DEC-160 (7)); T-M2.39 after.
+3. **T-M2.26** (PR #265): `gate.sh` once on the final head; docs-reviewer delta (this session: a new reviewer with a logged
+   `BUDGET-OVERRIDE`, R4); CI green; post `DOCS-REVIEW T-M2.26: PASS` and `LC-APPROVED T-M2.26` as separate comments; merge-gate from
+   develop; records `docs/` PR with `evidence/T-M2.26/review/docs.md` (both G3 rounds). Then the PO-5 measurement on the next task
+   (DEC-160 (7)); T-M2.39 after.
 4. T-M2.39 (M2 S4s and two flaky tests) stays unscheduled: batch it into the first M3 task touching the area.
 5. **M2 demo deferred (PO, chat 2026-11-26):** "defer it and review everything together after M3 is completed". Do **not** ask for the M2
    demo or write a DEC marking M2 done before then; M2 stays `awaiting_approval` and G5 `pending` (DEC-206). After M3's G5, one demo covers
