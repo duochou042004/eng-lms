@@ -29,7 +29,7 @@ Phase/Milestone: P1 / M2 **awaiting_approval** (G5 records complete, PO demo def
    objects move to M3, M2's open G5 stays as the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206): keep it, and name it in M3's G5 note.
 
 ## Pending PO decisions / actions
-- The probe PR OK at the T-M2.26 start. The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
+- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)). PO-5 after the measurement (DEC-160 (7)).
 
 ## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without
