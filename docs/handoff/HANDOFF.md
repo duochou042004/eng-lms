@@ -1,4 +1,4 @@
-# Handoff — 2026-12-10 (T-M3.1 merged; records PR, then T-M3.2)
+# Handoff — 2026-12-09 (T-M3.1 merged; records PR, then T-M3.2)
 
 Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.2** (ready) · Last merge on `develop`: `a9ffa7f` (T-M3.1, PR #268)
 · Next: merge the T-M3.1 records PR, ask the PO PO-5, then T-M3.2
