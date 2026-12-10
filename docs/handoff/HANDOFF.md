@@ -11,7 +11,8 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
   `cefc224` PASS (e2e resumed once after the known flake T-M2.39 (e)); G3 tier H: SEC APPROVED (S3-1 harness self-test fixed by the LC),
   QA PASS WITH MINOR. Three S4s filed as **T-M3.8** (M3 backend polish; may batch into T-M3.4). Evidence `evidence/T-M3.2/summary.md`.
 - **T-M3.3 ready** (schedule UI, tier M: one combined QA+UX reviewer at G3).
-- The PO is away and delegated decisions to the LC (chat 2026-12-10), except the M2 + M3 demo, the UX-1 copy and outward actions.
+- The PO delegated decisions to the LC while away (DEC-215, chat 2026-12-10); excluded: the M2 + M3 demo, the UX-1 copy, outward actions,
+  merge-assurance and CI allow-list changes, dev-DB purges and `regression` runs.
 
 ## In flight / uncommitted
 - The T-M3.2 records PR (`docs/T-M3.2-records`). Untracked `evidence/T-M3.1/records/` and `evidence/T-M3.2/records/` are gate E2E

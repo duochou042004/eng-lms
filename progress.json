@@ -16,7 +16,7 @@
       }
     ]
   },
-  "updatedAt": "2026-12-10T10:55:00Z",
+  "updatedAt": "2026-12-10T10:53:38Z",
   "updatedBy": "lead-coordinator (T-M3.2 records)",
   "phase": {
     "id": "P1",
@@ -525,7 +525,7 @@
     }
   ],
   "tests": {
-    "lastRun": "2026-12-10T10:30:00Z",
+    "lastRun": "2026-12-10T10:30:21Z",
     "summary": "T-M3.2 head cefc224: gate PASS (12 steps OK in 685 s; e2e resumed --from e2e: 640 passed, 337 s, after the known flake T-M2.39 (e)).",
     "suites": [
       {
@@ -2193,9 +2193,14 @@
       "event": "PO-5 answered by the PO (\"One records PR\"): one docs/<task>-records PR per task (DEC-213; quality-gates G4)."
     },
     {
-      "at": "2026-12-10T10:55:00Z",
+      "at": "2026-12-10T10:51:30Z",
       "actor": "lead-coordinator",
       "event": "T-M3.2 merged as 13d6bfe (PR #271, merge-gate, head aedfaca, CI 7/7: 5 full); DEC-214. S4s filed as T-M3.8. T-M3.3 ready."
+    },
+    {
+      "at": "2026-12-10T10:53:38Z",
+      "actor": "lead-coordinator",
+      "event": "PO delegation while away recorded as DEC-215 (docs review S3 on the T-M3.2 records PR)."
     }
   ]
 }
