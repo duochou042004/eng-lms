@@ -107,6 +107,11 @@
   (`LessonService`, `LessonFields`, `LessonRequests`, the views `LessonView`, `StudentLessonRow`, `OwnLesson`, `Overlap`, `LessonScope`),
   `internal.web.tutor` (`TutorLessonController`), `internal.web.student` (`StudentLessonController`, DTO `StudentLessonResponse`). Names via
   `StudentDirectory.namesOf` (no join); the tutor's user ID from the request principal's name (no `identity` dependency). No events, no audit.
+  **T-M3.2:** `allowedDependencies = {"shared", "students", "notes"}` (the `lessons` → `notes` edge). `TutorLessonController` serves
+  `POST /tutor/lessons/{lid}/notes` (`LessonService.addNote`: loads the lesson, 404 when unknown, then `NotesApi.create` for its student);
+  the lesson create passes `note` to `NotesApi.create` in its transaction; `LessonView.notes` = `NotesApi.forLesson`, `deletable` is false
+  while a note links to it, the delete refuses with 409 `IN_USE` through `NotesApi.countForLesson`; the per-student lists fill
+  `StudentLessonRow.noteExcerpt` with one `NotesApi.latestExcerpts` call per page. The student endpoints never call `NotesApi`.
 
 ## notes
 - **Owns:** `teacher_note`.
@@ -116,6 +121,13 @@
   validates it and calls `NotesApi`: `POST /tutor/lessons/{id}/notes` lives in `lessons`,
   `POST /tutor/student-activities/{id}/notes` lives in `activities`. The `notes` module itself only exposes
   student-level endpoints (`/tutor/students/{sid}/notes`) and edit or delete by note ID.
+- **As built (T-M3.2):** `@ApplicationModule(allowedDependencies = {"shared", "students"})` (Modulith-verified). Owns `teacher_note`.
+  Public API (root): `NotesApi.create(studentId, lessonId?, body, pinned?, actor, bodyField)` (joins the caller's transaction; 404 for an
+  unknown student, 422 on `bodyField`), `forLesson(lessonId)`, `countForLesson(lessonId)`, `latestExcerpts(Collection<UUID> lessonIds)`
+  (one native `DISTINCT ON` query: per lesson the newest linked note's first 140 characters) and `notesFor(studentId, link, lessonId?, page,
+  size)`; record `NotesApi.NoteView` (`@TutorPrivate`). `internal.domain` (`Note`), `internal.persistence` (`NoteRepository`),
+  `internal.app` (`NoteService`, which implements `NotesApi`), `internal.web.tutor` (`TutorNoteController`). The `lessonId` filter matches
+  only this student's notes, so an unknown or another student's lesson is an empty page (no call to `lessons`). No events, no audit.
 
 ## questions
 - **Owns:** `question`, `question_attachment`.
