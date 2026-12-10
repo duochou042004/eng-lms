@@ -71,6 +71,15 @@ phone entry are two actions); the wall time is reported, not asserted (DEC-093).
 [4] (optional) template / meeting link (defaults to the student's last link)     [5] Save
 ```
 
+**As built (T-M3.3):** no "+ New" menu exists in M3, so the entry is the Schedule page's **Schedule lesson** button or
+`/tutor/lessons/new?student=:sid` (the student header link is T-M3.5). Choosing the student fills, in the fields not yet
+changed, the defaults of m3-schedule-design §9 from that student's last lesson (§5.1): its duration (else 60), mode and link
+or place, and the next same weekday at its local time that is still ahead (else the next full hour today). Date and time are
+the account's time zone (the page names the zone when it differs from the browser's). The optional private note adds no
+step when empty. Measured by `e2e/tests/lessons.spec.ts`: from the button **3 steps** (Schedule lesson → student → Schedule;
+`steps-f3-button`), from `?student=` with a typed date, time and note **5 steps** (`steps-f3-url`). An overlap adds the
+warning: **Schedule anyway** (1 step) or **Change time** (focus back to the time).
+
 ## F4 Create an assessment (SPEC §50): budget ≤ 12 steps for 2 sections × 5 picked questions (excluding typing question content)
 
 ```text

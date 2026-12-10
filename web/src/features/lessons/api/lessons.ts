@@ -1,0 +1,176 @@
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { api, type components } from '../../../lib/api'
+import { isTutorSession } from './session'
+
+export type LessonRow = components['schemas']['LessonRow']
+export type LessonView = components['schemas']['LessonView']
+export type LessonMode = LessonRow['mode']
+export type CreateLessonRequest = components['schemas']['CreateLessonRequest']
+export type UpdateLessonRequest = components['schemas']['UpdateLessonRequest']
+export type RescheduleLessonRequest = components['schemas']['RescheduleLessonRequest']
+export type StudentLessonRow = components['schemas']['StudentLessonRow']
+
+/** Query keys (packet design notes): the range and detail families; every lessons write invalidates both. */
+export const lessonKeys = {
+  all: ['lessons'] as const,
+  range: (from: string, to: string, studentId: string | null) => ['lessons', 'range', from, to, studentId] as const,
+  detail: (id: string) => ['lessons', id] as const,
+  history: (studentId: string) => ['lessons', 'history', studentId] as const,
+  studentOptions: ['lessons', 'student-options'] as const,
+}
+
+/** `GET /tutor/lessons?from=&to=&studentId=` (design §3: the visible range, half-open); the previous range stays while the next loads. */
+export function useLessonRange(from: string, to: string, studentId: string | null) {
+  return useQuery({
+    queryKey: lessonKeys.range(from, to, studentId),
+    queryFn: async (): Promise<LessonRow[]> =>
+      (await api.GET('/api/v1/tutor/lessons', { params: { query: { from, to, studentId: studentId ?? undefined } } }))
+        .data!,
+    placeholderData: keepPreviousData,
+  })
+}
+
+/** `GET /tutor/lessons/{lid}`; `enabled` is false for an id that is not a UUID (no request). */
+export function useLesson(lid: string, enabled: boolean) {
+  return useQuery({
+    queryKey: lessonKeys.detail(lid),
+    queryFn: async (): Promise<LessonView> =>
+      (await api.GET('/api/v1/tutor/lessons/{lid}', { params: { path: { lid } } })).data!,
+    enabled,
+  })
+}
+
+/** The student's history page 1 (design §5.1 "last lesson": the client picks the first row that has started). */
+export function useStudentHistory(studentId: string | null) {
+  return useQuery({
+    queryKey: lessonKeys.history(studentId ?? ''),
+    queryFn: async () => {
+      const page = (
+        await api.GET('/api/v1/tutor/students/{sid}/lessons', {
+          params: { path: { sid: studentId! }, query: { scope: 'history', page: 0, size: 20 } },
+        })
+      ).data as components['schemas']['StudentLessonRowPage']
+      return page.items
+    },
+    enabled: studentId !== null,
+  })
+}
+
+export interface StudentOption {
+  id: string
+  fullName: string
+  status: string
+}
+
+/**
+ * The students for the pickers (by name, every status: the schedule filter shows archived students' past lessons; the
+ * form offers the others). shortcut: the first 100 students only (the list API's page limit); page or search when a
+ * tutor has more.
+ */
+export function useStudentOptions() {
+  return useQuery({
+    queryKey: lessonKeys.studentOptions,
+    queryFn: async (): Promise<StudentOption[]> =>
+      (
+        await api.GET('/api/v1/tutor/students', {
+          params: {
+            query: { status: ['ACTIVE', 'PAUSED', 'ARCHIVED'], page: 0, size: 100, sort: 'fullName,asc' },
+          },
+        })
+      ).data!.items.map(({ id, fullName, status }) => ({ id, fullName, status })),
+    staleTime: 60_000,
+  })
+}
+
+/** A write's answer: the detail entry takes it (`null`: deleted), every other lessons query (ranges, histories) is invalidated. */
+function useStoreLesson() {
+  const queryClient = useQueryClient()
+  return (lesson: LessonView | null, id: string) => {
+    if (!isTutorSession(queryClient)) return
+    // A deleted lesson's entry is left alone: its page is still mounted until it navigates, and a refetch would 404.
+    if (lesson) queryClient.setQueryData(lessonKeys.detail(lesson.id), lesson)
+    void queryClient.invalidateQueries({
+      queryKey: lessonKeys.all,
+      predicate: (query) => query.queryKey[1] !== (lesson?.id ?? id) && query.queryKey[1] !== 'student-options',
+    })
+  }
+}
+
+// The tutor waits on every write: never paused offline (a network failure shows at once; handoff gotcha).
+const WAITED_ON = { networkMode: 'always' } as const
+
+/** `POST /tutor/lessons` (FR-LES-02). */
+export function useCreateLesson() {
+  const store = useStoreLesson()
+  return useMutation({
+    ...WAITED_ON,
+    mutationFn: async (body: CreateLessonRequest): Promise<LessonView> =>
+      (await api.POST('/api/v1/tutor/lessons', { body })).data!,
+    onSuccess: (lesson) => store(lesson, lesson.id),
+  })
+}
+
+/** `PATCH /tutor/lessons/{lid}` with `version` and the changed fields. */
+export function useUpdateLesson(lid: string) {
+  const store = useStoreLesson()
+  return useMutation({
+    ...WAITED_ON,
+    mutationFn: async (body: UpdateLessonRequest): Promise<LessonView> =>
+      (await api.PATCH('/api/v1/tutor/lessons/{lid}', { params: { path: { lid } }, body })).data!,
+    onSuccess: (lesson) => store(lesson, lid),
+  })
+}
+
+export type Transition =
+  | { action: 'complete' | 'absent'; version: number }
+  | { action: 'cancel'; version: number; cancelReason?: string }
+  | { action: 'reopen'; version: number; allowOverlap?: boolean }
+
+/** `POST /tutor/lessons/{lid}/{complete|absent|cancel|reopen}` (design §4). */
+export function useTransition(lid: string) {
+  const store = useStoreLesson()
+  return useMutation({
+    ...WAITED_ON,
+    mutationFn: async ({ action, ...body }: Transition): Promise<LessonView> => {
+      const path = { params: { path: { lid } } }
+      switch (action) {
+        case 'complete':
+          return (await api.POST('/api/v1/tutor/lessons/{lid}/complete', { ...path, body })).data!
+        case 'absent':
+          return (await api.POST('/api/v1/tutor/lessons/{lid}/absent', { ...path, body })).data!
+        case 'cancel':
+          return (await api.POST('/api/v1/tutor/lessons/{lid}/cancel', { ...path, body })).data!
+        case 'reopen':
+          return (await api.POST('/api/v1/tutor/lessons/{lid}/reopen', { ...path, body })).data!
+      }
+    },
+    onSuccess: (lesson) => store(lesson, lid),
+  })
+}
+
+/** `POST /tutor/lessons/{lid}/reschedule`: 201 with the new lesson; the original (now RESCHEDULED) is refetched when shown. */
+export function useReschedule(lid: string) {
+  const store = useStoreLesson()
+  const queryClient = useQueryClient()
+  return useMutation({
+    ...WAITED_ON,
+    mutationFn: async (body: RescheduleLessonRequest): Promise<LessonView> =>
+      (await api.POST('/api/v1/tutor/lessons/{lid}/reschedule', { params: { path: { lid } }, body })).data!,
+    onSuccess: (lesson) => {
+      store(lesson, lesson.id)
+      void queryClient.invalidateQueries({ queryKey: lessonKeys.detail(lid) })
+    },
+  })
+}
+
+/** `DELETE /tutor/lessons/{lid}?version=` (only when `deletable`). */
+export function useDeleteLesson(lid: string) {
+  const store = useStoreLesson()
+  return useMutation({
+    ...WAITED_ON,
+    mutationFn: async (version: number) => {
+      await api.DELETE('/api/v1/tutor/lessons/{lid}', { params: { path: { lid }, query: { version } } })
+    },
+    onSuccess: () => store(null, lid),
+  })
+}

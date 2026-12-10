@@ -30,7 +30,14 @@ export { DescriptionList, type DescriptionItem, type DescriptionListProps } from
 export { Disclosure, type DisclosureProps } from './Disclosure'
 export { SearchField, type SearchFieldProps } from './SearchField'
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge'
-export { STUDENT_STATUS, type StatusEntry, type StatusTone, type StudentStatus } from './status/statusMap'
+export {
+  LESSON_STATUS,
+  STUDENT_STATUS,
+  type LessonStatus,
+  type StatusEntry,
+  type StatusTone,
+  type StudentStatus,
+} from './status/statusMap'
 export { TextArea, type TextAreaProps } from './TextArea'
 export { TagInput, TagList, type TagInputProps, type TagListProps } from './TagInput'
 export { addTags, type TagEntry, type TagEntryError, type TagLimits } from './tagEntry'

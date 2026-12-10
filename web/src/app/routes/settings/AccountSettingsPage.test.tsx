@@ -62,7 +62,7 @@ describe('T-M2.6 AC5: Settings in the tutor shell', () => {
       within(nav)
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['Hôm nay', 'Học viên', 'Cài đặt'])
+    ).toEqual(['Hôm nay', 'Học viên', 'Lịch dạy', 'Cài đặt']) // T-M3.3: Schedule joins (IA §1, a live route)
     expect(within(nav).getByRole('link', { name: 'Cài đặt' })).toHaveAttribute('aria-current', 'page')
     const tabs = screen.getByRole('navigation', { name: 'Các mục cài đặt' })
     expect(within(tabs).getByRole('link', { name: 'Tài khoản' })).toHaveAttribute('aria-current', 'page')

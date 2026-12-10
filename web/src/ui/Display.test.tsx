@@ -25,6 +25,12 @@ describe('InlineAlert', () => {
     expect(alert.querySelector('svg[aria-hidden="true"]')).not.toBeNull()
     await expectNoAxeViolations(container)
   })
+
+  it('a warning marked assertive uses role=alert (T-M3.3 overlap warning)', async () => {
+    const { container } = render(<InlineAlert tone="warning" assertive title="Trùng giờ" />)
+    expect(screen.getByRole('alert')).toHaveTextContent('Trùng giờ')
+    await expectNoAxeViolations(container)
+  })
 })
 
 describe('Skeleton', () => {

@@ -64,6 +64,13 @@ for Today and Home.
    success a toast "{name} removed" (no Undo) and focus on the **Guardians** heading; a 404 (removed elsewhere) counts as removed and refetches;
    a network or server failure keeps the dialog open with an `InlineAlert` "Couldn't remove the guardian. Try again.".
 
+10. **A warning that needs a decision (T-M3.3, the lesson overlap, 409 `LESSON_OVERLAP`):** not an error and not a dialog: an
+   `InlineAlert` (warning tone, `assertive`, so `role="alert"`) in place of the form's buttons, listing what overlaps, with the
+   resend (**Schedule anyway**, **Save anyway**, **Reopen anyway**) first and the way back (**Change time** focuses the time;
+   **Don't reopen**). It takes focus when it appears, so its first button is the next Tab stop. A lesson's stale version opens
+   the reload-or-keep `ConfirmDialog` (**Reload** / **Keep my changes**); a transition that became illegal (409
+   `INVALID_STATE_TRANSITION`, `IN_USE`) refetches and says why in a warning `InlineAlert`.
+
 ## 3. Feedback timing
 
 | Duration | Feedback |

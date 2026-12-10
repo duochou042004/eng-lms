@@ -7,3 +7,22 @@ export function isChunkLoadError(error: unknown) {
 }
 
 export const isOffline = () => globalThis.navigator?.onLine === false
+
+/**
+ * Whether a shell's route module (the tutor or student shell) failed to load in this document (T-M2.39 (d)). React
+ * Router keeps a rejected `lazy()` for the router's life, and every start page sits under a shell, so after such a failure
+ * only a full document load can reach the start page again.
+ */
+let shellFailed = false
+
+/** Wraps a shell module import: a rejection is remembered, then rethrown to the route's error boundary. */
+export async function loadShell<T>(load: () => Promise<T>): Promise<T> {
+  try {
+    return await load()
+  } catch (error) {
+    shellFailed = true
+    throw error
+  }
+}
+
+export const shellChunkFailed = () => shellFailed

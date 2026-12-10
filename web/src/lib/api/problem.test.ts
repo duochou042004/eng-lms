@@ -21,6 +21,16 @@ describe('API client error mapping (api-conventions §5)', () => {
     expect(error).toMatchObject({ status: 404, code: 'NOT_FOUND', requestId: 'abc-123' })
   })
 
+  it("reads a LESSON_OVERLAP's overlaps (T-M3.3), dropping malformed entries", async () => {
+    const overlap = { id: 'l1', startsAt: '2026-12-15T02:00:00Z', durationMinutes: 60, studentName: 'An' }
+    server.use(
+      http.get('*/api/v1/meta', () => problem(409, 'LESSON_OVERLAP', 'r', { overlaps: [overlap, { id: 'l2' }, null] })),
+    )
+    expect(await callMeta()).toMatchObject({ status: 409, code: 'LESSON_OVERLAP', overlaps: [overlap] })
+    server.use(http.get('*/api/v1/meta', () => problem(409, 'STALE_VERSION')))
+    expect(await callMeta()).toMatchObject({ overlaps: [] })
+  })
+
   it('maps an unknown code to UNKNOWN', async () => {
     server.use(http.get('*/api/v1/meta', () => problem(500, 'SOMETHING_NEW')))
     expect(await callMeta()).toMatchObject({ status: 500, code: 'UNKNOWN', requestId: 'req-test-1' })
