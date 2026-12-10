@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | in review (PR #273; G3 tier M: combined QA+UX) |
+| Status | done (`f80f9da`, DEC-216) |
 | Owner role | FE |
 | Branch | `feature/T-M3.3-schedule-ui` (from `develop`) |
 | Depends on | T-M3.1 and T-M3.2 (merged: the API of design §4–§5, incl. `note` on create) |
