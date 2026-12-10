@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-10T09:55:49Z",
-  "updatedBy": "lead-coordinator (T-M3.2 in review)",
+  "updatedAt": "2026-12-10T10:30:43Z",
+  "updatedBy": "lead-coordinator (T-M3.2 G3 done)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -37,11 +37,11 @@
     "branch": "feature/T-M3.2-notes-backend",
     "packet": "docs/tasks/T-M3.2-notes-backend.md",
     "pr": "271",
-    "lastCommit": "7569cf5",
+    "lastCommit": "cefc224",
     "startedAt": "2026-12-10T09:18:00Z",
     "nextSteps": [
-      "G3 tier H: SEC then QA (one at a time) on PR #271; LC fixes findings",
-      "Verdicts + LC-APPROVED after CI green on the final head; merge-gate; one records PR (DEC-213)"
+      "G3 done on cefc224: SEC APPROVED (S3-1 fixed), QA PASS WITH MINOR (S4 to backlog); gate PASS on cefc224",
+      "Verdicts + LC-APPROVED after CI green; merge-gate; then one records PR (DEC-213)"
     ],
     "trace": [
       "DEC-211",
