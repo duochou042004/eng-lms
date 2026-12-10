@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-10T12:06:55Z",
-  "updatedBy": "lead-coordinator (T-M3.3 in review)",
+  "updatedAt": "2026-12-10T15:11:12Z",
+  "updatedBy": "lead-coordinator (T-M3.3 G3 done)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -37,11 +37,11 @@
     "branch": "feature/T-M3.3-schedule-ui",
     "packet": "docs/tasks/T-M3.3-schedule-ui.md",
     "pr": "273",
-    "lastCommit": "c95cb15",
+    "lastCommit": "de50632",
     "startedAt": "2026-12-10T11:00:30Z",
     "nextSteps": [
-      "G3 tier M: one combined QA+UX reviewer on PR #273 (fresh session; implementer report in .claude/scratch/lc-records/T-M3.3-implementer.md). Reviewer to check: the picker shortcut (100 most recent students incl. ARCHIVED; create refuses archived), the phone-small ui/ComboBox option-click OQ by hand, the status badge spill at 768-1023",
-      "LC rulings pending in the summary: deviations (zoned.ts, InlineAlert assertive, no ⋯ menu); then verdicts + LC-APPROVED after CI green, merge-gate, one records PR (DEC-213); handoff update in that records PR"
+      "G3 done on de50632: QA+UX round 1 FAIL/CHANGES REQUESTED (QA-1 S2, QA-2 S3 fixed by the LC, AC11), delta PASS WITH MINOR / APPROVED; gate PASS on de50632",
+      "Verdicts + LC-APPROVED after CI green; merge-gate; then one records PR (DEC-213) with the UX S4 polish row"
     ],
     "trace": [
       "DEC-211",
