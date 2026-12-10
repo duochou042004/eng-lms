@@ -119,6 +119,14 @@ describe('/tutor/lessons/:lessonId', { timeout: 20_000 }, () => {
     expect(button('Sửa buổi học')).toBeVisible()
   })
 
+  it('Edit moves focus to the edit form heading, not the body (QA-2)', async () => {
+    lessonApi()
+    renderRoute(`/tutor/lessons/${LID}`)
+    await h1('Luyện nói')
+    await userEvent.click(button('Sửa buổi học'))
+    await waitFor(() => expect(screen.getByRole('heading', { level: 2, name: 'Sửa buổi học' })).toHaveFocus())
+  })
+
   it('a rescheduled lesson links to the new one and offers no action', async () => {
     lessonApi({ status: 'RESCHEDULED', rescheduledToId: 'abababab-0000-4000-8000-000000000001', deletable: false })
     renderRoute(`/tutor/lessons/${LID}`)

@@ -66,20 +66,24 @@ export interface StudentOption {
 /**
  * The students for the pickers, the most recently added first (ux-flows F3 "recent students first"; every status: the
  * schedule filter shows archived students' past lessons, the form offers the others), plus `selected` (from the URL)
- * when it is not among them. shortcut: the 100 most recent students only (the list API's page size); add a server-side
- * search to the combobox when a tutor has more.
+ * when it is not among them. Every page is read (T-M3.3 QA-1): any student can be picked. shortcut: the whole roster
+ * is loaded (one tutor, ~200 students over 3 years: 2–3 requests); add a server-side search to the combobox past ~1,000.
  */
 export function useStudentOptions(selected: string | null) {
   const list = useQuery({
     queryKey: lessonKeys.studentOptions,
-    queryFn: async (): Promise<StudentOption[]> =>
-      (
-        await api.GET('/api/v1/tutor/students', {
-          params: {
-            query: { status: ['ACTIVE', 'PAUSED', 'ARCHIVED'], page: 0, size: 100, sort: 'createdAt,desc' },
-          },
-        })
-      ).data!.items.map(({ id, fullName, status }) => ({ id, fullName, status })),
+    queryFn: async (): Promise<StudentOption[]> => {
+      const all: StudentOption[] = []
+      for (let page = 0; ; page++) {
+        const data = (
+          await api.GET('/api/v1/tutor/students', {
+            params: { query: { status: ['ACTIVE', 'PAUSED', 'ARCHIVED'], page, size: 100, sort: 'createdAt,desc' } },
+          })
+        ).data!
+        all.push(...data.items.map(({ id, fullName, status }) => ({ id, fullName, status })))
+        if (page + 1 >= data.totalPages) return all
+      }
+    },
     staleTime: 60_000,
   })
   const missing = selected !== null && list.data !== undefined && !list.data.some((s) => s.id === selected)

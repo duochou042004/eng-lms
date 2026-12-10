@@ -127,6 +127,10 @@ function LessonDetail({ lesson, refetch }: { lesson: LessonView; refetch: () => 
   const reschedule = useReschedule(lesson.id)
   const remove = useDeleteLesson(lesson.id)
   const [panel, setPanel] = useState<Panel>('view')
+  // The edit panel replaces the row that held the Edit button: focus its heading, or it falls to the body (QA-2).
+  useEffect(() => {
+    if (panel === 'edit') document.getElementById('lesson-edit-title')?.focus()
+  }, [panel])
   const [confirm, setConfirm] = useState<'cancel' | 'delete' | null>(null)
   const [reason, setReason] = useState('')
   const [dialogError, setDialogError] = useState<string | null>(null)
@@ -346,7 +350,7 @@ function LessonDetail({ lesson, refetch }: { lesson: LessonView; refetch: () => 
       {actionError ? <InlineAlert tone="danger" title={actionError} /> : null}
       {panel === 'edit' ? (
         <section aria-labelledby="lesson-edit-title" className={styles.section}>
-          <h2 id="lesson-edit-title" className={styles.sectionTitle}>
+          <h2 id="lesson-edit-title" tabIndex={-1} className={styles.sectionTitle}>
             {t('form.editLabel')}
           </h2>
           <LessonForm

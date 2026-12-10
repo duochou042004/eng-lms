@@ -78,6 +78,27 @@ describe('/tutor/schedule', { timeout: 20_000 }, () => {
     expect(requests[0]!.getAll('status')).toEqual(['ACTIVE', 'PAUSED', 'ARCHIVED'])
   })
 
+  it('reads every page of students, so a student past the first 100 can be picked (QA-1)', async () => {
+    const pages: string[] = []
+    scheduleApi([])
+    server.use(
+      http.get('*/api/v1/tutor/students', ({ request }) => {
+        const p = Number(new URL(request.url).searchParams.get('page'))
+        pages.push(String(p))
+        const item =
+          p === 0 ? row(1) : student({ id: 'abababab-0000-4000-8000-000000000101', fullName: 'Học viên thứ 101' })
+        return HttpResponse.json(page([item], { page: p, size: 100, totalItems: 101 }))
+      }),
+    )
+    renderRoute('/tutor/schedule?date=2026-12-16')
+    const input = await screen.findByRole('combobox', { name: 'Học viên' })
+    await waitFor(() => expect(pages).toEqual(['0', '1']))
+    await userEvent.clear(input)
+    await userEvent.type(input, 'thứ 101')
+    expect(await screen.findByRole('option', { name: 'Học viên thứ 101' })).toBeInTheDocument()
+    expect(pages).toEqual(['0', '1'])
+  })
+
   it('empty: first use offers Schedule lesson; filtered offers Clear filter (focus to the filter)', async () => {
     scheduleApi([])
     const { router, container } = renderRoute(`/tutor/schedule?date=2026-12-16&student=${STUDENT_ID}`)

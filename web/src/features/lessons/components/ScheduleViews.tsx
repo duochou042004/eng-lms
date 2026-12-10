@@ -83,7 +83,13 @@ export function WeekAgenda({ days, lessons, zone, today, focusDay }: WeekAgendaP
           <section key={day} aria-labelledby={`day-${day}`} className={styles.day}>
             <h2 id={`day-${day}`} tabIndex={-1} className={styles.dayHeading}>
               {formatDayHeading(day, i18n.language)}
-              {day === today ? <span className={styles.todayTag}>{t('schedule.today')}</span> : null}
+              {/* The space keeps "… 10/12 Hôm nay" two words in the accessible name (UX-2). */}
+              {day === today ? (
+                <>
+                  {' '}
+                  <span className={styles.todayTag}>{t('schedule.today')}</span>
+                </>
+              ) : null}
             </h2>
             {rows.length > 0 ? (
               <ul className={styles.rows}>
