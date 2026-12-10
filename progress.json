@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-10T10:53:38Z",
-  "updatedBy": "lead-coordinator (T-M3.2 records)",
+  "updatedAt": "2026-12-10T15:11:12Z",
+  "updatedBy": "lead-coordinator (T-M3.3 G3 done)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,16 +32,16 @@
   "currentTask": {
     "id": "T-M3.3",
     "title": "Schedule UI (T-M2.39 (d), (f))",
-    "status": "ready",
+    "status": "in_review",
     "ownerRole": "FE",
     "branch": "feature/T-M3.3-schedule-ui",
     "packet": "docs/tasks/T-M3.3-schedule-ui.md",
-    "pr": null,
-    "lastCommit": null,
-    "startedAt": null,
+    "pr": "273",
+    "lastCommit": "de50632",
+    "startedAt": "2026-12-10T11:00:30Z",
     "nextSteps": [
-      "T-M3.3 by the frontend-implementer on feature/T-M3.3-schedule-ui (tier M: G3 reviewers per quality-gates)",
-      "After merge: one records PR (DEC-213)"
+      "G3 done on de50632: QA+UX round 1 FAIL/CHANGES REQUESTED (QA-1 S2, QA-2 S3 fixed by the LC, AC11), delta PASS WITH MINOR / APPROVED; gate PASS on de50632",
+      "Verdicts + LC-APPROVED after CI green; merge-gate; then one records PR (DEC-213) with the UX S4 polish row"
     ],
     "trace": [
       "DEC-211",

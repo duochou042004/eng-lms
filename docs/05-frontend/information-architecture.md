@@ -30,6 +30,21 @@ section. The account section (`AccountSection`: who is signed in, the language s
 one component for the account popover, the drawer footer and the student's More sheet. The command palette and "+ New" arrive with their first
 targets. Unknown paths under `/tutor/…` show the 404 inside the shell.
 
+**Schedule as built (T-M3.3; FR-LES-02..05):** the nav item **Schedule** (icon `CalendarDays`, `/tutor/schedule`, after Students).
+`/tutor/schedule` (`features/lessons/routes/SchedulePage.tsx`): the `h1` with **Schedule lesson** (to `/tutor/lessons/new`, with
+`?student=` while filtered), a Week/Month `SegmentedControl`, the student filter (`ComboBox`, "All students" first), and the period
+navigation (Previous, This week/month, Next, the period label). `view`, `date` and `student` live in the URL (Back and Forward
+restore them; an invalid value falls back to week, today, all). Week: an `h2` per day (Monday first, the account's zone), its
+lessons as row links (time, student, topic, mode icon and status; ≥ 768 px one line with 18/32/35/15 % shares) or "No lessons".
+Month: ≥ 768 px a 7-column grid of day links with counts (every status but Rescheduled and Cancelled), below 768 px the list of
+days that have lessons; a day opens its week with focus on that day's heading. Empty: first use (Schedule lesson) and filtered
+(Clear filter); loading: a skeleton; error: an `InlineAlert` with Try again. `/tutor/lessons/new` is F3 (ux-flows). The detail
+`/tutor/lessons/:lid`: the `h1` (the topic, else "Lesson with {name}"), the status, the actions of the lesson's state (Complete
+primary; Mark absent, Reschedule, Edit lesson, Cancel lesson; Reopen while `reopenableUntil`; Delete apart, only when `deletable`),
+then the details (student link, time, duration, format, link with **Join** in a new tab or place, topic, summary for the student,
+attendance note, cancellation reason, the reschedule links both ways). Edit lesson and, at ≥ 768 px, Reschedule open in place;
+below 768 px Reschedule is a bottom `Sheet`. Cancel and Delete confirm in a `ConfirmDialog`.
+
 **Settings as built (T-M2.6, T-M2.35; FR-SET-01, FR-SET-02):** `/tutor/settings` redirects to `/tutor/settings/workspace` (the first tab;
 tabs **Workspace**, **Account**). The layout (`app/routes/settings/SettingsLayout.tsx`) is the `h1` "Settings" over a tab list of the existing tabs: a
 horizontal `NavList` named "Settings sections" (router links, the current tab `aria-current="page"`), in a wrapper that scrolls sideways if it

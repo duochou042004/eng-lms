@@ -39,6 +39,13 @@
       "ACTIVE": "Đang học",
       "PAUSED": "Tạm nghỉ",
       "ARCHIVED": "Đã lưu trữ"
+    },
+    "lesson": {
+      "SCHEDULED": "Đã lên lịch",
+      "COMPLETED": "Hoàn thành",
+      "STUDENT_ABSENT": "Vắng mặt",
+      "CANCELLED": "Đã hủy",
+      "RESCHEDULED": "Đã dời lịch"
     }
   },
   "logout": {

@@ -20,6 +20,9 @@ const FORBIDDEN_IN_CLOSURE = [
   { budget: 'student', key: 'src/app/shells/TutorShell.tsx' },
   { budget: 'student', prefix: 'src/features/students/' },
   { budget: 'tutor', prefix: 'src/features/students/' },
+  // T-M3.3: the lessons pages are lazy chunks too.
+  { budget: 'student', prefix: 'src/features/lessons/' },
+  { budget: 'tutor', prefix: 'src/features/lessons/' },
 ]
 
 function closure(key, seen = new Set()) {

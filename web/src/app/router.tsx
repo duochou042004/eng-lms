@@ -8,6 +8,7 @@ import {
 } from 'react-router'
 import { createGuards } from './guards'
 import { RootLayout } from './RootLayout'
+import { loadShell } from './routes/chunkError'
 import { RouteError } from './routes/RouteError'
 import { RouteLoading } from './routes/RouteLoading'
 
@@ -61,10 +62,13 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
             {
               path: 'tutor',
               loader: guard.requireRole('TUTOR'),
-              lazy: async () => ({ Component: (await import('./shells/TutorShell')).TutorShell }),
+              lazy: async () => ({ Component: (await loadShell(() => import('./shells/TutorShell'))).TutorShell }),
               children: [
                 { index: true, loader: indexOf('TUTOR', '/tutor/today') },
-                { path: 'today', lazy: async () => ({ Component: (await import('./shells/TutorShell')).TutorToday }) },
+                {
+                  path: 'today',
+                  lazy: async () => ({ Component: (await loadShell(() => import('./shells/TutorShell'))).TutorToday }),
+                },
                 // T-M2.5: each Students page is its own chunk, imported from the feature (not through the shell), so
                 // its form libraries stay out of the tutor's first visit and never reach a student (NFR-PERF-03).
                 {
@@ -83,6 +87,25 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                   path: 'students/:studentId',
                   lazy: async () => ({
                     Component: (await import('../features/students/routes/StudentWorkspacePage')).StudentWorkspacePage,
+                  }),
+                },
+                // T-M3.3: the Schedule and the lesson pages, each its own chunk from the lessons feature.
+                {
+                  path: 'schedule',
+                  lazy: async () => ({
+                    Component: (await import('../features/lessons/routes/SchedulePage')).SchedulePage,
+                  }),
+                },
+                {
+                  path: 'lessons/new',
+                  lazy: async () => ({
+                    Component: (await import('../features/lessons/routes/NewLessonPage')).NewLessonPage,
+                  }),
+                },
+                {
+                  path: 'lessons/:lessonId',
+                  lazy: async () => ({
+                    Component: (await import('../features/lessons/routes/LessonDetailPage')).LessonDetailPage,
                   }),
                 },
                 // T-M2.6: Settings, a layout with tabs (Workspace, Account, T-M2.35); the index redirects to Workspace.
@@ -107,18 +130,25 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                     },
                   ],
                 },
-                { path: '*', lazy: async () => ({ Component: (await import('./shells/TutorShell')).ShellNotFound }) },
+                {
+                  path: '*',
+                  lazy: async () => ({
+                    Component: (await loadShell(() => import('./shells/TutorShell'))).ShellNotFound,
+                  }),
+                },
               ],
             },
             {
               path: 'student',
               loader: guard.requireRole('STUDENT'),
-              lazy: async () => ({ Component: (await import('./shells/StudentShell')).StudentShell }),
+              lazy: async () => ({ Component: (await loadShell(() => import('./shells/StudentShell'))).StudentShell }),
               children: [
                 { index: true, loader: indexOf('STUDENT', '/student/home') },
                 {
                   path: 'home',
-                  lazy: async () => ({ Component: (await import('./shells/StudentShell')).StudentHome }),
+                  lazy: async () => ({
+                    Component: (await loadShell(() => import('./shells/StudentShell'))).StudentHome,
+                  }),
                 },
                 // T-M2.7: its own chunk (the shared account form and the ComboBox stay out of the first visit); it
                 // imports `routes/account`, never the tutor's `routes/settings` (NFR-PERF-03).
@@ -130,7 +160,9 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                 },
                 {
                   path: '*',
-                  lazy: async () => ({ Component: (await import('./shells/StudentShell')).ShellNotFound }),
+                  lazy: async () => ({
+                    Component: (await loadShell(() => import('./shells/StudentShell'))).ShellNotFound,
+                  }),
                 },
               ],
             },

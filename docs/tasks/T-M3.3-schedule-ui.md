@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | ready (G0 PASS with the cluster, DEC-211; T-M3.2 merged, DEC-214) |
+| Status | in review (PR #273; G3 tier M: combined QA+UX) |
 | Owner role | FE |
 | Branch | `feature/T-M3.3-schedule-ui` (from `develop`) |
 | Depends on | T-M3.1 and T-M3.2 (merged: the API of design §4–§5, incl. `note` on create) |
@@ -85,6 +85,9 @@ in at most 5 steps, opens a lesson, edits it and moves it through its states, al
 - AC9: every new screen passes the axe check (`expectSettledAccessible`), the overflow and mid-word-break helpers at 360/768/1280, keyboard-only
   completion of F3 and of each transition.
 - AC10: `./scripts/gate.sh` green once on the final head and CI green; existing assertions kept (the nav list changes of Design notes listed).
+- AC11 (G3 round 1, DEC-088): **QA-1 (S2)** the student pickers (F3 form and schedule filter) offer every student, not only the 100
+  newest (every page of the list is read); **QA-2 (S3)** Edit moves focus to the edit form's heading. Each with a unit test seen failing
+  without the fix. UX-2 (S4, a one-line fix): a space before the "today" tag in the day heading's name. The other S4s go to the polish row.
 - A new check that finds a real defect outside this packet's allowed change: OQ at once; `test.fail` only until the LC rules (before G3; L-10).
 
 ## Test plan

@@ -39,6 +39,13 @@
       "ACTIVE": "Active",
       "PAUSED": "Paused",
       "ARCHIVED": "Archived"
+    },
+    "lesson": {
+      "SCHEDULED": "Scheduled",
+      "COMPLETED": "Completed",
+      "STUDENT_ABSENT": "Absent",
+      "CANCELLED": "Cancelled",
+      "RESCHEDULED": "Rescheduled"
     }
   },
   "logout": {

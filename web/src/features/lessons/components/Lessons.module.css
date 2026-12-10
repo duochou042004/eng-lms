@@ -1,0 +1,310 @@
+/* The Schedule and lesson pages (T-M3.3): layout only; every visual value is a token. 768px = `md` (ui/breakpoints.ts). */
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--color-text-muted);
+}
+
+/* Controls: the view switch, the period navigation and the student filter wrap on narrow screens. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-5);
+}
+
+.filter {
+  flex: 1 1 var(--size-field-min);
+  min-inline-size: 0;
+  max-inline-size: var(--size-reading-max);
+}
+
+.period {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.periodLabel {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Week agenda: one column at every width (DEC-023); a day heading, then its rows. */
+.agenda {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dayHeading {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  scroll-margin-block-start: var(--space-6);
+}
+
+.todayTag {
+  margin-inline-start: var(--space-2);
+  color: var(--color-accent);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A row is one link (a 44 px target): below 768 px the time on its own line, then the student, the topic, the status. */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  min-block-size: var(--size-control-md);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.row:hover {
+  border-color: var(--color-border-strong);
+}
+
+.row:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* ≥ 768 px: one line with fixed shares (UI rules): 18 % time, 32 % student, 35 % topic, 15 % status. */
+@media (width >= 768px) {
+  .row {
+    grid-template-columns: minmax(0, 18fr) minmax(0, 32fr) minmax(0, 35fr) minmax(0, 15fr);
+    align-items: center;
+    column-gap: var(--space-3);
+  }
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+}
+
+.student {
+  font-weight: var(--font-weight-medium);
+  overflow-wrap: break-word;
+}
+
+/* The topic: two lines at most (the full text is on the detail page). */
+.title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: break-word;
+}
+
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+}
+
+.buttonIcon {
+  flex: none;
+  inline-size: var(--size-icon);
+  block-size: var(--size-icon);
+}
+
+.modeIcon {
+  flex: none;
+  inline-size: var(--size-icon);
+  block-size: var(--size-icon);
+  color: var(--color-text-muted);
+}
+
+/* Month at ≥ 768 px: a 7-column grid of equal shares; each day cell is a link to its week. */
+.weekdays,
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.weekdays {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-block-size: var(--size-control-lg);
+  block-size: 100%;
+  padding: var(--space-2);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.cell:hover {
+  border-color: var(--color-border-strong);
+}
+
+.cell:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.cell[aria-current='date'] {
+  border: var(--focus-ring-width) solid var(--color-accent);
+}
+
+.dayNumber {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--font-weight-semibold);
+}
+
+.count {
+  color: var(--color-accent-strong);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+/* Month below 768 px: the days that have lessons, one link per row. */
+.dayRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  min-block-size: var(--size-control-md);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.dayRow:focus-visible {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
+}
+
+/* Forms: one column at most the reading width. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  max-inline-size: var(--size-reading-max);
+}
+
+.durationRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* Below 768 px the buttons of an action row stack full width; the overlap warning's two included. */
+@media (width < 768px) {
+  .actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.overlap:focus {
+  outline: none;
+}
+
+.overlapList {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-5);
+}
+
+/* Free text and links: isolated (bidi) and wrapping. */
+.text {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.link {
+  overflow-wrap: anywhere;
+}
+
+.joinRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.statusLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+
+.dangerZone {
+  padding-block-start: var(--space-4);
+  border-block-start: var(--border-width) solid var(--color-border);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+}

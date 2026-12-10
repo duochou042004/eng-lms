@@ -185,10 +185,15 @@ describe('/dev/ui (development builds only)', { timeout: 20_000 }, () => {
   it('shows the T-M2.6 ComboBox over the time zones, a value the engine does not list, invalid and disabled', async () => {
     const { container } = renderRoute('/dev/ui')
     await screen.findByRole('heading', { level: 1, name: 'Thư viện thành phần' }, { timeout: 5000 })
-    expect(screen.getByRole('combobox', { name: 'Múi giờ' })).toHaveValue('Asia/Bangkok')
-    expect(screen.getByRole('combobox', { name: /^Múi giờ \(giá trị hiện tại/ })).toHaveValue('Asia/Ho_Chi_Minh')
-    expect(screen.getByRole('combobox', { name: 'Múi giờ (không hợp lệ)' })).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByRole('combobox', { name: 'Múi giờ (không khả dụng)' })).toBeDisabled()
+    // T-M2.39 (f) (L-05): the values arrive after the heading under load; each is read through a polling assertion.
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Múi giờ' })).toHaveValue('Asia/Bangkok'))
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: /^Múi giờ \(giá trị hiện tại/ })).toHaveValue('Asia/Ho_Chi_Minh'),
+    )
+    await waitFor(() =>
+      expect(screen.getByRole('combobox', { name: 'Múi giờ (không hợp lệ)' })).toHaveAttribute('aria-invalid', 'true'),
+    )
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Múi giờ (không khả dụng)' })).toBeDisabled())
     await expectNoAxeViolations(container)
   })
 })

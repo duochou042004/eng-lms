@@ -4,7 +4,7 @@ import { Link, useLocation, useRouteError } from 'react-router'
 import { ApiError } from '../../lib/api'
 import { Button, PageHeader, Stack } from '../../ui'
 import { usePageTitle } from '../routeAnnouncement'
-import { isChunkLoadError, isOffline } from './chunkError'
+import { isChunkLoadError, isOffline, shellChunkFailed } from './chunkError'
 import styles from './Page.module.css'
 
 /**
@@ -15,7 +15,9 @@ import styles from './Page.module.css'
  * A route module that could not load (offline, or a failed chunk download) gets its own copy and Retry (T-M2.12,
  * DEC-116 (2)): offline, Retry keeps the page and announces the offline message again (no request); online, it reloads
  * the failed URL in full (the address bar already shows it; no URL is built, so it cannot leave the origin), because
- * React Router keeps a rejected `lazy()` for the router's life. Nothing reloads on its own.
+ * React Router keeps a rejected `lazy()` for the router's life. Nothing reloads on its own. After a shell module failed,
+ * the start-page link loads the start page as a new document (T-M2.39 (d)): a client navigation would reach the same
+ * rejected shell again.
  */
 // The connection state, re-read on `online` / `offline` (AC11 (a)): the chunk-error copy follows it while shown.
 function subscribeToConnection(onChange: () => void) {
@@ -66,7 +68,7 @@ export function RouteError() {
             </Button>
           )}
           {pathname === '/' ? null : (
-            <Link to="/" className={styles.homeLink}>
+            <Link to="/" reloadDocument={shellChunkFailed()} className={styles.homeLink}>
               {t('notFound.home')}
             </Link>
           )}

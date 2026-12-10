@@ -13,13 +13,15 @@ export interface InlineAlertProps {
   children?: ReactNode
   /** Extra content such as a retry button. */
   action?: ReactNode
+  /** Announce assertively (`role="alert"`) in any tone: a warning that needs a decision now (the overlap warning, T-M3.3). */
+  assertive?: boolean
 }
 
-/** Status always pairs colour with an icon and text (design-system §4). Only danger is announced assertively. */
-export function InlineAlert({ tone = 'info', title, children, action }: InlineAlertProps) {
+/** Status always pairs colour with an icon and text (design-system §4). Only danger (or `assertive`) is announced assertively. */
+export function InlineAlert({ tone = 'info', title, children, action, assertive = false }: InlineAlertProps) {
   const Icon = ICONS[tone]
   return (
-    <div role={tone === 'danger' ? 'alert' : 'status'} className={cx(styles.alert, styles[tone])}>
+    <div role={tone === 'danger' || assertive ? 'alert' : 'status'} className={cx(styles.alert, styles[tone])}>
       <Icon aria-hidden="true" className={styles.icon} />
       <div className={styles.body}>
         <p className={styles.title}>{title}</p>
