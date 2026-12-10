@@ -1,33 +1,35 @@
-# Handoff — 2026-12-09 (PO-5 recorded; T-M3.2 next in a new session)
+# Handoff — 2026-12-10 (T-M3.2 merged; T-M3.3 ready)
 
-Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.2** (ready) · Last merge on `develop`: `755dc02` (T-M3.1 records, PR #269)
-· Next: T-M3.2 in a new session (fresh subagent budget)
+Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.3** (ready) · Last merge on `develop`: `13d6bfe` (T-M3.2, PR #271)
+· Next: T-M3.3 (schedule UI, FE, tier M) by the frontend-implementer
 
 ## Where we are
 - **M3 cluster G0 PASS** (PR #267 → `c61a5f9`, DEC-211): design `docs/03-architecture/m3-schedule-design.md`, six packets, linear order
-  T-M3.1 → T-M3.2 → T-M3.3 → T-M3.4 → T-M3.5 → T-M3.7; each becomes `ready` when its dependency merges. Round 1 CHANGES REQUESTED was fixed;
-  the delta re-check (new docs-reviewer, `BUDGET-OVERRIDE` R4 logged) PASS WITH MINOR, fixed, confirmed PASS.
-- **T-M3.1 done** (`a9ffa7f`, PR #268, DEC-212): lessons backend, student lessons API, students-list next lesson and default sort, prod
-  logging guard (T-M2.39 (a)). Gate PASS on `8bb6e57` (1104 s); G3 tier H: SEC APPROVED, QA PASS WITH MINOR, all findings fixed by the LC.
-  Evidence `evidence/T-M3.1/summary.md` (AC proofs, rulings D1–D8, G3 cost table, **PO-5 measurement**).
-- **T-M3.2 ready** (notes backend, tier H). Notes for it from T-M3.1 SEC are in its packet (`noteExcerpt` already `@TutorPrivate`,
-  `requireSessionOf` resolves RESCHEDULED). T-M3.3 got a bidi-isolation note for shown links (SEC S4-2).
+  T-M3.1 → T-M3.2 → T-M3.3 → T-M3.4 → T-M3.5 → T-M3.7; each becomes `ready` when its dependency merges.
+- **T-M3.1 done** (`a9ffa7f`, PR #268, DEC-212). **T-M3.2 done** (`13d6bfe`, PR #271, DEC-214): `notes` module, notes API, lesson-linked
+  notes (note at scheduling, on the detail, excerpts, the delete rule), note isolation markers (bodies and A's own note IDs). Final gate on
+  `cefc224` PASS (e2e resumed once after the known flake T-M2.39 (e)); G3 tier H: SEC APPROVED (S3-1 harness self-test fixed by the LC),
+  QA PASS WITH MINOR. Three S4s filed as **T-M3.8** (M3 backend polish; may batch into T-M3.4). Evidence `evidence/T-M3.2/summary.md`.
+- **T-M3.3 ready** (schedule UI, tier M: one combined QA+UX reviewer at G3).
+- The PO delegated decisions to the LC while away (DEC-215, chat 2026-12-10); excluded: the M2 + M3 demo, the UX-1 copy, outward actions,
+  merge-assurance and CI allow-list changes, dev-DB purges and `regression` runs.
 
 ## In flight / uncommitted
-- T-M3.1 records merged (PR #269, `755dc02`). PO-5 answered "One records PR" → DEC-213 (quality-gates G4), on `docs/T-M3.2-po5-records-pr`.
-- This session stopped before T-M3.2: it had used 4 of 6 subagents (R3); T-M3.2 needs an implementer, SEC and QA.
-- Backlog T-M2.40 filed (guardian DELETE with a non-numeric `version` → 204, pre-existing).
+- The T-M3.2 records PR (`docs/T-M3.2-records`). Untracked `evidence/T-M3.1/records/` and `evidence/T-M3.2/records/` are gate E2E
+  output (not committed; leave them).
+- Subagents this session: T-M3.2 implementer, SEC, QA, and the records docs-reviewer (4 of 6). A later records review resumes the same
+  docs-reviewer with SendMessage (free) instead of a fresh one.
 
 ## Next steps (in this order)
-1. If the PO-5 PR is still open: merge it (DOCS-REVIEW + LC-APPROVED after CI green, merge-gate).
-2. **T-M3.2** by the backend-implementer on `feature/T-M3.2-notes-backend` (tier H: SEC + QA, one at a time); then T-M3.3, T-M3.4, T-M3.5,
-   T-M3.7 in order; after each merge one records PR (DEC-213). A rule the code proves wrong → design + packets fixed by a delta review (DEC-211 (4)).
-3. T-M2.39: only (c) (UX-1 copy, the PO's call) remains.
-4. **M2 demo deferred (PO, chat 2026-11-26):** do **not** ask for it or write a DEC marking M2 done before M3's G5; one joint M2 + M3 review
+1. **T-M3.3** by the frontend-implementer on `feature/T-M3.3-schedule-ui` (tier M: combined QA+UX); then T-M3.4 (with T-M3.8 if it fits),
+   T-M3.5, T-M3.7 in order; after each merge one records PR (DEC-213). A rule the code proves wrong → design + packets fixed by a delta
+   review (DEC-211 (4)).
+2. T-M2.39: only (c) (UX-1 copy, the PO's call) remains. T-M2.40 (guardian DELETE `version=abc`) in the backlog.
+3. **M2 demo deferred (PO, chat 2026-11-26):** do **not** ask for it or write a DEC marking M2 done before M3's G5; one joint M2 + M3 review
    after M3. M2's open G5 stays the `approvals[]` entry "M2 G5 PO demo" (`pending`, DEC-206).
 
 ## Pending PO decisions / actions
-- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)). PO-5 answered: one records PR per task (DEC-213).
+- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
 
 ## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without
@@ -47,6 +49,8 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
   `shortcut:` ledger, fallback `grep -rnE '(shortcut|ponytail):'`; the `/goal` Stop hook): reinstall or note them there.
 
 ## Gotchas
+- **The known E2E flake T-M2.39 (e)** (`student-home-account.spec.ts:256`, offline Home, `ERR_INTERNET_DISCONNECTED [/api/v1/meta]`) can fail a
+  local gate's `e2e` step (T-M3.2, tablet): resume with `./scripts/gate.sh --from e2e` on the same head; the fix lands with T-M3.7.
 - **SEC verdict tokens are `APPROVED` / `CHANGES REQUESTED`**, not PASS (merge-gate `positive()`; L-14): copy tokens from `.claude/agents/<role>.md`.
 - **Reviewer records go on the records `docs/` branch** (`evidence/<task>/review/*`); `feature/` may not hold them and `qa/` takes only `qa/**`
   and `evidence/*/qa/**` (path ownership; T-M2.7 CI failed once on this).
