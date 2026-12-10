@@ -47,7 +47,7 @@ export function SchedulePage() {
   const day = view.date ?? today
   const range = visibleRange(view.view, day, zone)
   const lessons = useLessonRange(range.from, range.to, view.student)
-  const students = useStudentOptions()
+  const students = useStudentOptions(view.student)
   const refetching = useDelayed(lessons.isFetching && !lessons.isPending)
   const show = (patch: Partial<ScheduleView>) => setParams(toScheduleParams({ ...view, ...patch }))
   const week = view.view === 'week'

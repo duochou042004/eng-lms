@@ -170,7 +170,7 @@ export function LessonForm({
     })
   }
 
-  const students = useStudentOptions()
+  const students = useStudentOptions(initial.studentId || null)
   const studentOptions = useMemo(
     () =>
       (students.data ?? [])

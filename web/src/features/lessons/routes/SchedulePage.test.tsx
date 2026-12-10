@@ -1,12 +1,13 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
 import { todayIn } from '../../../lib/time/zoned'
 import { expectNoAxeViolations } from '../../../test/axe'
 import { lessonRow, scheduleApi, STUDENT_ID } from '../../../test/lessons'
 import { renderRoute } from '../../../test/render'
-import { problem } from '../../../test/server'
+import { problem, server } from '../../../test/server'
+import { page, row, student } from '../../../test/students'
 import { setViewportWidth } from '../../../test/viewport'
 
 // T-M3.3 AC1, AC2: the page states (populated, empty first use, empty filtered, error with retry), the URL and the month.
@@ -56,6 +57,25 @@ describe('/tutor/schedule', { timeout: 20_000 }, () => {
       'href',
       `/tutor/lessons/new?student=${STUDENT_ID}`,
     )
+  })
+
+  it('asks for the recent students first and adds a filtered student who is not among them', async () => {
+    const requests: URLSearchParams[] = []
+    scheduleApi([])
+    const other = 'abababab-0000-4000-8000-000000000042'
+    server.use(
+      http.get('*/api/v1/tutor/students', ({ request }) => {
+        requests.push(new URL(request.url).searchParams)
+        return HttpResponse.json(page([row(1)], { size: 100 }))
+      }),
+      http.get('*/api/v1/tutor/students/:sid', () =>
+        HttpResponse.json(student({ id: other, fullName: 'Học viên cũ' })),
+      ),
+    )
+    renderRoute(`/tutor/schedule?date=2026-12-16&student=${other}`)
+    await waitFor(() => expect(screen.getByRole('combobox', { name: 'Học viên' })).toHaveValue('Học viên cũ'))
+    expect(requests[0]!.get('sort')).toBe('createdAt,desc')
+    expect(requests[0]!.getAll('status')).toEqual(['ACTIVE', 'PAUSED', 'ARCHIVED'])
   })
 
   it('empty: first use offers Schedule lesson; filtered offers Clear filter (focus to the filter)', async () => {

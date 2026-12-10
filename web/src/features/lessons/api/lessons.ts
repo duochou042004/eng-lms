@@ -1,4 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMemo } from 'react'
 import { api, type components } from '../../../lib/api'
 import { isTutorSession } from './session'
 
@@ -63,23 +64,42 @@ export interface StudentOption {
 }
 
 /**
- * The students for the pickers (by name, every status: the schedule filter shows archived students' past lessons; the
- * form offers the others). shortcut: the first 100 students only (the list API's page limit); page or search when a
- * tutor has more.
+ * The students for the pickers, the most recently added first (ux-flows F3 "recent students first"; every status: the
+ * schedule filter shows archived students' past lessons, the form offers the others), plus `selected` (from the URL)
+ * when it is not among them. shortcut: the 100 most recent students only (the list API's page size); add a server-side
+ * search to the combobox when a tutor has more.
  */
-export function useStudentOptions() {
-  return useQuery({
+export function useStudentOptions(selected: string | null) {
+  const list = useQuery({
     queryKey: lessonKeys.studentOptions,
     queryFn: async (): Promise<StudentOption[]> =>
       (
         await api.GET('/api/v1/tutor/students', {
           params: {
-            query: { status: ['ACTIVE', 'PAUSED', 'ARCHIVED'], page: 0, size: 100, sort: 'fullName,asc' },
+            query: { status: ['ACTIVE', 'PAUSED', 'ARCHIVED'], page: 0, size: 100, sort: 'createdAt,desc' },
           },
         })
       ).data!.items.map(({ id, fullName, status }) => ({ id, fullName, status })),
     staleTime: 60_000,
   })
+  const missing = selected !== null && list.data !== undefined && !list.data.some((s) => s.id === selected)
+  const extra = useQuery({
+    queryKey: [...lessonKeys.studentOptions, selected],
+    queryFn: async (): Promise<StudentOption> => {
+      const { id, fullName, status } = (
+        await api.GET('/api/v1/tutor/students/{sid}', { params: { path: { sid: selected! } } })
+      ).data!
+      return { id, fullName, status }
+    },
+    enabled: missing,
+    retry: false,
+    staleTime: 60_000,
+  })
+  const data = useMemo(
+    () => (list.data && missing && extra.data ? [...list.data, extra.data] : list.data),
+    [list.data, missing, extra.data],
+  )
+  return { data, isPending: list.isPending || (missing && extra.isPending), isError: list.isError }
 }
 
 /** A write's answer: the detail entry takes it (`null`: deleted), every other lessons query (ranges, histories) is invalidated. */
