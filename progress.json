@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-10T10:53:38Z",
-  "updatedBy": "lead-coordinator (T-M3.2 records)",
+  "updatedAt": "2026-12-10T12:06:55Z",
+  "updatedBy": "lead-coordinator (T-M3.3 in review)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,16 +32,16 @@
   "currentTask": {
     "id": "T-M3.3",
     "title": "Schedule UI (T-M2.39 (d), (f))",
-    "status": "ready",
+    "status": "in_review",
     "ownerRole": "FE",
     "branch": "feature/T-M3.3-schedule-ui",
     "packet": "docs/tasks/T-M3.3-schedule-ui.md",
-    "pr": null,
-    "lastCommit": null,
-    "startedAt": null,
+    "pr": "273",
+    "lastCommit": "c95cb15",
+    "startedAt": "2026-12-10T11:00:30Z",
     "nextSteps": [
-      "T-M3.3 by the frontend-implementer on feature/T-M3.3-schedule-ui (tier M: G3 reviewers per quality-gates)",
-      "After merge: one records PR (DEC-213)"
+      "G3 tier M: one combined QA+UX reviewer on PR #273 (fresh session; implementer report in .claude/scratch/lc-records/T-M3.3-implementer.md). Reviewer to check: the picker shortcut (100 most recent students incl. ARCHIVED; create refuses archived), the phone-small ui/ComboBox option-click OQ by hand, the status badge spill at 768-1023",
+      "LC rulings pending in the summary: deviations (zoned.ts, InlineAlert assertive, no ⋯ menu); then verdicts + LC-APPROVED after CI green, merge-gate, one records PR (DEC-213); handoff update in that records PR"
     ],
     "trace": [
       "DEC-211",
