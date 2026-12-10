@@ -177,6 +177,17 @@ The **authz matrix test** enumerates `RequestMappingHandlerMapping`. For each ha
   every lesson carries `SECRET-*` markers in `cancel_reason` (where set), `attendance_note` and `body_html`. Mutation shown in T-M3.1's evidence:
   adding `cancelReason` to `StudentLessonResponse` turns the scan red (`SECRET-LESSON-CANCEL-A` on `GET /student/lessons`). The harness resolves
   `{key}` in sample **bodies** too since T-M3.1 (the create sample names `{sid}`).
+- **Notes (as built, T-M3.2; m3-schedule-design §5, §6):** five tutor handlers, no student handler and no student-audience `NotesApi` method:
+  `GET`/`POST /tutor/students/{sid}/notes`, `PATCH`/`DELETE /tutor/notes/{nid}` (`notes.internal.web.tutor.TutorNoteController`) and
+  `POST /tutor/lessons/{lid}/notes` (`TutorLessonController`; lessons checks the lesson, notes stores the link); all `@Audience(TUTOR)`, anonymous
+  401, tutor 200/201/204, student A and must-change 403, B-on-A n/a. `NotesApi.NoteView` is `@TutorPrivate` (type) and `Note.body` is
+  `@TutorPrivate`; rule 4 already keeps `com.englms.notes..` out of `..web.student..`. `NotesWorldContributor` (after `LessonsWorldContributor`,
+  `@Order(0)`) gives A an unlinked pinned note (sample key `nid`), a note linked to A's COMPLETED lesson (history) and one linked to A's upcoming
+  reschedule copy, and B a linked note (B's ID); every body is a `SECRET-NOTE-*` marker and **A's own note IDs** are tutor-private identifiers
+  (`IsolationWorld.privateId`): the scan fails when any student response contains one (canonical or dashless, any case). The scan drops the
+  exact request path a response echoes (a Problem's `instance` names the sample resource the caller sent) before matching. `{lid}` stays
+  link-free (its delete sample is 204). Mutation shown in T-M3.2's summary: a `note` field on `StudentLessonResponse` turns the scan red on
+  both `GET /student/lessons` entries (`SECRET-NOTE-A-HISTORY` / `-UPCOMING` and the note IDs).
 - **Rule 3 and scan extensions (DEC-097 (4), T-M2.9):** ArchUnit rule 3 also checks `@RequestHeader`, `@CookieValue` and `@MatrixVariable` names and the
   fields of `@RequestBody`/`@RequestPart`/`@ModelAttribute` (and unannotated) parameter types, `@JsonProperty`/`@JsonAlias` names included, nested,
   through arrays, collections, `Optional`, `Map` values and type arguments, `@Valid` parameters included, and the name `sid` (test-strategy §4). Rule 4 stays non-transitive. The isolation scan also matches B's UUIDs

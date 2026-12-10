@@ -140,3 +140,10 @@ three properties → 422 `REQUIRED` on `displayName`. Every problem is reported 
 |---|---|
 | body | text 1–10,000 (Markdown subset) |
 | links | the linked lesson or student activity belongs to the note's student |
+
+As built (T-M3.2, rules unchanged): `body` is trimmed, then 1–10,000 code points (also `ck_teacher_note__body`); missing, `null` or blank →
+`REQUIRED`, longer → `TOO_LONG`, a C0 control other than tab/LF/CR → `INVALID_FORMAT`; stored as plain text (the web renders the subset). On
+`POST /tutor/lessons` the same rules apply to `note` (field `note`; blank or absent = no note). `PATCH /tutor/notes/{id}`: `version` per
+"Common"; `body` or `pinned` absent or `null` = unchanged (the body cannot be cleared); `pinned` defaults to `false` on create. The list's
+`link` is `all` (default), `lesson` or `none` (else `INVALID_VALUE`); `page` ≥ 0, `size` 1–100 (default 20). The lesson link is set only by
+`lessons` (`POST /tutor/lessons/{id}/notes`, the lesson create), always to a lesson of the note's student, and never changes.

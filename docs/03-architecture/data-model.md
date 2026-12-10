@@ -175,6 +175,14 @@ teacher_note ( id uuid PK, student_id uuid NOT NULL REFERENCES student ON DELETE
   activity_id uuid NULL REFERENCES activity ON DELETE SET NULL, student_activity_id uuid NULL REFERENCES student_activity ON DELETE SET NULL,
   + standard )  ix (student_id, pinned DESC, created_at DESC)
 ```
+As built (T-M3.2, `V202612100001__notes_teacher_note.sql`, m3-schedule-design §2): `teacher_note` as above **without** `activity_id` and
+`student_activity_id` (M5, with their targets); `pk_teacher_note`, `fk_teacher_note__student_id` (`ON DELETE CASCADE`),
+`fk_teacher_note__lesson_session_id` (`ON DELETE SET NULL`; never fires through the API: a linked note blocks the lesson's delete),
+`ck_teacher_note__body` (`char_length(body) BETWEEN 1 AND 10000`, code points as the API counts them); indexes
+`ix_teacher_note__student_id_pinned_created_at` (`(student_id, pinned DESC, created_at DESC)`, the notes list) and
+`ix_teacher_note__lesson_session_id` (`(lesson_session_id, created_at DESC)`: a lesson's notes, the newest one's excerpt, the delete-link
+count). The body is plain text (the Markdown subset renders in the web, T-M3.5). Hard delete (DEC-211 (9)); `version` for optimistic
+locking; `created_by`/`updated_by` hold the tutor's user ID. The JPA field is `lessonId` (column `lesson_session_id`).
 
 ### questions
 ```sql
@@ -276,6 +284,7 @@ a server fault (500), never re-created. `extension_state` arrives with M6.
 - T-M2.35: `V202611250001__settings_workspace.sql` (`app.workspace_setting`, `pk_workspace_setting`, §2 as-built note) with its one structural
   row `workspace` (not domain content, coding-agent-rules §7).
 - T-M3.1: `V202612090001__lessons_lesson_session.sql` (`app.lesson_session` and the view `app.lesson_scheduled_v`, §2 as-built note). No seed data.
+- T-M3.2: `V202612100001__notes_teacher_note.sql` (`app.teacher_note`, §2 as-built note). No seed data.
 - **No domain seed data** in migrations: no folders, no metrics, no tags. Dev/test fixtures live in `backend/src/test/resources/fixtures` and `scripts/seed-dev`.
 - Applied migrations are never edited. Destructive changes use expand → migrate → contract across two releases.
 - A snapshot schema change bumps `snapshot_schema_version`. Readers must support every version ever written (with an upcaster in `activities.internal.domain.snapshot`).

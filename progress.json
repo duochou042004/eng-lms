@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T17:26:58Z",
-  "updatedBy": "lead-coordinator (PO-5 recorded)",
+  "updatedAt": "2026-12-10T10:30:43Z",
+  "updatedBy": "lead-coordinator (T-M3.2 G3 done)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,16 +32,16 @@
   "currentTask": {
     "id": "T-M3.2",
     "title": "Notes backend",
-    "status": "ready",
+    "status": "in_review",
     "ownerRole": "BE",
     "branch": "feature/T-M3.2-notes-backend",
     "packet": "docs/tasks/T-M3.2-notes-backend.md",
-    "pr": null,
-    "lastCommit": null,
-    "startedAt": null,
+    "pr": "271",
+    "lastCommit": "cefc224",
+    "startedAt": "2026-12-10T09:18:00Z",
     "nextSteps": [
-      "T-M3.2 by the backend-implementer on feature/T-M3.2-notes-backend (tier H: SEC + QA at G3), in a new session (this session used 4 of 6 subagents)",
-      "After merge: one records PR (DEC-213)"
+      "G3 done on cefc224: SEC APPROVED (S3-1 fixed), QA PASS WITH MINOR (S4 to backlog); gate PASS on cefc224",
+      "Verdicts + LC-APPROVED after CI green; merge-gate; then one records PR (DEC-213)"
     ],
     "trace": [
       "DEC-211",

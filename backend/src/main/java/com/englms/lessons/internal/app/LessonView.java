@@ -8,12 +8,13 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import com.englms.lessons.LessonMode;
 import com.englms.lessons.LessonStatus;
+import com.englms.notes.NotesApi.NoteView;
 import com.englms.shared.web.TutorPrivate;
 
 /**
  * The tutor's lesson detail (m3-schedule-design §5 {@code LessonView}): the row plus the record fields, the links and
- * {@code reopenableUntil} ({@code null} when not reopenable now), {@code deletable}, and {@code notes} (empty until
- * T-M3.2). Tutor audience only: {@code cancelReason} and {@code attendanceNote} are private.
+ * {@code reopenableUntil} ({@code null} when not reopenable now), {@code deletable} (false while a note links to it), and {@code notes}
+ * (the linked notes, pinned first, then newest; T-M3.2). Tutor audience only: {@code cancelReason} and {@code attendanceNote} are private.
  */
 @Schema(requiredProperties = { "id", "studentId", "studentName", "startsAt", "durationMinutes", "title", "mode",
 		"meetingUrl", "location", "status", "cancelReason", "attendanceNote", "summaryForStudent", "completedAt",
@@ -29,5 +30,5 @@ public record LessonView(UUID id, UUID studentId, String studentName, Instant st
 		@Schema(types = { "string", "null" }, format = "uuid") UUID rescheduledToId,
 		@Schema(types = { "string", "null" }, format = "uuid") UUID rescheduledFromId,
 		@Schema(types = { "string", "null" }, format = "date-time") Instant reopenableUntil, boolean deletable,
-		@Schema(description = "The notes linked to the lesson: empty until T-M3.2") List<Object> notes, long version) {
+		@Schema(description = "The notes linked to the lesson, pinned first, then newest") List<NoteView> notes, long version) {
 }

@@ -47,6 +47,25 @@ public class HarnessStudentHandlers {
 		return Map.of("level", items.learningProfileLevelOf(me.studentId()));
 	}
 
+	/** Leaks a tutor-private identifier of A, dashless and upper-cased (T-M3.2 SEC S3-1). */
+	@GetMapping("/leak-private")
+	public Map<String, String> leakPrivate() {
+		return Map.of("ref", items.privateOfA.toString().replace("-", "").toUpperCase());
+	}
+
+	/** Echoes only its own request path, as a Problem's {@code instance} does: not a leak (T-M3.2 SEC S3-1). */
+	@GetMapping("/echo-private/{privateId}")
+	public Map<String, String> echoPrivate(@PathVariable UUID privateId) {
+		return Map.of("instance", "/api/v1/student/harness/echo-private/" + privateId);
+	}
+
+	/** Echoes its request path and also returns the identifier in a field: the field is a leak (T-M3.2 SEC S3-1). */
+	@GetMapping("/echo-and-leak-private/{privateId}")
+	public Map<String, String> echoAndLeakPrivate(@PathVariable UUID privateId) {
+		return Map.of("instance", "/api/v1/student/harness/echo-and-leak-private/" + privateId, "ref",
+				privateId.toString());
+	}
+
 	/** Leaks a secret marker, lower-cased, in a header. */
 	@GetMapping("/leak-secret")
 	public ResponseEntity<Void> leakSecret() {

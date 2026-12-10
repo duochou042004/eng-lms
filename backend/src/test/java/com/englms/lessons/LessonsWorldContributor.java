@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import com.englms.security.IsolationWorld;
 import com.englms.security.IsolationWorldContributor;
+import org.springframework.core.annotation.Order;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -12,9 +13,11 @@ import org.springframework.stereotype.Component;
  * tomorrow ({@code {lid}}: no links, so every tutor transition and the delete succeed on it), a COMPLETED and a
  * CANCELLED one in the past, and a RESCHEDULED one with its copy; B gets two lessons (B's IDs). Every tutor-private
  * column a lesson has carries a {@code SECRET-*} marker: {@code cancel_reason}, {@code attendance_note} and the plan
- * ({@code body_html}, no API field in M3). Runs after the students contributor (default order).
+ * ({@code body_html}, no API field in M3). Runs after the students contributor and before the notes one, which links
+ * notes to these lessons (T-M3.2).
  */
 @Component
+@Order(0)
 public class LessonsWorldContributor implements IsolationWorldContributor {
 
 	private final JdbcTemplate jdbc;
