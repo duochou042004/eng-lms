@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-09T17:26:58Z",
-  "updatedBy": "lead-coordinator (PO-5 recorded)",
+  "updatedAt": "2026-12-10T09:55:49Z",
+  "updatedBy": "lead-coordinator (T-M3.2 in review)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,16 +32,16 @@
   "currentTask": {
     "id": "T-M3.2",
     "title": "Notes backend",
-    "status": "ready",
+    "status": "in_review",
     "ownerRole": "BE",
     "branch": "feature/T-M3.2-notes-backend",
     "packet": "docs/tasks/T-M3.2-notes-backend.md",
-    "pr": null,
-    "lastCommit": null,
-    "startedAt": null,
+    "pr": "271",
+    "lastCommit": "7569cf5",
+    "startedAt": "2026-12-10T09:18:00Z",
     "nextSteps": [
-      "T-M3.2 by the backend-implementer on feature/T-M3.2-notes-backend (tier H: SEC + QA at G3), in a new session (this session used 4 of 6 subagents)",
-      "After merge: one records PR (DEC-213)"
+      "G3 tier H: SEC then QA (one at a time) on PR #271; LC fixes findings",
+      "Verdicts + LC-APPROVED after CI green on the final head; merge-gate; one records PR (DEC-213)"
     ],
     "trace": [
       "DEC-211",
