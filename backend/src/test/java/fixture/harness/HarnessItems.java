@@ -19,6 +19,9 @@ public class HarnessItems implements IsolationWorldContributor {
 
 	public volatile UUID studentB;
 
+	/** A tutor-private identifier of A's data (as A's own note IDs, T-M3.2 SEC S3-1). */
+	public volatile UUID privateOfA;
+
 	private final JdbcTemplate jdbc;
 
 	public HarnessItems(JdbcTemplate jdbc) {
@@ -35,6 +38,9 @@ public class HarnessItems implements IsolationWorldContributor {
 		world.ownedByA("itemId", itemOfA);
 		world.ownedByB(itemOfB);
 		world.secret("SECRET-ITEM-B-7F3C");
+		privateOfA = UUID.randomUUID();
+		world.privateId(privateOfA);
+		world.ownedByA("privateId", privateOfA);
 	}
 
 	/** The stored learning-profile level of a student (tutor-private; the leak fixture of T-M2.9 AC4). */

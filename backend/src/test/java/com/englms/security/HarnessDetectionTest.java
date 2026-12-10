@@ -73,6 +73,15 @@ class HarnessDetectionTest {
 	static final Policy LEAK_PROFILE = Policy.of("GET", "/api/v1/student/harness/leak-profile", null, 401, 403, 200, NA,
 			403);
 
+	static final Policy LEAK_PRIVATE = Policy.of("GET", "/api/v1/student/harness/leak-private", null, 401, 403, 200, NA,
+			403);
+
+	static final Policy ECHO_PRIVATE = Policy.of("GET", "/api/v1/student/harness/echo-private/{privateId}", null, 401,
+			403, 200, NA, 403);
+
+	static final Policy ECHO_AND_LEAK_PRIVATE = Policy.of("GET",
+			"/api/v1/student/harness/echo-and-leak-private/{privateId}", null, 401, 403, 200, NA, 403);
+
 	static final String PROBE = "GET /api/v1/tutor/harness-probe";
 
 	@LocalServerPort
@@ -111,7 +120,8 @@ class HarnessDetectionTest {
 	@Test
 	void completenessNamesAnEntryWithoutAHandlerMapping() {
 		List<Policy> all = new ArrayList<>(PolicyRegistry.ENTRIES);
-		all.addAll(List.of(LEAK_ID, LEAK_SECRET, ITEM, UNSCOPED_ITEM, ME, LEAK_ID_DASHLESS, LEAK_PROFILE));
+		all.addAll(List.of(LEAK_ID, LEAK_SECRET, ITEM, UNSCOPED_ITEM, ME, LEAK_ID_DASHLESS, LEAK_PROFILE, LEAK_PRIVATE,
+				ECHO_PRIVATE, ECHO_AND_LEAK_PRIVATE));
 		Set<String> registered = new HashSet<>(PolicyRegistry.keys(all));
 		registered.add(PROBE);
 		SecurityHarness.assertComplete(SecurityHarness.liveKeys(context), registered);
@@ -161,6 +171,22 @@ class HarnessDetectionTest {
 	void theScanNamesALearningProfileMarker() {
 		assertThatThrownBy(() -> harness.assertNoLeak(LEAK_PROFILE)).hasMessageContaining(LEAK_PROFILE.key())
 			.hasMessageContaining("secret marker SECRET-LEVEL-A");
+	}
+
+	/** T-M3.2 SEC S3-1: a tutor-private identifier of A (as A's own note IDs) fails the scan, dashless and upper-cased. */
+	@Test
+	void theScanNamesATutorPrivateIdentifierWithoutDashesWhateverItsCase() {
+		assertThatThrownBy(() -> harness.assertNoLeak(LEAK_PRIVATE)).hasMessageContaining(LEAK_PRIVATE.key())
+			.hasMessageContaining("a tutor-private identifier " + items.privateOfA.toString().replace("-", ""));
+	}
+
+	/** T-M3.2 SEC S3-1: the echo of the request path is dropped, and only that echo. */
+	@Test
+	void theScanDropsOnlyTheEchoedRequestPath() {
+		harness.assertNoLeak(ECHO_PRIVATE);
+		assertThatThrownBy(() -> harness.assertNoLeak(ECHO_AND_LEAK_PRIVATE))
+			.hasMessageContaining(ECHO_AND_LEAK_PRIVATE.key())
+			.hasMessageContaining("a tutor-private identifier " + items.privateOfA);
 	}
 
 	@Test
