@@ -130,7 +130,7 @@ export interface paths {
       cookie?: never
     }
     /** Own lessons: scope=upcoming (an array, ascending, the next 30 days) or scope=history (a page, newest first; page, size ≤ 100, default 20) */
-    get: operations['list_2']
+    get: operations['list_3']
     put?: never
     post?: never
     delete?: never
@@ -167,11 +167,11 @@ export interface paths {
     put?: never
     post?: never
     /** Delete a guardian */
-    delete: operations['delete_1']
+    delete: operations['delete_2']
     options?: never
     head?: never
     /** Update a guardian; version required */
-    patch: operations['update_3']
+    patch: operations['update_4']
     trace?: never
   }
   '/api/v1/tutor/lessons': {
@@ -185,7 +185,7 @@ export interface paths {
     get: operations['range']
     put?: never
     /** Schedule a lesson (SCHEDULED) */
-    post: operations['create_1']
+    post: operations['create_2']
     delete?: never
     options?: never
     head?: never
@@ -204,11 +204,11 @@ export interface paths {
     put?: never
     post?: never
     /** Delete a SCHEDULED lesson nothing links to; version required */
-    delete: operations['delete']
+    delete: operations['delete_1']
     options?: never
     head?: never
     /** Edit: schedule fields while SCHEDULED, record fields (title, summaryForStudent, attendanceNote) unless RESCHEDULED; version required */
-    patch: operations['update_2']
+    patch: operations['update_3']
     trace?: never
   }
   '/api/v1/tutor/lessons/{lid}/absent': {
@@ -262,6 +262,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/tutor/lessons/{lid}/notes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    /** Add a private note linked to the lesson (of the lesson's student) */
+    post: operations['addNote']
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/tutor/lessons/{lid}/reopen': {
     parameters: {
       query?: never
@@ -294,6 +311,24 @@ export interface paths {
     options?: never
     head?: never
     patch?: never
+    trace?: never
+  }
+  '/api/v1/tutor/notes/{nid}': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    get?: never
+    put?: never
+    post?: never
+    /** Delete a note for good; version required */
+    delete: operations['delete']
+    options?: never
+    head?: never
+    /** Edit or pin/unpin a note; version required; body or pinned absent (or null) = unchanged */
+    patch: operations['update_2']
     trace?: never
   }
   '/api/v1/tutor/settings': {
@@ -358,7 +393,7 @@ export interface paths {
       cookie?: never
     }
     /** A student's guardians in insertion order */
-    get: operations['list_1']
+    get: operations['list_2']
     put?: never
     /** Add a guardian (at most 10 per student) */
     post: operations['add']
@@ -397,6 +432,24 @@ export interface paths {
     get: operations['studentLessons']
     put?: never
     post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
+  '/api/v1/tutor/students/{sid}/notes': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** A student's notes, pinned first, then newest; link=all|lesson|none (default all); lessonId keeps the notes linked to that lesson (an unknown or another student's lesson: an empty page); page, size ≤ 100, default 20 */
+    get: operations['list_1']
+    put?: never
+    /** Add a private note (not linked to a lesson) */
+    post: operations['create_1']
     delete?: never
     options?: never
     head?: never
@@ -498,6 +551,8 @@ export interface components {
       meetingUrl?: string
       /** @enum {string} */
       mode: 'ONLINE' | 'OFFLINE'
+      /** @description Optional private note (1-10,000) linked to the new lesson, created in the same transaction; blank = none */
+      note?: string
       /** @description An ISO-8601 date-time with an offset, e.g. 2026-12-15T09:00:00+07:00 */
       startsAt: string
       /** Format: uuid */
@@ -572,6 +627,12 @@ export interface components {
       version: number | null
       weaknesses: string[]
     }
+    LessonNoteRequest: {
+      /** @description 1-10,000 characters */
+      body: string
+      /** @description Default false */
+      pinned?: boolean
+    }
     LessonRow: {
       /** Format: int32 */
       durationMinutes: number
@@ -604,8 +665,8 @@ export interface components {
       meetingUrl: string | null
       /** @enum {string} */
       mode: 'ONLINE' | 'OFFLINE'
-      /** @description The notes linked to the lesson: empty until T-M3.2 */
-      notes: unknown[]
+      /** @description The notes linked to the lesson, pinned first, then newest */
+      notes: components['schemas']['NoteView'][]
       /** Format: date-time */
       reopenableUntil: string | null
       /** Format: uuid */
@@ -642,6 +703,39 @@ export interface components {
       id: string
       /** Format: date-time */
       startsAt: string
+    }
+    NoteRequest: {
+      /** @description 1-10,000 characters (Markdown subset, stored as plain text) */
+      body: string
+      /** @description Default false */
+      pinned?: boolean
+    }
+    NoteView: {
+      body: string
+      /** Format: date-time */
+      createdAt: string
+      /** Format: uuid */
+      id: string
+      /** Format: uuid */
+      lessonId: string | null
+      pinned: boolean
+      /** Format: uuid */
+      studentId: string
+      /** Format: date-time */
+      updatedAt: string
+      /** Format: int64 */
+      version: number
+    }
+    PageResponseNoteView: {
+      items: components['schemas']['NoteView'][]
+      /** Format: int32 */
+      page: number
+      /** Format: int32 */
+      size: number
+      /** Format: int64 */
+      totalItems: number
+      /** Format: int32 */
+      totalPages: number
     }
     PageResponseStudentRow: {
       items: components['schemas']['StudentRow'][]
@@ -807,7 +901,7 @@ export interface components {
       meetingUrl: string | null
       /** @enum {string} */
       mode: 'ONLINE' | 'OFFLINE'
-      /** @description The newest linked note's first 140 characters (T-M3.2) */
+      /** @description The newest linked note's first 140 characters, or null */
       noteExcerpt: string | null
       /** Format: date-time */
       startsAt: string
@@ -884,6 +978,12 @@ export interface components {
       startsAt?: string
       summaryForStudent?: string | null
       title?: string | null
+      /** Format: int64 */
+      version: number
+    }
+    UpdateNoteRequest: {
+      body?: string
+      pinned?: boolean
       /** Format: int64 */
       version: number
     }
@@ -1175,7 +1275,7 @@ export interface operations {
       }
     }
   }
-  list_2: {
+  list_3: {
     parameters: {
       query?: {
         scope?: string
@@ -1240,7 +1340,7 @@ export interface operations {
       }
     }
   }
-  delete_1: {
+  delete_2: {
     parameters: {
       query?: never
       header?: never
@@ -1269,7 +1369,7 @@ export interface operations {
       }
     }
   }
-  update_3: {
+  update_4: {
     parameters: {
       query?: never
       header?: never
@@ -1365,7 +1465,7 @@ export interface operations {
       }
     }
   }
-  create_1: {
+  create_2: {
     parameters: {
       query?: never
       header?: never
@@ -1405,7 +1505,7 @@ export interface operations {
           'application/problem+json': components['schemas']['Problem']
         }
       }
-      /** @description VALIDATION_FAILED with field codes */
+      /** @description VALIDATION_FAILED with field codes (note: the note body rules) */
       422: {
         headers: {
           [name: string]: unknown
@@ -1447,7 +1547,7 @@ export interface operations {
       }
     }
   }
-  delete: {
+  delete_1: {
     parameters: {
       query?: {
         version?: number
@@ -1496,7 +1596,7 @@ export interface operations {
       }
     }
   }
-  update_2: {
+  update_3: {
     parameters: {
       query?: never
       header?: never
@@ -1654,6 +1754,50 @@ export interface operations {
       }
     }
   }
+  addNote: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        lid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['LessonNoteRequest']
+      }
+    }
+    responses: {
+      /** @description Created; Location names the note */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NoteView']
+        }
+      }
+      /** @description NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED: body (REQUIRED, TOO_LONG, INVALID_FORMAT) */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
   reopen: {
     parameters: {
       query?: never
@@ -1723,6 +1867,108 @@ export interface operations {
         }
       }
       /** @description VALIDATION_FAILED with field codes */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  delete: {
+    parameters: {
+      query?: {
+        version?: number
+      }
+      header?: never
+      path: {
+        nid: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Deleted */
+      204: {
+        headers: {
+          [name: string]: unknown
+        }
+        content?: never
+      }
+      /** @description NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description STALE_VERSION */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED: version */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  update_2: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        nid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateNoteRequest']
+      }
+    }
+    responses: {
+      /** @description The note */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NoteView']
+        }
+      }
+      /** @description NOT_FOUND */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description STALE_VERSION */
+      409: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED: version, body */
       422: {
         headers: {
           [name: string]: unknown
@@ -1956,7 +2202,7 @@ export interface operations {
       }
     }
   }
-  list_1: {
+  list_2: {
     parameters: {
       query?: never
       header?: never
@@ -2150,6 +2396,95 @@ export interface operations {
         }
       }
       /** @description VALIDATION_FAILED: scope, page or size */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  list_1: {
+    parameters: {
+      query?: {
+        link?: string
+        lessonId?: string
+        page?: number
+        size?: number
+      }
+      header?: never
+      path: {
+        sid: string
+      }
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description A page of notes */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['PageResponseNoteView']
+        }
+      }
+      /** @description NOT_FOUND: unknown sid */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED: link, page or size */
+      422: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  create_1: {
+    parameters: {
+      query?: never
+      header?: never
+      path: {
+        sid: string
+      }
+      cookie?: never
+    }
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['NoteRequest']
+      }
+    }
+    responses: {
+      /** @description Created; Location names the note */
+      201: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['NoteView']
+        }
+      }
+      /** @description NOT_FOUND: unknown sid */
+      404: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/problem+json': components['schemas']['Problem']
+        }
+      }
+      /** @description VALIDATION_FAILED: body (REQUIRED, TOO_LONG, INVALID_FORMAT) */
       422: {
         headers: {
           [name: string]: unknown
