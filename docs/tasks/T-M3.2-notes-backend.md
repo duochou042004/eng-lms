@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | in review (PR #271; G3 tier H: SEC then QA) |
+| Status | done (`13d6bfe`, DEC-214) |
 | Owner role | BE |
 | Branch | `feature/T-M3.2-notes-backend` (from `develop`) |
 | Depends on | T-M3.1 (merged: `lessons` module, `LessonView`, `StudentLessonRow`, the delete rule, the isolation fixtures) |
