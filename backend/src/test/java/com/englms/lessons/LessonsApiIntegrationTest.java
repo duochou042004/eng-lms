@@ -694,7 +694,10 @@ class LessonsApiIntegrationTest {
 		tutorUrls.forEach(url -> many.add(statementsOf(tutor, url)));
 		studentUrls.forEach(url -> many.add(statementsOf(student, url)));
 		assertThat(many).isEqualTo(few);
-		assertThat(many).allSatisfy(count -> assertThat(count).isLessThanOrEqualTo(4));
+		// T-M3.2 AC4: the tutor's two per-student lists (indexes 1, 2) add one batch query (the note excerpts).
+		for (int i = 0; i < many.size(); i++) {
+			assertThat(many.get(i)).as("statements of list %d", i).isLessThanOrEqualTo((i == 1 || i == 2) ? 5 : 4);
+		}
 	}
 
 }

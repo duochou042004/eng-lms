@@ -11,7 +11,7 @@ import com.englms.shared.web.TutorPrivate;
 
 /**
  * A row of the tutor's per-student lists (m3-schedule-design §5 {@code StudentLessonRow}): {@code LessonRow} plus
- * {@code summaryForStudent} and {@code noteExcerpt} (tutor only; {@code null} until T-M3.2).
+ * {@code summaryForStudent} and {@code noteExcerpt} (tutor only: the newest linked note's first 140 characters, or {@code null}; T-M3.2).
  */
 @Schema(requiredProperties = { "id", "studentId", "studentName", "startsAt", "durationMinutes", "title", "mode",
 		"meetingUrl", "location", "status", "summaryForStudent", "noteExcerpt" })
@@ -20,5 +20,5 @@ public record StudentLessonRow(UUID id, UUID studentId, String studentName, Inst
 		@Schema(types = { "string", "null" }) String meetingUrl, @Schema(types = { "string", "null" }) String location,
 		LessonStatus status, @Schema(types = { "string", "null" }) String summaryForStudent,
 		@TutorPrivate @Schema(types = { "string", "null" },
-				description = "The newest linked note's first 140 characters (T-M3.2)") String noteExcerpt) {
+				description = "The newest linked note's first 140 characters, or null") String noteExcerpt) {
 }

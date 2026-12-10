@@ -23,6 +23,8 @@ import com.englms.lessons.internal.app.LessonRequests.UpdateLessonRequest;
 import com.englms.lessons.internal.domain.Lesson;
 import com.englms.lessons.internal.domain.Lesson.Schedule;
 import com.englms.lessons.internal.persistence.LessonRepository;
+import com.englms.notes.NotesApi;
+import com.englms.notes.NotesApi.NoteView;
 import com.englms.shared.Ids;
 import com.englms.shared.ProblemCodes;
 import com.englms.shared.ProblemException;
@@ -57,20 +59,26 @@ public class LessonService implements LessonsApi {
 
 	private final StudentDirectory students;
 
+	private final NotesApi notes;
+
 	private final Ids ids;
 
 	private final Clock clock;
 
-	LessonService(LessonRepository lessons, StudentDirectory students, Ids ids, Clock clock) {
+	LessonService(LessonRepository lessons, StudentDirectory students, NotesApi notes, Ids ids, Clock clock) {
 		this.lessons = lessons;
 		this.students = students;
+		this.notes = notes;
 		this.ids = ids;
 		this.clock = clock;
 	}
 
 	// ---- tutor commands ------------------------------------------------------------------------------------------
 
-	/** FR-LES-02: a SCHEDULED lesson; an archived student → 422 on {@code studentId}, unknown → 404. */
+	/**
+	 * FR-LES-02: a SCHEDULED lesson; an archived student → 422 on {@code studentId}, unknown → 404. A non-blank
+	 * {@code note} becomes a linked note in this transaction: an invalid one (422 on {@code note}) rolls the lesson back.
+	 */
 	@Transactional
 	public LessonView create(CreateLessonRequest body, UUID actor) {
 		Instant now = now();
@@ -91,6 +99,9 @@ public class LessonService implements LessonsApi {
 		UUID id = ids.newId();
 		checkOverlap(schedule, List.of(id), body.allowOverlap());
 		Lesson lesson = lessons.saveAndFlush(new Lesson(id, body.studentId(), schedule, title, actor, now));
+		if (body.note() != null && !body.note().isBlank()) {
+			notes.create(lesson.studentId(), id, body.note(), false, actor, "note");
+		}
 		return view(lesson, now);
 	}
 
@@ -152,6 +163,10 @@ public class LessonService implements LessonsApi {
 		lesson.requireDeletable();
 		if (lessons.findRescheduledFromId(id).isPresent()) {
 			throw new ProblemException(HttpStatus.CONFLICT, ProblemCodes.IN_USE, "A lesson was rescheduled into this one",
+					Map.of());
+		}
+		if (notes.countForLesson(id) > 0) {
+			throw new ProblemException(HttpStatus.CONFLICT, ProblemCodes.IN_USE, "A note is linked to this lesson",
 					Map.of());
 		}
 		lessons.delete(lesson);
@@ -232,6 +247,13 @@ public class LessonService implements LessonsApi {
 		return view(copy, now);
 	}
 
+	/** FR-NOTE-01: a note linked to the lesson, of the lesson's student; an unknown lesson → 404. */
+	@Transactional
+	public NoteView addNote(UUID id, String body, Boolean pinned, UUID actor) {
+		Lesson lesson = load(id);
+		return notes.create(lesson.studentId(), lesson.id(), body, pinned, actor, "body");
+	}
+
 	// ---- tutor reads ---------------------------------------------------------------------------------------------
 
 	@Transactional(readOnly = true)
@@ -275,10 +297,9 @@ public class LessonService implements LessonsApi {
 	public List<StudentLessonRow> upcomingOf(UUID studentId) {
 		String name = students.require(studentId).fullName();
 		Instant now = now();
-		return lessons.findUpcoming(studentId, now, now.plus(UPCOMING_SPAN))
-			.stream()
-			.map(lesson -> studentRow(lesson, name))
-			.toList();
+		List<Lesson> found = lessons.findUpcoming(studentId, now, now.plus(UPCOMING_SPAN));
+		Map<UUID, String> excerpts = notes.latestExcerpts(found.stream().map(Lesson::id).toList());
+		return found.stream().map(lesson -> studentRow(lesson, name, excerpts)).toList();
 	}
 
 	/** Design §5.1 history: not RESCHEDULED, closed or ended; {@code startsAt} desc, then {@code id}. */
@@ -286,7 +307,9 @@ public class LessonService implements LessonsApi {
 	public Page<StudentLessonRow> historyOf(UUID studentId, int page, int size) {
 		checkPage(page, size);
 		String name = students.require(studentId).fullName();
-		return lessons.findHistory(studentId, now(), PageRequest.of(page, size)).map(lesson -> studentRow(lesson, name));
+		Page<Lesson> found = lessons.findHistory(studentId, now(), PageRequest.of(page, size));
+		Map<UUID, String> excerpts = notes.latestExcerpts(found.getContent().stream().map(Lesson::id).toList());
+		return found.map(lesson -> studentRow(lesson, name, excerpts));
 	}
 
 	// ---- student reads (CurrentStudent only, ADR-0016) ----------------------------------------------------------
@@ -358,11 +381,12 @@ public class LessonService implements LessonsApi {
 		StudentRef student = students.require(lesson.studentId());
 		UUID from = lessons.findRescheduledFromId(lesson.id()).orElse(null);
 		Instant reopenableUntil = student.archived() ? null : lesson.reopenableUntil(now);
+		List<NoteView> linked = notes.forLesson(lesson.id());
 		return new LessonView(lesson.id(), lesson.studentId(), student.fullName(), lesson.startsAt(),
 				lesson.durationMinutes(), lesson.title(), lesson.mode(), lesson.meetingUrl(), lesson.location(),
 				lesson.status(), lesson.cancelReason(), lesson.attendanceNote(), lesson.summaryForStudent(),
 				lesson.completedAt(), lesson.statusChangedAt(), lesson.rescheduledToId(), from, reopenableUntil,
-				lesson.status() == LessonStatus.SCHEDULED && from == null, List.of(), lesson.version());
+				lesson.status() == LessonStatus.SCHEDULED && from == null && linked.isEmpty(), linked, lesson.version());
 	}
 
 	private List<LessonRow> rows(List<Lesson> found) {
@@ -373,9 +397,9 @@ public class LessonService implements LessonsApi {
 			.toList();
 	}
 
-	private static StudentLessonRow studentRow(Lesson l, String name) {
+	private static StudentLessonRow studentRow(Lesson l, String name, Map<UUID, String> excerpts) {
 		return new StudentLessonRow(l.id(), l.studentId(), name, l.startsAt(), l.durationMinutes(), l.title(), l.mode(),
-				l.meetingUrl(), l.location(), l.status(), l.summaryForStudent(), null);
+				l.meetingUrl(), l.location(), l.status(), l.summaryForStudent(), excerpts.get(l.id()));
 	}
 
 	private static OwnLesson own(Lesson l) {

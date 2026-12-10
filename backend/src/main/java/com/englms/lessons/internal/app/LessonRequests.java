@@ -20,7 +20,27 @@ public final class LessonRequests {
 	public record CreateLessonRequest(UUID studentId, @Schema(description = INSTANT) String startsAt,
 			Integer durationMinutes, String title, @Schema(allowableValues = { "ONLINE", "OFFLINE" }) String mode,
 			String meetingUrl, String location,
-			@Schema(description = "true: schedule even when it overlaps another SCHEDULED lesson") Boolean allowOverlap) {
+			@Schema(description = "true: schedule even when it overlaps another SCHEDULED lesson") Boolean allowOverlap,
+			@Schema(description = "Optional private note (1-10,000) linked to the new lesson, created in the same "
+					+ "transaction; blank = none") String note) {
+
+		@Override
+		public String toString() {
+			return "CreateLessonRequest[studentId=" + studentId + "]";
+		}
+
+	}
+
+	/** A note linked to a lesson (T-M3.2): the notes module's body rules. */
+	@Schema(requiredProperties = { "body" })
+	public record LessonNoteRequest(@Schema(description = "1-10,000 characters") String body,
+			@Schema(description = "Default false") Boolean pinned) {
+
+		@Override
+		public String toString() {
+			return "LessonNoteRequest[]";
+		}
+
 	}
 
 	@Schema(requiredProperties = { "version" })

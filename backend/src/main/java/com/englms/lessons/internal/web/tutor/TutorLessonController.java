@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import com.englms.lessons.LessonsApi.LessonRow;
 import com.englms.lessons.internal.app.LessonRequests.CancelLessonRequest;
 import com.englms.lessons.internal.app.LessonRequests.CreateLessonRequest;
+import com.englms.lessons.internal.app.LessonRequests.LessonNoteRequest;
 import com.englms.lessons.internal.app.LessonRequests.ReopenLessonRequest;
 import com.englms.lessons.internal.app.LessonRequests.RescheduleLessonRequest;
 import com.englms.lessons.internal.app.LessonRequests.UpdateLessonRequest;
@@ -25,6 +26,7 @@ import com.englms.lessons.internal.app.LessonScope;
 import com.englms.lessons.internal.app.LessonService;
 import com.englms.lessons.internal.app.LessonView;
 import com.englms.lessons.internal.app.StudentLessonRow;
+import com.englms.notes.NotesApi.NoteView;
 import com.englms.shared.web.Audience;
 import com.englms.shared.web.PageResponse;
 import org.springframework.http.MediaType;
@@ -75,7 +77,7 @@ class TutorLessonController {
 			content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))
 	@ApiResponse(responseCode = "409", description = "LESSON_OVERLAP with overlaps[] (resend with allowOverlap: true)",
 			content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))
-	@ApiResponse(responseCode = "422", description = "VALIDATION_FAILED with field codes",
+	@ApiResponse(responseCode = "422", description = "VALIDATION_FAILED with field codes (note: the note body rules)",
 			content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))
 	ResponseEntity<LessonView> create(@RequestBody CreateLessonRequest body, Principal me) {
 		return created(lessons.create(body, actor(me)));
@@ -164,6 +166,18 @@ class TutorLessonController {
 	ResponseEntity<LessonView> reschedule(@PathVariable UUID lid, @RequestBody RescheduleLessonRequest body,
 			Principal me) {
 		return created(lessons.reschedule(lid, body, actor(me)));
+	}
+
+	@PostMapping(path = "/lessons/{lid}/notes", consumes = MediaType.APPLICATION_JSON_VALUE)
+	@Operation(summary = "Add a private note linked to the lesson (of the lesson's student)")
+	@ApiResponse(responseCode = "201", description = "Created; Location names the note")
+	@ApiResponse(responseCode = "404", description = "NOT_FOUND",
+			content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))
+	@ApiResponse(responseCode = "422", description = "VALIDATION_FAILED: body (REQUIRED, TOO_LONG, INVALID_FORMAT)",
+			content = @Content(mediaType = "application/problem+json", schema = @Schema(ref = PROBLEM)))
+	ResponseEntity<NoteView> addNote(@PathVariable UUID lid, @RequestBody LessonNoteRequest body, Principal me) {
+		NoteView created = lessons.addNote(lid, body.body(), body.pinned(), actor(me));
+		return ResponseEntity.created(URI.create("/api/v1/tutor/notes/" + created.id())).body(created);
 	}
 
 	@GetMapping("/students/{sid}/lessons")

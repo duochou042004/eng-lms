@@ -81,19 +81,22 @@ public final class SecurityHarness {
 
 	/**
 	 * NFR-SEC-01/02: calls the policy as student A (whatever the status: Problem Details echo data too) and fails,
-	 * naming the endpoint and each hit, when the headers or the body contain one of B's identifiers or a
-	 * {@code SECRET-*} marker (case-insensitive).
+	 * naming the endpoint and each hit, when the headers or the body contain one of B's identifiers, a tutor-private
+	 * identifier ({@link IsolationWorld#privateId}) or a {@code SECRET-*} marker (case-insensitive).
 	 */
 	public void assertNoLeak(Policy policy) {
 		IsolationWorld world = world();
 		Browser browser = signedIn(world.studentA());
 		String body = (policy.body() != null) ? world.resolve(policy.body().apply(world.studentA())) : null;
-		Response response = browser.send(policy.method(), world.resolve(policy.path()), body,
-				!SAFE_METHODS.contains(policy.method()));
+		String path = world.resolve(policy.path());
+		Response response = browser.send(policy.method(), path, body, !SAFE_METHODS.contains(policy.method()));
 		StringBuilder text = new StringBuilder();
 		response.headers().forEach((name, values) -> values.forEach(v -> text.append(name).append(": ").append(v).append('\n')));
 		text.append(response.body());
-		assertThat(leaks(text.toString(), world)).as("isolation: %s as student A (status %d) leaks", policy,
+		// A Problem's instance echoes the request path, which names A's sample resource (a note ID since T-M3.2): the
+		// caller's own input, not a leak. Only that exact echo is dropped.
+		String echoed = text.toString().replace(path, "").replace(path.split("\\?")[0], "");
+		assertThat(leaks(echoed, world)).as("isolation: %s as student A (status %d) leaks", policy,
 				response.status())
 			.isEmpty();
 	}
@@ -105,6 +108,10 @@ public final class SecurityHarness {
 			.stream()
 			.filter(id -> lower.contains(id.toLowerCase(Locale.ROOT)))
 			.forEach(id -> hits.add("student B's identifier " + id));
+		world.privateIdentifiers()
+			.stream()
+			.filter(id -> lower.contains(id.toLowerCase(Locale.ROOT)))
+			.forEach(id -> hits.add("a tutor-private identifier " + id));
 		Matcher secret = IsolationWorld.SECRET.matcher(text);
 		while (secret.find()) {
 			hits.add("secret marker " + secret.group());

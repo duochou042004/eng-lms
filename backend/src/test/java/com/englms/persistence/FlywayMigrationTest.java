@@ -23,7 +23,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
  * identity and audit migrations apply on an empty database (this context) and on top of the M1 schema
  * ({@link #upgradesTheM1SchemaToTheLatestVersion}); the database enforces the single tutor (I-01) and append-only audit.
  * T-M2.3: the student table and its constraints. T-M2.9: guardians, the learning profile and the credential stamp.
- * T-M3.1: lesson_session and lesson_scheduled_v.
+ * T-M3.1: lesson_session and lesson_scheduled_v. T-M3.2: teacher_note.
  */
 @Tag("container")
 @SpringBootTest
@@ -44,7 +44,7 @@ class FlywayMigrationTest {
 				SELECT version FROM app.flyway_schema_history WHERE success AND version IS NOT NULL ORDER BY installed_rank""",
 				String.class))
 			.containsExactly("202609250001", "202610040001", "202610040002", "202610070001", "202610090001",
-					"202610090002", "202611250001", "202612090001");
+					"202610090002", "202611250001", "202612090001", "202612100001");
 	}
 
 	@Test
@@ -73,10 +73,10 @@ class FlywayMigrationTest {
 				String.class))
 			.as("V1: platform tables only; T-M2.1: identity, Spring Session, remember-me and audit (data-model.md §4, DEC-036); "
 					+ "T-M2.3: student; T-M2.9: student_guardian, student_learning_profile; T-M2.35: workspace_setting; "
-					+ "T-M3.1: lesson_session and the view lesson_scheduled_v")
+					+ "T-M3.1: lesson_session and the view lesson_scheduled_v; T-M3.2: teacher_note")
 			.containsExactly("audit_event", "event_publication", "flyway_schema_history", "lesson_scheduled_v",
 					"lesson_session", "persistent_logins", "spring_session", "spring_session_attributes", "student",
-					"student_guardian", "student_learning_profile", "user_account", "workspace_setting");
+					"student_guardian", "student_learning_profile", "teacher_note", "user_account", "workspace_setting");
 	}
 
 	@Test
@@ -120,8 +120,8 @@ class FlywayMigrationTest {
 		assertThat(m1.migrate().migrationsExecuted).isOne();
 		Flyway latest = Flyway.configure().dataSource(jdbcUrl, user, password).schemas("app").defaultSchema("app").load();
 
-		assertThat(latest.migrate().migrationsExecuted).isEqualTo(7);
-		assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("202612090001");
+		assertThat(latest.migrate().migrationsExecuted).isEqualTo(8);
+		assertThat(latest.info().current().getVersion().getVersion()).isEqualTo("202612100001");
 	}
 
 	/** T-M2.3: one student per account, a known status, and an account with a student cannot be deleted. */
@@ -234,6 +234,43 @@ class FlywayMigrationTest {
 			jdbc.update("DELETE FROM app.student");
 			jdbc.update("DELETE FROM app.user_account");
 		}
+	}
+
+	/**
+	 * T-M3.2 (m3-schedule-design §2): the body is 1–10,000 characters (code points), a lesson delete unlinks its notes
+	 * (never through the API: a linked note blocks it) and a student's notes go with the student.
+	 */
+	@Test
+	void teacherNoteChecksTheBodyAndFollowsTheStudentAndTheLesson() {
+		UUID account = insertAccount("student.n", "STUDENT");
+		try {
+			UUID student = insertStudent(account, "ACTIVE");
+			UUID lesson = insertLesson(student, "SCHEDULED", "ONLINE", "NULL", "NULL", "NULL", "NULL");
+			UUID linked = insertNote(student, lesson, "x".repeat(9_999) + "\uD83D\uDE00");
+			UUID plain = insertNote(student, null, "Plain");
+			for (String bad : new String[] { "", "x".repeat(10_001) }) {
+				assertThatThrownBy(() -> insertNote(student, null, bad)).as("body of %d chars", bad.length())
+					.isInstanceOf(DataIntegrityViolationException.class)
+					.hasMessageContaining("ck_teacher_note__body");
+			}
+			jdbc.update("DELETE FROM app.lesson_session WHERE id = ?", lesson);
+			assertThat(jdbc.queryForObject("SELECT lesson_session_id FROM app.teacher_note WHERE id = ?", UUID.class,
+					linked)).isNull();
+			jdbc.update("DELETE FROM app.student WHERE id = ?", student);
+			assertThat(jdbc.queryForObject("SELECT count(*) FROM app.teacher_note WHERE id IN (?, ?)", Integer.class,
+					linked, plain)).isZero();
+		}
+		finally {
+			jdbc.update("DELETE FROM app.student");
+			jdbc.update("DELETE FROM app.user_account");
+		}
+	}
+
+	private UUID insertNote(UUID studentId, UUID lessonId, String body) {
+		UUID id = UUID.randomUUID();
+		jdbc.update("INSERT INTO app.teacher_note (id, student_id, lesson_session_id, body, created_at, updated_at) "
+				+ "VALUES (?, ?, ?, ?, now(), now())", id, studentId, lessonId, body);
+		return id;
 	}
 
 	private UUID insertLesson(UUID studentId, String status, String mode, String url, String location,

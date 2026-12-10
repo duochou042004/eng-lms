@@ -53,6 +53,8 @@ public final class IsolationWorld {
 
 	private final Set<String> identifiersOfB = new HashSet<>();
 
+	private final Set<String> privateIdentifiers = new HashSet<>();
+
 	private IsolationWorld(JdbcTemplate jdbc) {
 		String suffix = HexFormat.of().toHexDigits(ThreadLocalRandom.current().nextInt());
 		tutor = account(jdbc, "tutor-" + suffix, Role.TUTOR, false);
@@ -130,6 +132,19 @@ public final class IsolationWorld {
 
 	public Set<String> identifiersOfB() {
 		return Set.copyOf(identifiersOfB);
+	}
+
+	/**
+	 * An identifier of tutor-private data of student A (e.g. A's own note IDs, T-M3.2): no student response may contain
+	 * it, not even A's own. Registered in its canonical and dashless form; the scan ignores case.
+	 */
+	public void privateId(UUID id) {
+		privateIdentifiers.add(id.toString());
+		privateIdentifiers.add(id.toString().replace("-", ""));
+	}
+
+	public Set<String> privateIdentifiers() {
+		return Set.copyOf(privateIdentifiers);
 	}
 
 	/**

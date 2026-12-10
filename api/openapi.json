@@ -279,7 +279,7 @@
     },
     "/api/v1/student/lessons" : {
       "get" : {
-        "operationId" : "list_2",
+        "operationId" : "list_3",
         "parameters" : [ {
           "in" : "query",
           "name" : "scope",
@@ -379,7 +379,7 @@
     },
     "/api/v1/tutor/guardians/{gid}" : {
       "delete" : {
-        "operationId" : "delete_1",
+        "operationId" : "delete_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "gid",
@@ -408,7 +408,7 @@
         "tags" : [ "tutor: students" ]
       },
       "patch" : {
-        "operationId" : "update_3",
+        "operationId" : "update_4",
         "parameters" : [ {
           "in" : "path",
           "name" : "gid",
@@ -549,7 +549,7 @@
         "tags" : [ "tutor: lessons" ]
       },
       "post" : {
-        "operationId" : "create_1",
+        "operationId" : "create_2",
         "requestBody" : {
           "content" : {
             "application/json" : {
@@ -599,7 +599,7 @@
                 }
               }
             },
-            "description" : "VALIDATION_FAILED with field codes"
+            "description" : "VALIDATION_FAILED with field codes (note: the note body rules)"
           }
         },
         "summary" : "Schedule a lesson (SCHEDULED)",
@@ -608,7 +608,7 @@
     },
     "/api/v1/tutor/lessons/{lid}" : {
       "delete" : {
-        "operationId" : "delete",
+        "operationId" : "delete_1",
         "parameters" : [ {
           "in" : "path",
           "name" : "lid",
@@ -701,7 +701,7 @@
         "tags" : [ "tutor: lessons" ]
       },
       "patch" : {
-        "operationId" : "update_2",
+        "operationId" : "update_3",
         "parameters" : [ {
           "in" : "path",
           "name" : "lid",
@@ -911,6 +911,64 @@
         "tags" : [ "tutor: lessons" ]
       }
     },
+    "/api/v1/tutor/lessons/{lid}/notes" : {
+      "post" : {
+        "operationId" : "addNote",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "lid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/LessonNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteView"
+                }
+              }
+            },
+            "description" : "Created; Location names the note"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: body (REQUIRED, TOO_LONG, INVALID_FORMAT)"
+          }
+        },
+        "summary" : "Add a private note linked to the lesson (of the lesson's student)",
+        "tags" : [ "tutor: lessons" ]
+      }
+    },
     "/api/v1/tutor/lessons/{lid}/reopen" : {
       "post" : {
         "operationId" : "reopen",
@@ -1015,6 +1073,131 @@
         },
         "summary" : "SCHEDULED → RESCHEDULED plus a new SCHEDULED copy at the new time; answers the copy",
         "tags" : [ "tutor: lessons" ]
+      }
+    },
+    "/api/v1/tutor/notes/{nid}" : {
+      "delete" : {
+        "operationId" : "delete",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "nid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "version",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        } ],
+        "responses" : {
+          "204" : {
+            "description" : "Deleted"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: version"
+          }
+        },
+        "summary" : "Delete a note for good; version required",
+        "tags" : [ "tutor: notes" ]
+      },
+      "patch" : {
+        "operationId" : "update_2",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "nid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateNoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteView"
+                }
+              }
+            },
+            "description" : "The note"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND"
+          },
+          "409" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "STALE_VERSION"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: version, body"
+          }
+        },
+        "summary" : "Edit or pin/unpin a note; version required; body or pinned absent (or null) = unchanged",
+        "tags" : [ "tutor: notes" ]
       }
     },
     "/api/v1/tutor/settings" : {
@@ -1309,7 +1492,7 @@
     },
     "/api/v1/tutor/students/{sid}/guardians" : {
       "get" : {
-        "operationId" : "list_1",
+        "operationId" : "list_2",
         "parameters" : [ {
           "in" : "path",
           "name" : "sid",
@@ -1588,6 +1771,143 @@
         "tags" : [ "tutor: lessons" ]
       }
     },
+    "/api/v1/tutor/students/{sid}/notes" : {
+      "get" : {
+        "operationId" : "list_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "link",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "lessonId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 0
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "format" : "int32",
+            "default" : 20
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseNoteView"
+                }
+              }
+            },
+            "description" : "A page of notes"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND: unknown sid"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: link, page or size"
+          }
+        },
+        "summary" : "A student's notes, pinned first, then newest; link=all|lesson|none (default all); lessonId keeps the notes linked to that lesson (an unknown or another student's lesson: an empty page); page, size ≤ 100, default 20",
+        "tags" : [ "tutor: notes" ]
+      },
+      "post" : {
+        "operationId" : "create_1",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "sid",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/NoteRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "201" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/NoteView"
+                }
+              }
+            },
+            "description" : "Created; Location names the note"
+          },
+          "404" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "NOT_FOUND: unknown sid"
+          },
+          "422" : {
+            "content" : {
+              "application/problem+json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description" : "VALIDATION_FAILED: body (REQUIRED, TOO_LONG, INVALID_FORMAT)"
+          }
+        },
+        "summary" : "Add a private note (not linked to a lesson)",
+        "tags" : [ "tutor: notes" ]
+      }
+    },
     "/api/v1/tutor/students/{sid}/password-reset" : {
       "post" : {
         "operationId" : "resetPassword",
@@ -1820,6 +2140,10 @@
             "type" : "string",
             "enum" : [ "ONLINE", "OFFLINE" ]
           },
+          "note" : {
+            "type" : "string",
+            "description" : "Optional private note (1-10,000) linked to the new lesson, created in the same transaction; blank = none"
+          },
           "startsAt" : {
             "type" : "string",
             "description" : "An ISO-8601 date-time with an offset, e.g. 2026-12-15T09:00:00+07:00"
@@ -2034,6 +2358,20 @@
         },
         "required" : [ "currentLevel", "customFields", "learningNotes", "strengths", "updatedAt", "version", "weaknesses" ]
       },
+      "LessonNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "description" : "1-10,000 characters"
+          },
+          "pinned" : {
+            "type" : "boolean",
+            "description" : "Default false"
+          }
+        },
+        "required" : [ "body" ]
+      },
       "LessonRow" : {
         "type" : "object",
         "properties" : {
@@ -2112,8 +2450,10 @@
           },
           "notes" : {
             "type" : "array",
-            "description" : "The notes linked to the lesson: empty until T-M3.2",
-            "items" : { }
+            "description" : "The notes linked to the lesson, pinned first, then newest",
+            "items" : {
+              "$ref" : "#/components/schemas/NoteView"
+            }
           },
           "reopenableUntil" : {
             "type" : [ "string", "null" ],
@@ -2208,6 +2548,84 @@
           }
         },
         "required" : [ "id", "startsAt" ]
+      },
+      "NoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string",
+            "description" : "1-10,000 characters (Markdown subset, stored as plain text)"
+          },
+          "pinned" : {
+            "type" : "boolean",
+            "description" : "Default false"
+          }
+        },
+        "required" : [ "body" ]
+      },
+      "NoteView" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "lessonId" : {
+            "type" : [ "string", "null" ],
+            "format" : "uuid"
+          },
+          "pinned" : {
+            "type" : "boolean"
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "body", "createdAt", "id", "lessonId", "pinned", "studentId", "updatedAt", "version" ]
+      },
+      "PageResponseNoteView" : {
+        "type" : "object",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/NoteView"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalItems" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalItems", "totalPages" ]
       },
       "PageResponseStudentRow" : {
         "type" : "object",
@@ -2541,7 +2959,7 @@
           },
           "noteExcerpt" : {
             "type" : [ "string", "null" ],
-            "description" : "The newest linked note's first 140 characters (T-M3.2)"
+            "description" : "The newest linked note's first 140 characters, or null"
           },
           "startsAt" : {
             "type" : "string",
@@ -2734,6 +3152,22 @@
           },
           "title" : {
             "type" : [ "string", "null" ]
+          },
+          "version" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "version" ]
+      },
+      "UpdateNoteRequest" : {
+        "type" : "object",
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "pinned" : {
+            "type" : "boolean"
           },
           "version" : {
             "type" : "integer",

@@ -129,8 +129,19 @@ public final class PolicyRegistry {
 			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/reopen", account -> "{\"version\":0}", 401, 409, 403, NA, 403),
 			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/reschedule", account -> "{\"version\":0,\"startsAt\":\""
 					+ inDays(4) + "\",\"allowOverlap\":true}", 401, 201, 403, NA, 403),
+			// T-M3.2: a note linked to {lid} (the lessons module checks the lesson); {lid} stays link-free in the world.
+			Policy.of("POST", "/api/v1/tutor/lessons/{lid}/notes", account -> "{\"body\":\"Matrix note\"}", 401, 201,
+					403, NA, 403),
 			Policy.of("GET", "/api/v1/tutor/students/{sid}/lessons?scope=history", null, 401, 200, 403, NA, 403),
 			Policy.of("GET", "/api/v1/tutor/students/{sid}/lessons?scope=upcoming", null, 401, 200, 403, NA, 403),
+			// T-M3.2, tutor: notes ({nid} = student A's unlinked pinned note, version 0; NotesWorldContributor).
+			// Tutor-only; B-on-A does not apply.
+			Policy.of("GET", "/api/v1/tutor/students/{sid}/notes", null, 401, 200, 403, NA, 403),
+			Policy.of("POST", "/api/v1/tutor/students/{sid}/notes", account -> "{\"body\":\"Matrix note\"}", 401, 201,
+					403, NA, 403),
+			Policy.of("PATCH", "/api/v1/tutor/notes/{nid}", account -> "{\"version\":0,\"pinned\":false}", 401, 200,
+					403, NA, 403),
+			Policy.of("DELETE", "/api/v1/tutor/notes/{nid}?version=0", null, 401, 204, 403, NA, 403),
 			// T-M3.1, student: lessons. Own lessons only (CurrentStudent); history holds A's COMPLETED and CANCELLED
 			// lessons, whose private columns carry SECRET-* markers; {lid} of A is 404 for B.
 			Policy.of("GET", "/api/v1/student/lessons?scope=history", null, 401, 403, 200, NA, 403),
