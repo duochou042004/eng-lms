@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { apiCall, TUTOR_STATE } from '../support/auth'
-import { expectFocusNotLost, expectSettledAccessible, lineCount } from '../support/checks'
+import { expectFocusNotLost, expectNoMidWordBreak, expectSettledAccessible, lineCount } from '../support/checks'
 import { evidenceRecord } from '../support/evidence'
 import { expect, test } from '../support/fixtures'
 import { StepCounter } from '../support/steps'
@@ -537,12 +537,22 @@ test.describe('English UI (T-M2.15 AC9)', () => {
 
   test('the Guardians section (0, 2, 10), the form with errors, the remove dialog and the add form rows with an error', async ({
     page,
+    consoleGuard,
   }, testInfo) => {
     const none = await profileStudent(page, 'English No Guardians')
     await page.goto(`/tutor/students/${none.student.id}`)
     await expect(guardiansRegion(page).getByText('No guardians added.')).toBeVisible()
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'guardians-empty-en')
+    // T-M3.11: the add form, with the vi state's checks.
+    await guardiansRegion(page).getByRole('button', { name: 'Add guardian' }).click()
+    const addForm = page.getByRole('form', { name: 'New guardian' })
+    await expect(addForm.getByRole('textbox', { name: 'Name (required)' })).toBeFocused()
+    await expectFieldsStacked(addForm)
+    await expectActionRow(page, addForm.locator('[class*="stackedActions"]'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'guardian-add-form-en')
+    await addForm.getByRole('button', { name: 'Cancel' }).click()
 
     const ten = await profileStudent(page, 'English Ten Guardians', {
       guardians: Array.from({ length: 10 }, (_, i) =>
@@ -591,6 +601,23 @@ test.describe('English UI (T-M2.15 AC9)', () => {
     await expect(dialog).toContainText("Their contact details will be deleted. This can't be undone.")
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'guardian-remove-dialog-en')
+    // T-M3.11: a server failure keeps the dialog with its alert.
+    await page.route('**/api/v1/tutor/guardians/*', (route) =>
+      route.request().method() === 'DELETE'
+        ? route.fulfill({
+            status: 500,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({ type: 'about:blank', title: 'Error', status: 500, code: 'INTERNAL_ERROR' }),
+          })
+        : route.fallback(),
+    )
+    await dialog.getByRole('button', { name: 'Remove guardian' }).click()
+    await expect(dialog.getByRole('alert')).toHaveText("Couldn't remove the guardian. Try again.")
+    await expectNoMidWordBreak(dialog.getByRole('alert'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'guardian-remove-error-en')
+    acceptStatus(consoleGuard, 500, /^\/api\/v1\/tutor\/guardians\//)
+    await page.unroute('**/api/v1/tutor/guardians/*')
     await dialog.getByRole('button', { name: 'Cancel' }).click()
 
     await page.goto('/tutor/students/new')
