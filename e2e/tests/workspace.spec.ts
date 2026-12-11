@@ -323,7 +323,8 @@ test.describe('the students list: next lesson', () => {
     const rowA = page.getByRole(wide(page) ? 'row' : 'listitem').filter({ hasText: `${prefix} A` })
     const date = `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
     await expect(rowB).toContainText(`19:30, ${date}`)
-    if (page.viewportSize()!.width >= 1280 || !wide(page)) await expect(rowA).toContainText('—')
+    // T-M3.5 UX-4: "—" at every width (the column, the name-cell line, the card line).
+    await expect(rowA).toContainText('—')
     if (page.viewportSize()!.width >= 1280) {
       await expect(page.getByRole('columnheader')).toHaveText(['Họ tên', 'Buổi học tới', 'Trạng thái', 'Email', 'Điện thoại'])
       // UI rules: the column takes 20 % of the table; the date never breaks.
@@ -333,7 +334,7 @@ test.describe('the students list: next lesson', () => {
     } else {
       // A labelled line: of the card below 768 px, of the name cell from 768 to 1279 px (T-M2.5's columns keep their room).
       await expect(rowB.getByText('Buổi học tới:')).toBeVisible()
-      if (wide(page)) await expect(rowA).not.toContainText('Buổi học tới:')
+      await expect(rowA.getByText('Buổi học tới:')).toBeVisible()
     }
     await expectNoMidWordBreak(rowB.getByText(date))
     await expectSettledAccessible(page)
