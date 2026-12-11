@@ -20,8 +20,8 @@
   "filterLabel": "Lọc ghi chú",
   "filter": {
     "all": "Tất cả",
-    "lesson": "Gắn với buổi học",
-    "none": "Không gắn buổi học"
+    "lesson": "Gắn buổi học",
+    "none": "Không gắn"
   },
   "loadMore": "Xem thêm",
   "loadingMore": "Đang tải thêm…",

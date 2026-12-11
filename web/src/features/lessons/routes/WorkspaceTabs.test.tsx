@@ -105,8 +105,8 @@ describe('the student workspace (T-M3.5)', { timeout: 20_000 }, () => {
     expect(last.getByText('Hoàn thành')).toBeVisible()
     expect(last.getByText('Ôn lại thì hiện tại đơn.')).toBeVisible()
     // The private note's excerpt in the tutor-only style, labelled.
-    const excerpt = last.getByText('Còn nhầm have/has').closest('div')!
-    expect(excerpt).toHaveClass('private')
+    const excerpt = last.getByText('Còn nhầm have/has').closest('.private')
+    expect(excerpt).not.toBeNull()
     expect(excerpt).toHaveTextContent('Ghi chú riêng')
     expect(screen.getByRole('region', { name: 'Buổi học trước' })).toHaveTextContent('09:00–10:00, Thứ Ba, 01/12/2026')
     // One click to the lesson ("what did we do last time?").

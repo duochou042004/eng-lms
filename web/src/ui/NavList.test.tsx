@@ -61,4 +61,17 @@ describe('NavList', () => {
     expect(screen.getByRole('link', { name: 'Tổng quan' })).not.toHaveAttribute('aria-current')
     expect(screen.getByRole('link', { name: 'Ghi chú' })).toHaveAttribute('aria-current', 'page')
   })
+
+  it('as tabs, scrolls the current tab into its row (T-M3.5: the Notes tab at 360 px)', () => {
+    const tabs = ITEMS.map((item) => ({ ...item, to: item.id === 'students' ? '/s' : '/t' }))
+    const rect = (left: number, right: number) => ({ left, right }) as DOMRect
+    const spy = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.tagName === 'UL' ? rect(0, 300) : rect(280, 380)
+    })
+    renderAt('/s', <NavList label="Tabs" items={tabs} orientation="tabs" />)
+    expect(screen.getByRole('list').scrollLeft).toBe(80)
+    spy.mockRestore()
+  })
 })

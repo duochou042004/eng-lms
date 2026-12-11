@@ -99,7 +99,8 @@ test.describe('the student workspace', () => {
     await expect(last.getByText('Hoàn thành', { exact: true })).toBeVisible()
     await expect(last).toContainText('Ôn thì hiện tại hoàn thành')
     await expect(last.getByText('Ghi chú riêng')).toBeVisible()
-    await expect(last).toContainText('Còn nhầm **have/has**')
+    await expect(last).toContainText('Còn nhầm have/has')
+    await expect(last.locator('strong')).toHaveText('have/has')
     for (const text of [last.getByText('Ôn thì hiện tại hoàn thành'), last.getByText('Còn nhầm')]) await expectNoMidWordBreak(text)
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'workspace-overview-vi')
@@ -167,6 +168,11 @@ test.describe('the student workspace', () => {
     steps.expectAtMost(2)
     await evidenceRecord(testInfo, 'steps-quick-note', { steps: steps.steps, count: steps.count })
     await expect(tabs(page).getByRole('link', { name: 'Ghi chú' })).toHaveAttribute('aria-current', 'page')
+    // The current tab is scrolled into the tab row (at 360 px the row is wider than the screen).
+    const row = (await tabs(page).getByRole('list').boundingBox())!
+    const current = (await tabs(page).getByRole('link', { name: 'Ghi chú' }).boundingBox())!
+    expect(current.x).toBeGreaterThanOrEqual(row.x - 1)
+    expect(current.x + current.width).toBeLessThanOrEqual(row.x + row.width + 1)
     const hostile = '<img src=x onerror=alert(1)> [bấm](javascript:alert(1)) **Quan trọng** [tài liệu](https://example.com/bai-3)\n\n- ôn bài 3\n- đọc to'
     await page.keyboard.insertText(hostile)
     await expectSettledAccessible(page)
@@ -218,7 +224,7 @@ test.describe('the student workspace', () => {
     await expectFocusNotLost(page)
 
     // The filter: not linked shows only the new note.
-    await page.getByRole('radio', { name: 'Không gắn buổi học' }).click()
+    await page.getByRole('radio', { name: 'Không gắn' }).click()
     await expect(page).toHaveURL(/link=none/)
     await expect(notes).toHaveCount(1)
     await page.getByRole('radio', { name: 'Tất cả' }).click()

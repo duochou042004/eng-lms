@@ -2,6 +2,7 @@ import { Lock } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
+import { Markdown } from '../../../lib/markdown'
 import { ButtonLink } from '../../../ui'
 import { useStudentUpcoming, type StudentLessonRow } from '../api/lessons'
 import { useAccountZone } from '../api/session'
@@ -66,7 +67,8 @@ export function LessonContent({ lesson }: { lesson: StudentLessonRow }) {
             <Lock aria-hidden="true" className={styles.modeIcon} />
             {t('workspace.privateNote')}
           </span>
-          <bdi className={styles.text}>{lesson.noteExcerpt}</bdi>
+          {/* The excerpt in the notes' Markdown subset, as the note itself (the safe renderer, security.md §6). */}
+          <Markdown text={lesson.noteExcerpt} newTabLabel={t('detail.newTab')} />
         </div>
       ) : null}
     </>

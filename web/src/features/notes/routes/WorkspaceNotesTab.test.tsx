@@ -120,7 +120,7 @@ describe('/tutor/students/:studentId/notes', { timeout: 20_000 }, () => {
       'href',
       '/tutor/lessons/22222222-3333-4444-8555-666666666666',
     )
-    await userEvent.click(screen.getByRole('radio', { name: 'Không gắn buổi học' }))
+    await userEvent.click(screen.getByRole('radio', { name: 'Không gắn' }))
     await waitFor(() => expect(router.state.location.search).toBe('?link=none'))
     await screen.findByRole('heading', { level: 3, name: 'Không có ghi chú nào khớp bộ lọc' })
     expect(api.requests.filter((r) => r.method === 'GET').map((r) => r.url.searchParams.get('link'))).toEqual([
