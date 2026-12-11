@@ -1,8 +1,15 @@
 import type { Locator, Page } from '@playwright/test'
 import { ANONYMOUS, apiCall, apiSignIn, TUTOR_STATE, TUTOR_USERNAME, tutorPassword } from '../support/auth'
-import { expectFocusNotLost, expectNoHorizontalScroll, expectSettledAccessible, lineCount } from '../support/checks'
+import {
+  expectFocusNotLost,
+  expectNoHorizontalScroll,
+  expectNoMidWordBreak,
+  expectSettledAccessible,
+  lineCount,
+} from '../support/checks'
 import { evidenceRecord } from '../support/evidence'
 import { expect, guardContext, test } from '../support/fixtures'
+import { longData } from '../support/longData'
 import { openAccountSection } from '../support/shell'
 import { StepCounter } from '../support/steps'
 import {
@@ -538,6 +545,30 @@ test.describe('Students list', () => {
     await shot(page, testInfo, 'list-long-name-vi')
   })
 
+  // T-M3.11 (DEC-218, DEC-220): the pager in English (its own 26 students), with the vi checks.
+  test('the pager in English', async ({ page }, testInfo) => {
+    await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+    await page.goto('/tutor/students')
+    const prefix = await pagingSet(page, testInfo.project.name, 100 + testInfo.repeatEachIndex)
+    await page.goto(`/tutor/students?q=${encodeURIComponent(prefix)}`)
+    await expect(page.getByRole('link', { name: `${prefix} 01` })).toBeVisible()
+    const pages = page.getByRole('navigation', { name: 'Pages' })
+    await expect(pages).toContainText('Page 1 of 2')
+    const pager = await pages.evaluate((nav) => {
+      const box = (el: Element) => el.getBoundingClientRect()
+      const [prev, number, next] = [...nav.children].map(box)
+      return { nav: box(nav), prev: prev!, number: number!, next: next! }
+    })
+    expect(Math.abs(pager.prev.left - pager.nav.left)).toBeLessThanOrEqual(1)
+    expect(Math.abs(pager.next.right - pager.nav.right)).toBeLessThanOrEqual(1)
+    expect(Math.abs(pager.prev.top - pager.next.top)).toBeLessThanOrEqual(1)
+    expect(pager.number.left).toBeGreaterThanOrEqual(pager.prev.right)
+    expect(pager.number.right).toBeLessThanOrEqual(pager.next.left)
+    expect(pager.next.height, 'a 44 px target').toBeGreaterThanOrEqual(44)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'list-pager-en')
+  })
+
   test('AC4/AC10: first use (no student in any status): the empty state with one Add student', async ({
     page,
   }, testInfo) => {
@@ -718,6 +749,12 @@ test.describe('Workspace page', () => {
   })
 })
 
+/** The tutor navigation item in English: the sidebar at ≥ 1024 px, else in the drawer (opened first). */
+async function navItemEn(page: Page, name: string): Promise<Locator> {
+  if (page.viewportSize()!.width < 1024) await openAccountSection(page, 'tutor')
+  return page.getByRole('navigation', { name: 'Tutor navigation' }).getByRole('link', { name })
+}
+
 test.describe('English UI (AC10)', () => {
   test.beforeEach(async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
@@ -749,5 +786,96 @@ test.describe('English UI (AC10)', () => {
     await expect(page.getByText('Not added').first()).toBeVisible()
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'workspace-en')
+  })
+  // T-M3.11 (DEC-218, DEC-220): the other list, form and workspace states in English, with the vi checks.
+  test('Add student (empty, suggestion, filled, discard) in English', async ({ page }, testInfo) => {
+    const t = token()
+    await page.goto('/tutor/students/new')
+    await expect(h1(page, 'Add student')).toBeVisible()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'add-empty-en')
+    await page.getByRole('textbox', { name: 'Full name (required)' }).fill(`Nguyễn Văn English ${t}`)
+    await expect(page.getByRole('textbox', { name: 'Username (required)' })).toHaveValue(/^nguyenvanenglish/)
+    await expect(page.getByText('Available', { exact: true })).toBeVisible()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'add-suggestion-en')
+    await page.getByRole('button', { name: 'Contact (optional)' }).click()
+    await page.getByRole('textbox', { name: 'Email' }).fill(`english.${t}@example.com`)
+    await page.getByRole('textbox', { name: 'Phone' }).fill('+84 90 123 4567')
+    await page.getByRole('button', { name: 'Add a contact' }).click()
+    const row = page.getByRole('group').last()
+    await row.getByRole('textbox', { name: 'Name (required)' }).fill('Zalo')
+    await row.getByRole('textbox', { name: 'Link or ID' }).fill('https://zalo.me/0901234567')
+    await page.getByRole('button', { name: 'Note (optional)' }).click()
+    await page.getByRole('textbox', { name: 'Note' }).fill('Likes speaking practice.\nTuesday evenings.')
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'add-filled-en')
+    await (await navItemEn(page, 'Today')).click()
+    const dialog = page.getByRole('alertdialog', { name: 'Discard this student?' })
+    await expect(dialog.getByRole('button', { name: 'Keep editing' })).toBeFocused()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'add-discard-dialog-en')
+    await dialog.getByRole('button', { name: 'Keep editing' }).click()
+  })
+
+  test('the list: filtered empty, a long name, first use in English', async ({ page }, testInfo) => {
+    const t = token()
+    await page.goto(`/tutor/students?q=${encodeURIComponent(`no match ${t}`)}`)
+    const empty = page.getByRole('heading', { level: 2, name: `No students match “no match ${t}”` })
+    await expect(empty).toBeVisible()
+    await expectNoMidWordBreak(empty)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'list-filtered-empty-en')
+
+    const long = longData(t)
+    await apiStudent(page, { fullName: long.fullName, username: long.username, email: long.email, phone: '+84 90 123 4567' })
+    await page.goto(`/tutor/students?q=${encodeURIComponent(long.username)}`)
+    const link = page.getByRole('link', { name: long.fullName })
+    await expect(link).toBeVisible()
+    if (wide(page)) await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Status', 'Email', 'Phone'])
+    else await expect(page.getByRole('list', { name: 'Students' })).toBeVisible()
+    await expectNoMidWordBreak(link)
+    await expectNoHorizontalScroll(page)
+    const bounds = (await link.boundingBox())!
+    expect(bounds.x + bounds.width, 'inside the viewport').toBeLessThanOrEqual(page.viewportSize()!.width)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'list-long-name-en')
+
+    await page.route('**/api/v1/tutor/students?**', (route) =>
+      route.fulfill({ json: { items: [], page: 0, size: 25, totalItems: 0, totalPages: 0 } }),
+    )
+    await page.goto('/tutor/students')
+    await expect(page.getByRole('heading', { level: 2, name: 'Add your first student' })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: 'Add student' })).toHaveCount(1)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'list-first-use-en')
+  })
+
+  test('the workspace: refused contact values and not found in English', async ({ page, consoleGuard }, testInfo) => {
+    const t = token()
+    await page.goto('/tutor/students')
+    const refused = ['an.nguyen', 'javascript:alert(1)', 'https://zalo.me@evil.example/']
+    const created = await apiStudent(page, {
+      fullName: `Odd Values ${t}`,
+      username: `e2e-odd-en-${t}`,
+      contactHandles: refused.map((value, i) => ({ label: `Channel ${i + 1}`, value })),
+    })
+    await page.goto(`/tutor/students/${created.student.id}`)
+    const contacts = page.getByRole('region', { name: 'Contacts', exact: true })
+    for (const [i, value] of refused.entries()) {
+      await expect(contacts.getByText(value, { exact: true })).toBeVisible()
+      const copy = contacts.getByRole('button', { name: `Copy Channel ${i + 1}` })
+      expect((await copy.boundingBox())!.height, 'a 44 px target').toBeGreaterThanOrEqual(44)
+    }
+    await expect(contacts.getByText('Not added').first()).toBeVisible()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-refused-values-en')
+
+    await page.goto('/tutor/students/00000000-0000-4000-8000-000000000000')
+    await expect(h1(page, 'Student not found')).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: 'Go to Students' })).toHaveAttribute('href', '/tutor/students')
+    acceptStatus(consoleGuard, 404, /^\/api\/v1\/tutor\/students\//)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-not-found-en')
   })
 })
