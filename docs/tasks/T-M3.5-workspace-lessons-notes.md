@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | ready (G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219) |
+| Status | ready (G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219); starts after T-M3.11 (PO, DEC-220) |
 | Owner role | FE |
 | Branch | `feature/T-M3.5-workspace-lessons-notes` (from `develop`) |
 | Depends on | T-M3.2 (merged: notes API), T-M3.3 (merged: lesson detail, `lib/time` helpers, the lesson row); after T-M3.4 in the cluster order |
