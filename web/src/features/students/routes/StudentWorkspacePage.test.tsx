@@ -25,7 +25,7 @@ function studentApi(answer: () => Response | Promise<Response>) {
 
 const h1 = (name: string) => screen.findByRole('heading', { level: 1, name })
 
-describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
+describe('/tutor/students/:studentId(/profile)', { timeout: 20_000 }, () => {
   it('shows the header (name h1, status, @username), the Profile view and the note with its line breaks', async () => {
     studentApi(() => HttpResponse.json(student()))
     const { container } = renderRoute(`/tutor/students/${SID}/profile`)
@@ -34,6 +34,15 @@ describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
     expect(header).toHaveTextContent('Đang học')
     expect(header).toHaveTextContent('@nguyenvanan')
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    // T-M3.5: the tab bar (router links, not an ARIA tablist); Profile is at /profile.
+    const tabs = within(screen.getByRole('navigation', { name: 'Các mục của học viên' }))
+    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Tổng quan',
+      'Buổi học',
+      'Ghi chú',
+      'Hồ sơ',
+    ])
+    expect(tabs.getByRole('link', { name: 'Hồ sơ' })).toHaveAttribute('aria-current', 'page')
     const personal = screen.getByRole('region', { name: 'Thông tin cá nhân' })
     expect(
       within(personal)

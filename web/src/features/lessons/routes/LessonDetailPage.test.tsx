@@ -107,6 +107,46 @@ describe('/tutor/lessons/:lessonId', { timeout: 20_000 }, () => {
     expect(main.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}/)
   })
 
+  it('lists the private notes of the lesson and adds one linked to the lesson (T-M3.5 AC3)', async () => {
+    const api = lessonApi({
+      notes: [
+        {
+          id: 'cccccccc-0000-4000-8000-000000000001',
+          studentId: STUDENT_ID,
+          lessonId: LID,
+          body: 'Còn nhầm **have/has**',
+          pinned: true,
+          createdAt: '2026-12-15T03:00:00Z',
+          updatedAt: '2026-12-15T03:00:00Z',
+          version: 0,
+        },
+      ],
+    })
+    const posted: unknown[] = []
+    server.use(
+      http.post('*/api/v1/tutor/lessons/:lid/notes', async ({ params, request }) => {
+        posted.push({ lid: params.lid, body: await request.json() })
+        api.change({ version: 1 })
+        return HttpResponse.json({}, { status: 201 })
+      }),
+    )
+    const { container } = renderRoute(`/tutor/lessons/${LID}`)
+    await h1('Luyện nói')
+    const notes = within(screen.getByRole('region', { name: 'Ghi chú riêng' }))
+    expect(notes.getByText('have/has').tagName).toBe('STRONG')
+    expect(notes.getByText('Đã ghim')).toBeVisible()
+    // Its own lesson is not linked again.
+    expect(notes.queryByRole('link', { name: 'Mở buổi học' })).not.toBeInTheDocument()
+    await expectNoAxeViolations(container)
+    await userEvent.click(notes.getByRole('button', { name: 'Thêm ghi chú' }))
+    // One form at a time: the lesson's Edit waits.
+    expect(button('Sửa buổi học')).toBeDisabled()
+    await userEvent.type(await notes.findByRole('textbox', { name: 'Ghi chú mới' }), 'Nhắc ôn bài 3')
+    await userEvent.click(notes.getByRole('button', { name: 'Lưu ghi chú' }))
+    await waitFor(() => expect(notes.getByRole('button', { name: 'Thêm ghi chú' })).toHaveFocus())
+    expect(posted).toEqual([{ lid: LID, body: { body: 'Nhắc ôn bài 3' } }])
+  })
+
   it('Complete: pending, then the new status, focus on the heading; Reopen until the window ends', async () => {
     const api = lessonApi()
     renderRoute(`/tutor/lessons/${LID}`)

@@ -96,12 +96,14 @@ export function NotesList({
   const when = (note: NoteView) => formatZonedDateTime(note.createdAt, zone, i18n.language)
 
   const closeEditor = (focusId: string) => {
+    // The target may come back only with the next render (Add note returns once the URL drops `?new=1`).
+    pendingFocus.current = { id: focusId, ready: () => true }
     flushSync(() => {
       setEditId(null)
       onComposingChange(false)
       setDirty(false)
     })
-    document.getElementById(focusId)?.focus()
+    focusPending(notes)
   }
 
   /** A refused write: stale → reload-or-keep; gone → say so and refetch; else the message to show. */

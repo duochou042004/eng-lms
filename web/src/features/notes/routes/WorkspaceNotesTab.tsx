@@ -28,6 +28,8 @@ export function WorkspaceNotesTab() {
   // param in place, so Back never reopens it.
   const composing = params.get('new') !== null
   const setComposing = (open: boolean) => {
+    // No navigation without a change: a same-URL navigation would move route focus to the h1.
+    if (open === composing) return
     const next = new URLSearchParams(params)
     if (open) next.set('new', '1')
     else next.delete('new')
