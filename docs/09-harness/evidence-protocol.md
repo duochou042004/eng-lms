@@ -32,7 +32,8 @@ session. The summary and the reports describe what each one shows. The PNGs trac
   partner may sit in another spec). It runs on full runs
   (the gate's `e2e` step, CI's `e2e-smoke`), fails closed when no name was recorded, and is skipped with a logged reason on a filtered or partial run (a
   spec path, `--grep`, `--repeat-each`, `--shard`…; the gate's ×3 repeat). The evidence folder is never scanned (old files would count).
-  `PAIR_EXEMPTIONS` in `evidence.ts` holds the shots whose language cannot matter, one line of reason each; the QA+UX reviewer reviews it.
+  `PAIR_EXEMPTIONS` in `evidence.ts` holds the shots that need no partner (their language cannot matter, or a development-only screen such as
+  `/dev/ui`), one line of reason each; the QA+UX reviewer reviews it. A skipped test requests no shot, so it records nothing to pair.
 
 ## 2. `summary.md` template
 

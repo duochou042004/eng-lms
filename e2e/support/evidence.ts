@@ -50,10 +50,18 @@ export async function evidenceRecord(testInfo: TestInfo, name: string, data: unk
 }
 
 /**
- * Guard (B) exemptions: shot names (without `-vi`/`-en`) whose language cannot matter, so they need no partner in the other
- * language. One line each with its reason; the QA+UX reviewer reviews this list (T-M3.11).
+ * Guard (B) exemptions: shot names (without `-vi`/`-en`) that need no partner in the other language (their language cannot
+ * matter, or a development-only screen). One line each with its reason; the QA+UX reviewer reviews this list (T-M3.11).
  */
-export const PAIR_EXEMPTIONS: Readonly<Record<string, string>> = {}
+export const PAIR_EXEMPTIONS: Readonly<Record<string, string>> = {
+  // The /dev/ui component gallery is development-only (not in the packaged build): its test is skipped in the gate and CI,
+  // so these names are recorded only in a run against the dev server (E2E_BASE_URL :5173). The components it shows are
+  // checked in English where the product uses them (tutor-drawer-open, student-more-open, *-account-open -en shots).
+  'devui-entries': 'dev-only /dev/ui gallery, not shipped; its components are checked in en on the shell screens',
+  'devui-sheet-start-open': 'dev-only /dev/ui gallery, not shipped; the start sheet is checked in en as tutor-drawer-open',
+  'devui-sheet-bottom-open': 'dev-only /dev/ui gallery, not shipped; the bottom sheet is checked in en as student-more-open',
+  'devui-popover-open': 'dev-only /dev/ui gallery, not shipped; the popover is checked in en as *-account-open',
+}
 
 /** Options that run a subset of the suite (or a repeat of one): the pair check is skipped for them. */
 const PARTIAL_FLAGS = /^(-g|--grep|--grep-invert|--shard|--last-failed|--only-changed|--repeat-each|-x|--max-failures|--list|--test-list|--test-list-invert)$/

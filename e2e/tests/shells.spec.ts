@@ -41,6 +41,20 @@ const COPY = {
   metaLoading: 'Đang tải thông tin không gian dạy học',
   metaError: 'Không tải được tên không gian dạy học',
 }
+/** T-M3.11 (DEC-218, DEC-220): the en strings the English states check. */
+const EN = {
+  title: { tutor: 'Today', student: 'Home' },
+  notFound: 'Page not found',
+  back: { tutor: 'Back to Today', student: 'Back to Home' },
+  login: 'Sign in',
+  metaLoading: 'Loading workspace information',
+  metaError: "Couldn't load the workspace name",
+  retry: 'Try again',
+  pageLoading: 'Loading the page',
+  failedTitle: "Couldn't log out",
+  failed: "You're still signed in. Try again.",
+  offline: "You're offline and still signed in. Log out again when you're back online.",
+} as const
 const HOME = { tutor: '/tutor/today', student: '/student/home' } as const
 const TITLE = { tutor: COPY.tutorHome, student: COPY.studentHome } as const
 const NAV = { tutor: COPY.tutorNav, student: COPY.studentNav } as const
@@ -55,6 +69,35 @@ const shot = (page: Page, testInfo: TestInfo, name: string) => evidenceShot(page
 // Waits for any overlay's fade first (T-M2.20 AC7: axe right after a Sheet or Popover opens caught it mid-fade).
 async function expectAccessible(page: Page) {
   await expectSettledAccessible(page)
+}
+
+/** A 44 px target (accessibility.md §2). */
+async function expectTarget(target: Locator) {
+  const box = (await target.boundingBox())!
+  expect(box.height, 'a 44 px target').toBeGreaterThanOrEqual(44)
+  expect(box.width, 'a 44 px target').toBeGreaterThanOrEqual(44)
+}
+
+/**
+ * T-M3.11 (DEC-218, DEC-220): the open account section's failed-logout alert re-rendered in English by its switcher (the
+ * alert holds while the error does), checked as in vi and captured as `<name>-en`; then back to vi.
+ */
+async function failureInEnglish(page: Page, testInfo: TestInfo, dialog: Locator, text: string, name: string) {
+  await dialog.getByRole('radio', { name: 'English' }).click()
+  const alert = dialog.getByRole('alert')
+  await expect(alert).toContainText(EN.failedTitle)
+  await expect(alert).toContainText(text)
+  const message = alert.getByText(text, { exact: true })
+  await message.scrollIntoViewIfNeeded()
+  await expect(message).toBeInViewport({ ratio: 0.99 })
+  await expectTarget(dialog.getByRole('button', { name: 'Log out' }))
+  await expectNoHorizontalScroll(page)
+  await expectSettledAccessible(page)
+  await expectNoMidWordBreak(alert.getByText(EN.failedTitle, { exact: true }))
+  await expectNoMidWordBreak(message)
+  await shot(page, testInfo, name.replace(/-vi$/, '-en'))
+  await dialog.getByRole('radio', { name: 'Tiếng Việt' }).click()
+  await expect(dialog.getByRole('button', { name: COPY.logout })).toBeVisible()
 }
 
 /** Presses Tab until `target` has focus (at most `max` presses); returns the accessible names passed on the way. */
@@ -176,6 +219,7 @@ for (const role of ['tutor', 'student'] as const) {
     test(`AC1/AC2/AC3: /${role} → ${HOME[role]}, the frame at this viewport, the 404 inside the shell`, async ({
       page,
     }, testInfo) => {
+      await quietToday(page)
       await page.goto(`/${role}`)
       await expect(page).toHaveURL(new RegExp(`${HOME[role]}$`))
       await expect(h1(page, TITLE[role])).toBeVisible()
@@ -267,11 +311,42 @@ for (const role of ['tutor', 'student'] as const) {
       await expect(page.getByRole('dialog')).toHaveCount(0)
       await page.goBack()
       await expect(h1(page, COPY.notFound)).toBeFocused()
+
+      // T-M3.11 (DEC-218, DEC-220): the frame and the 404 in English, with the vi checks.
+      await page.evaluate(() => localStorage.setItem('englms.locale', 'en'))
+      await page.goto(HOME[role])
+      await expect(h1(page, EN.title[role])).toBeVisible()
+      await expect(page.getByRole('status', { name: EN.metaLoading })).toHaveCount(0)
+      if (place === 'sheet') {
+        const tabs = page.locator('nav[data-bottom-tabs]')
+        for (const tab of [tabs.getByRole('link', { name: 'Home' }), tabs.getByRole('button', { name: 'More' })]) {
+          await expectTarget(tab)
+          await expectNoMidWordBreak(tab)
+        }
+      } else if (place === 'popover') {
+        for (const link of await page.getByRole('navigation', { name: role === 'tutor' ? 'Tutor navigation' : 'Student navigation' }).getByRole('link').all())
+          await expectNoMidWordBreak(link)
+      }
+      await expectTarget(accountOpener(page, role))
+      await expectNoHorizontalScroll(page)
+      await expectAccessible(page)
+      await shot(page, testInfo, `${role}-default-en`)
+      await page.goto(unknown)
+      await expect(h1(page, EN.notFound)).toBeVisible()
+      await expect(page).toHaveTitle(`${EN.notFound} · Eng-LMS`)
+      const back = page.getByRole('main').getByRole('link', { name: EN.back[role] })
+      await expect(back).toHaveAttribute('href', HOME[role])
+      await expectTarget(back)
+      await expectNoMidWordBreak(back)
+      await expectNoHorizontalScroll(page)
+      await expectAccessible(page)
+      await shot(page, testInfo, `${role}-404-en`)
     })
 
     test(`AC2/AC3/AC4/AC9: the account section in its ${role} place: modal, focus, Esc and Close, axe`, async ({
       page,
     }, testInfo) => {
+      await quietToday(page)
       await page.goto(HOME[role])
       await expect(h1(page, TITLE[role])).toBeVisible()
       await expect(page.getByRole('status', { name: COPY.metaLoading })).toHaveCount(0)
@@ -365,6 +440,22 @@ for (const role of ['tutor', 'student'] as const) {
         await expect(page.getByRole('dialog')).toHaveCount(0)
         await expect(h1(page, TITLE[role])).toBeFocused()
       }
+
+      // T-M3.11 (DEC-218, DEC-220): the open section in English (its switcher re-renders it), with the vi checks.
+      const en = await openAccountSection(page, role)
+      await en.getByRole('radio', { name: 'English' }).click()
+      await expect(en.getByText(/^Signed in as .+/)).toBeVisible()
+      await expect(en).toHaveAccessibleName({ popover: 'Account', drawer: 'Navigation', sheet: 'More' }[place])
+      const controls = [en.getByRole('link', { name: 'Change password' }), en.getByRole('button', { name: 'Log out' })]
+      if (role === 'student') controls.push(en.getByRole('link', { name: 'Account' }))
+      for (const control of controls) {
+        await expect(control).toBeVisible()
+        expect((await control.boundingBox())!.height, 'a 44 px target').toBeGreaterThanOrEqual(44)
+        await expectNoMidWordBreak(control)
+      }
+      await expectNoHorizontalScroll(page)
+      await expectAccessible(page)
+      await shot(page, testInfo, name.replace(/-vi$/, '-en'))
     })
 
     test(`AC4: Change password from the ${role} account section opens the voluntary change; Cancel returns`, async ({
@@ -410,7 +501,6 @@ for (const role of ['tutor', 'student'] as const) {
       expect(text.split('Eng-LMS').length - 1, 'no "Eng-LMS Eng-LMS"').toBe(name.includes('Eng-LMS') ? 1 : 0)
       const record: Record<string, unknown> = {}
       record.vi = await expectOneRow(banner, 'top bar (vi)')
-      await page.evaluate(() => localStorage.setItem('englms.locale', 'en'))
       // A 60-character workspace name (the API is mocked for this page: the name is tutor data, T-M2.6).
       await page.route('**/api/v1/meta', async (route) => {
         const response = await route.fetch()
@@ -419,11 +509,19 @@ for (const role of ['tutor', 'student'] as const) {
           json: { ...(await response.json()), displayName: LONG_NAME },
         })
       })
-      await page.reload()
       const longHome = banner.getByRole('link', {
         name: LONG_NAME,
         exact: true,
       })
+      // T-M3.11 (DEC-220): the long name in vi too, the partner of the en state below.
+      await page.reload()
+      await expect(longHome).toBeVisible()
+      await expectOneRow(banner, 'top bar (vi, 60-character name)')
+      await expectNoHorizontalScroll(page)
+      await shot(page, testInfo, `${role}-long-name-vi`)
+      await page.evaluate(() => localStorage.setItem('englms.locale', 'en'))
+      await page.reload()
+      await expect(h1(page, EN.title[role])).toBeVisible()
       await expect(longHome).toBeVisible()
       await expect(longHome).toHaveAttribute('title', LONG_NAME)
       const truncated = await longHome
@@ -542,6 +640,10 @@ test.describe('workspace name on the public pages (AC5)', () => {
     await toolbar.getByRole('radio', { name: 'English' }).click()
     await expect(h1(page, 'Sign in')).toBeVisible()
     const en = await rows(toolbar, 'public toolbar (en)')
+    // T-M3.11 (DEC-218, DEC-220): the English state, with the vi checks.
+    await expectNoHorizontalScroll(page)
+    await expectAccessible(page)
+    await shot(page, testInfo, 'login-workspace-name-en')
     await evidenceRecord(testInfo, 'ac5-login-workspace-name', {
       events,
       viewport: page.viewportSize(),
@@ -573,6 +675,16 @@ test.describe('workspace name on the public pages (AC5)', () => {
     acceptStatus(consoleGuard, 500, '/api/v1/meta')
     await expectAccessible(page)
     await shot(page, testInfo, 'login-workspace-name-error-vi')
+    // T-M3.11 (DEC-218, DEC-220): the same error in English (the switcher re-renders it), then back to vi.
+    await page.getByRole('radio', { name: 'English' }).click()
+    await expect(alert).toContainText(EN.metaError)
+    await expectTarget(alert.getByRole('button', { name: EN.retry }))
+    await expectNoMidWordBreak(alert.getByText(EN.metaError, { exact: true }))
+    await expectNoHorizontalScroll(page)
+    await expectAccessible(page)
+    await shot(page, testInfo, 'login-workspace-name-error-en')
+    await page.getByRole('radio', { name: 'Tiếng Việt' }).click()
+    await expect(alert).toContainText(COPY.metaError)
     fail = false
     await alert.getByRole('button', { name: 'Thử lại' }).click()
     await expect(page.getByRole('status', { name: COPY.metaLoading })).toHaveAttribute('aria-busy', 'true')
@@ -600,11 +712,25 @@ test.describe('AC11 (a), (j): the public frame below 768 px', () => {
       return count
     })
 
-  for (const width of [320, 360, 568, 740]) {
-    test(`at ${width} px: two rows in every state, a 60-character name shows ≥ 30 characters, the h1 never moves (CLS ≤ 0.05)`, async ({
+  // T-M3.11 (DEC-218, DEC-220): every state in vi and in English, with the same checks.
+  const PUBLIC = {
+    vi: {
+      login: COPY.login,
+      metaLoading: COPY.metaLoading,
+      metaError: COPY.metaError,
+      retry: 'Thử lại',
+      pageLoading: 'Đang tải trang',
+    },
+    en: EN,
+  } as const
+  for (const [locale, width] of (['vi', 'en'] as const).flatMap((l) => [320, 360, 568, 740].map((w) => [l, w] as const))) {
+    const copy = PUBLIC[locale]
+    const inEnglish = locale === 'en' ? ' (en)' : ''
+    test(`at ${width} px: two rows in every state, a 60-character name shows ≥ 30 characters, the h1 never moves (CLS ≤ 0.05)${inEnglish}`, async ({
       page,
       consoleGuard,
     }, testInfo) => {
+      if (locale === 'en') await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
       await page.setViewportSize({ width, height: 740 })
       let mode: 'hold' | 'long' | 'fail' = 'hold'
       let release: () => void = () => {}
@@ -624,19 +750,19 @@ test.describe('AC11 (a), (j): the public frame below 768 px', () => {
         })
       })
       const toolbar = page.locator('main > div > div').first()
-      const heading = h1(page, COPY.login)
+      const heading = h1(page, copy.login)
       const record: Record<string, unknown> = {}
 
       // Loading: the name is still pending.
       await page.goto('/login')
       await expect(heading).toBeVisible()
-      await expect(page.getByRole('status', { name: COPY.metaLoading })).toBeVisible()
+      await expect(page.getByRole('status', { name: copy.metaLoading })).toBeVisible()
       const loadingTop = (await heading.boundingBox())!.y
       record.loading = {
         h1Top: loadingTop,
         rows: await expectTwoRows(toolbar, 'loading'),
       }
-      await shot(page, testInfo, `login-${width}-name-loading-vi`)
+      await shot(page, testInfo, `login-${width}-name-loading-${locale}`)
 
       // Loaded: the 60-character name, at most two lines, at least 30 characters visible.
       mode = 'long'
@@ -653,25 +779,27 @@ test.describe('AC11 (a), (j): the public frame below 768 px', () => {
       }
       expect(shown, 'characters of the 60-character name on screen').toBeGreaterThanOrEqual(30)
       await expectAccessible(page)
-      await shot(page, testInfo, `login-${width}-long-name-vi`)
+      await shot(page, testInfo, `login-${width}-long-name-${locale}`)
       record.loadedCls = await layoutShiftTotal(page)
 
       // Error: the compact message wraps (≤ 2 lines) with Retry at the end; same rows, same h1 top.
       mode = 'fail'
       await page.reload()
       const alert = page.getByRole('alert')
-      await expect(alert).toContainText(COPY.metaError)
+      await expect(alert).toContainText(copy.metaError)
       acceptStatus(consoleGuard, 500, '/api/v1/meta')
-      await expect(alert.getByRole('button', { name: 'Thử lại' })).toBeVisible()
+      await expect(alert.getByRole('button', { name: copy.retry })).toBeVisible()
       const errorTop = (await heading.boundingBox())!.y
       record.error = {
         h1Top: errorTop,
         rows: await expectTwoRows(toolbar, 'error'),
       }
       record.errorCls = await layoutShiftTotal(page)
+      await expectNoMidWordBreak(alert.getByText(copy.metaError, { exact: true }))
+      await expectNoHorizontalScroll(page)
       await expectAccessible(page)
-      await shot(page, testInfo, `login-${width}-name-error-vi`)
-      await evidenceRecord(testInfo, `ac11a-public-frame-${width}`, record)
+      await shot(page, testInfo, `login-${width}-name-error-${locale}`)
+      await evidenceRecord(testInfo, `ac11a-public-frame-${width}-${locale}`, record)
 
       expect(Math.abs(loadedTop - loadingTop), 'h1 top: loaded vs loading').toBeLessThanOrEqual(0.5)
       expect(Math.abs(errorTop - loadingTop), 'h1 top: error vs loading').toBeLessThanOrEqual(0.5)
@@ -679,9 +807,10 @@ test.describe('AC11 (a), (j): the public frame below 768 px', () => {
       expect((record.errorCls as { total: number }).total, 'CLS (error load)').toBeLessThanOrEqual(0.05)
     })
 
-    test(`at ${width} px: the loading skeleton draws the same two rows; the h1 appears where its line was`, async ({
+    test(`at ${width} px: the loading skeleton draws the same two rows; the h1 appears where its line was${inEnglish}`, async ({
       page,
     }, testInfo) => {
+      if (locale === 'en') await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
       await page.setViewportSize({ width, height: 740 })
       let release: () => void = () => {}
       const released = new Promise<void>((resolve) => (release = resolve))
@@ -690,18 +819,18 @@ test.describe('AC11 (a), (j): the public frame below 768 px', () => {
         await route.continue()
       })
       await page.goto('/login', { waitUntil: 'commit' })
-      const region = page.getByRole('status', { name: 'Đang tải trang' })
+      const region = page.getByRole('status', { name: copy.pageLoading })
       await expect(region.locator('[data-shown]')).toHaveCount(1)
       const rows = await expectTwoRows(region.getByTestId('route-loading-toolbar'), 'skeleton')
       const line = (await region.getByTestId('route-loading-title').getByTestId('skeleton').boundingBox())!.y
-      await shot(page, testInfo, `login-${width}-route-loading-vi`)
+      await shot(page, testInfo, `login-${width}-route-loading-${locale}`)
       release()
-      const heading = h1(page, COPY.login)
+      const heading = h1(page, copy.login)
       await expect(heading).toBeVisible()
       await page.evaluate(() => document.fonts.ready)
       const top = (await heading.boundingBox())!.y
       const cls = await layoutShiftTotal(page)
-      await evidenceRecord(testInfo, `ac11a-public-skeleton-${width}`, {
+      await evidenceRecord(testInfo, `ac11a-public-skeleton-${width}-${locale}`, {
         rows,
         titleLine: line,
         h1Top: top,
@@ -716,49 +845,59 @@ test.describe('AC11 (a), (j): the public frame below 768 px', () => {
 test.describe('workspace name in the shell: loading and error (AC5)', () => {
   test.use({ storageState: TUTOR_STATE })
 
-  test('the home link is there while loading (named "Eng-LMS"); after an error the Retry sits beside it', async ({
-    page,
-    consoleGuard,
-  }, testInfo) => {
-    let release: () => void = () => {}
-    const released = new Promise<void>((resolve) => (release = resolve))
-    let mode: 'hold' | 'fail' | 'pass' = 'hold'
-    await page.route('**/api/v1/meta', async (route) => {
-      if (mode === 'hold') await released
-      if (mode === 'fail')
-        return route.fulfill({
-          status: 500,
-          contentType: 'application/problem+json',
-          body: '{"status":500,"code":"INTERNAL_ERROR"}',
-        })
-      return route.continue()
+  // T-M3.11 (DEC-218, DEC-220): in vi and in English, with the same checks.
+  for (const locale of ['vi', 'en'] as const) {
+    const copy = locale === 'en'
+      ? { home: EN.title.tutor, metaLoading: EN.metaLoading, metaError: EN.metaError, retry: EN.retry }
+      : { home: COPY.tutorHome, metaLoading: COPY.metaLoading, metaError: COPY.metaError, retry: 'Thử lại' }
+    test(`the home link is there while loading (named "Eng-LMS"); after an error the Retry sits beside it${locale === 'en' ? ' (en)' : ''}`, async ({
+      page,
+      consoleGuard,
+    }, testInfo) => {
+      if (locale === 'en') await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+      await quietToday(page)
+      let release: () => void = () => {}
+      const released = new Promise<void>((resolve) => (release = resolve))
+      let mode: 'hold' | 'fail' | 'pass' = 'hold'
+      await page.route('**/api/v1/meta', async (route) => {
+        if (mode === 'hold') await released
+        if (mode === 'fail')
+          return route.fulfill({
+            status: 500,
+            contentType: 'application/problem+json',
+            body: '{"status":500,"code":"INTERNAL_ERROR"}',
+          })
+        return route.continue()
+      })
+      await page.goto('/tutor/today')
+      await expect(h1(page, copy.home)).toBeVisible()
+      const loadingLink = page.getByRole('banner').getByRole('link', { name: 'Eng-LMS', exact: true })
+      await expect(loadingLink.getByRole('status', { name: copy.metaLoading })).toHaveAttribute('aria-busy', 'true')
+      await expectNoAxeViolations(page)
+      await shot(page, testInfo, `tutor-workspace-name-loading-${locale}`)
+      mode = 'pass'
+      release()
+      const name = await workspaceName(page)
+      await expect(page.getByRole('banner').getByRole('link', { name, exact: true })).toBeVisible()
+      mode = 'fail'
+      await page.reload()
+      const alert = page.getByRole('banner').getByRole('alert')
+      await expect(alert).toContainText(copy.metaError)
+      acceptStatus(consoleGuard, 500, '/api/v1/meta')
+      const home = page.getByRole('banner').getByRole('link', { name: 'Eng-LMS', exact: true })
+      await expect(home).toBeVisible()
+      expect(await home.locator('button, a, input').count(), 'nothing interactive inside the home link').toBe(0)
+      await expect(alert.getByRole('button', { name: copy.retry })).toBeVisible()
+      await expectTarget(alert.getByRole('button', { name: copy.retry }))
+      await expectOneRow(page.getByRole('banner'), 'top bar with the error')
+      await expectNoHorizontalScroll(page)
+      await expectAccessible(page)
+      await shot(page, testInfo, `tutor-workspace-name-error-${locale}`)
+      mode = 'pass'
+      await alert.getByRole('button', { name: copy.retry }).click()
+      await expect(page.getByRole('banner').getByRole('link', { name, exact: true })).toBeVisible()
     })
-    await page.goto('/tutor/today')
-    await expect(h1(page, COPY.tutorHome)).toBeVisible()
-    const loadingLink = page.getByRole('banner').getByRole('link', { name: 'Eng-LMS', exact: true })
-    await expect(loadingLink.getByRole('status', { name: COPY.metaLoading })).toHaveAttribute('aria-busy', 'true')
-    await expectNoAxeViolations(page)
-    await shot(page, testInfo, 'tutor-workspace-name-loading-vi')
-    mode = 'pass'
-    release()
-    const name = await workspaceName(page)
-    await expect(page.getByRole('banner').getByRole('link', { name, exact: true })).toBeVisible()
-    mode = 'fail'
-    await page.reload()
-    const alert = page.getByRole('banner').getByRole('alert')
-    await expect(alert).toContainText(COPY.metaError)
-    acceptStatus(consoleGuard, 500, '/api/v1/meta')
-    const home = page.getByRole('banner').getByRole('link', { name: 'Eng-LMS', exact: true })
-    await expect(home).toBeVisible()
-    expect(await home.locator('button, a, input').count(), 'nothing interactive inside the home link').toBe(0)
-    await expect(alert.getByRole('button', { name: 'Thử lại' })).toBeVisible()
-    await expectOneRow(page.getByRole('banner'), 'top bar with the error')
-    await expectAccessible(page)
-    await shot(page, testInfo, 'tutor-workspace-name-error-vi')
-    mode = 'pass'
-    await alert.getByRole('button', { name: 'Thử lại' }).click()
-    await expect(page.getByRole('banner').getByRole('link', { name, exact: true })).toBeVisible()
-  })
+  }
 })
 
 test.describe('reduced motion (AC9)', () => {
@@ -908,6 +1047,8 @@ test.describe('T-M2.13: Log out gives feedback when it fails', () => {
     expect(new URL(other.page.url()).pathname).toBe(HOME.tutor)
 
     await context.setOffline(false)
+    // T-M3.11: the offline alert in English (held until Log out is pressed again), then back to vi.
+    await failureInEnglish(page, testInfo, dialog, EN.offline, `logout-failed-offline-${accountPlace(page, 'tutor')}-vi`)
     await dialog.getByRole('button', { name: COPY.logout }).click()
     await expect(dialog.getByRole('alert')).toHaveCount(0)
     await expect(page).toHaveURL(/\/login$/)
@@ -947,6 +1088,7 @@ test.describe('T-M2.13: Log out gives feedback when it fails', () => {
     expect(await other.received(), 'nothing posted on the channel').toEqual([])
     // Still signed in on the server: a protected read answers.
     expect((await page.request.get('/api/v1/auth/session')).status()).toBe(200)
+    await failureInEnglish(page, testInfo, dialog, EN.failed, `logout-failed-500-${accountPlace(page, 'tutor')}-vi`)
 
     await page.unroute('**/api/v1/auth/logout')
     await dialog.getByRole('button', { name: COPY.logout }).click()
@@ -1056,6 +1198,7 @@ test.describe('T-M2.29: the logout failure alert is on screen', () => {
       await expectNoMidWordBreak(alert.getByText(FAILED.vi.title, { exact: true }))
       await expectNoMidWordBreak(alert.getByText(FAILED.vi.text, { exact: true }))
       await expect(logout).toBeFocused()
+      await failureInEnglish(page, testInfo, dialog, EN.failed, `logout-failed-drawer-${width}x${height}-vi`)
       await page.keyboard.press('Escape')
       await expect(page.getByRole('dialog')).toHaveCount(0)
     }
@@ -1098,6 +1241,7 @@ test.describe('T-M2.29: the logout failure alert is on screen', () => {
     await expectReachable(page, targets)
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'logout-failed-more-sheet-568x320-vi')
+    await failureInEnglish(page, testInfo, dialog, EN.failed, 'logout-failed-more-sheet-568x320-vi')
     acceptStatus(consoleGuard, 500, '/api/v1/auth/logout')
     await context.close()
   })
@@ -1133,6 +1277,7 @@ test.describe('T-M2.29: the logout failure alert is on screen', () => {
       .toBe(before)
     await expectSettledAccessible(page)
     await shot(page, testInfo, `logout-failed-${accountPlace(page, 'tutor')}-vi`)
+    await failureInEnglish(page, testInfo, dialog, EN.failed, `logout-failed-${accountPlace(page, 'tutor')}-vi`)
     acceptStatus(consoleGuard, 500, '/api/v1/auth/logout')
     await context.close()
   })
@@ -1263,8 +1408,8 @@ test.describe('T-M2.31: the account overlays scroll the logout alert into place'
 
   for (const [width, height, locales] of [
     [800, 360, ['vi', 'en']],
-    [844, 390, ['vi']],
-    [915, 412, ['vi']],
+    [844, 390, ['vi', 'en']],
+    [915, 412, ['vi', 'en']],
   ] as const) {
     test(`AC1/AC4: student account popover at ${width}×${height}, logout answered 500: it scrolls inside itself (${locales.join(', ')})`, async ({
       browser,
@@ -1508,6 +1653,7 @@ test.describe('T-M2.31: the account overlays scroll the logout alert into place'
       await expect(h1(page, TITLE[role])).toBeVisible()
       await expect(logout).toBeFocused()
       await shot(page, testInfo, `logout-failed-again-${role}-vi`)
+      await failureInEnglish(page, testInfo, dialog, EN.failed, `logout-failed-again-${role}-vi`)
       acceptStatus(consoleGuard, 500, '/api/v1/auth/logout')
       await context.close()
     })
