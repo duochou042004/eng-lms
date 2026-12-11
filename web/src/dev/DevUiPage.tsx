@@ -117,6 +117,7 @@ function NavigationSamples() {
         <NavList label={t('sample.navListLabel')} items={items} />
       </div>
       <NavList label={t('sample.navListHorizontalLabel')} items={items} orientation="horizontal" />
+      <NavList label={t('sample.navListTabsLabel')} items={items} orientation="tabs" />
       {/* The bar is fixed to the viewport in the app; the transformed frame holds it in the gallery. */}
       <div className={styles.tabsFrame}>
         <BottomTabs
@@ -207,7 +208,8 @@ function StudentsSamples() {
     { id: 'name', header: t('sample.colName') },
     { id: 'username', header: t('sample.colUsername') },
     { id: 'status', header: t('sample.colStatus') },
-    { id: 'email', header: t('sample.colEmail') },
+    // T-M3.5: the email shows its header in the narrow list.
+    { id: 'email', header: t('sample.colEmail'), labelInList: true },
   ] as const
   const rows = [
     {

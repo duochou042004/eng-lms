@@ -79,13 +79,43 @@ export function todayAs(body: Record<string, unknown> = todayBody()) {
   return http.get('*/api/v1/tutor/dashboard/today', () => HttpResponse.json(body))
 }
 
-// Default: anonymous visitor; public metadata; a preferences save answered as the tutor's (the language switcher's best-effort call); the student's account (T-M2.7); an empty Today (T-M3.4).
+/** An empty page (PageResponse) of `size`. */
+const emptyPage = (size = 20) => ({ items: [], page: 0, size, totalItems: 0, totalPages: 0 })
+
+/**
+ * A student's lessons (T-M3.5: the workspace header, Overview and Lessons tab): none upcoming (an array) and an empty
+ * history page by default.
+ */
+export function studentLessonsAs(upcoming: unknown[] = [], history: unknown[] = []) {
+  return http.get('*/api/v1/tutor/students/:sid/lessons', ({ request }) => {
+    const query = new URL(request.url).searchParams
+    if (query.get('scope') === 'upcoming') return HttpResponse.json(upcoming)
+    const size = Number(query.get('size') ?? 20)
+    return HttpResponse.json({
+      ...emptyPage(size),
+      items: history,
+      totalItems: history.length,
+      totalPages: history.length > 0 ? 1 : 0,
+    })
+  })
+}
+
+/** A student's notes (T-M3.5): an empty page by default. */
+export function studentNotesAs(items: unknown[] = []) {
+  return http.get('*/api/v1/tutor/students/:sid/notes', () =>
+    HttpResponse.json({ ...emptyPage(), items, totalItems: items.length, totalPages: items.length > 0 ? 1 : 0 }),
+  )
+}
+
+// Default: anonymous visitor; public metadata; a preferences save answered as the tutor's (the language switcher's best-effort call); the student's account (T-M2.7); an empty Today (T-M3.4); a student's lessons and notes, none (T-M3.5).
 export const handlers = [
   sessionAs(null),
   http.get('*/api/v1/meta', () => HttpResponse.json(META)),
   preferencesAs('TUTOR'),
   studentAccountAs(),
   todayAs(),
+  studentLessonsAs(),
+  studentNotesAs(),
 ]
 
 /** Mock API for component tests (MSW). */

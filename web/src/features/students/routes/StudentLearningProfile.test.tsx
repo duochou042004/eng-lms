@@ -54,7 +54,7 @@ async function openWorkspace(
   guardians: Array<Record<string, unknown>> = [],
 ) {
   const api = workspaceApi({}, { profile, guardians })
-  const result = renderRoute(`/tutor/students/${SID}`)
+  const result = renderRoute(`/tutor/students/${SID}/profile`)
   await screen.findByRole('heading', { level: 1, name: 'Nguyễn Văn An' })
   await within(screen.getByRole('region', { name: 'Hồ sơ học tập' })).findByRole('button', {
     name: 'Sửa hồ sơ học tập',
@@ -119,7 +119,7 @@ describe('Learning profile: the section (AC1)', { timeout: 20_000 }, () => {
         return HttpResponse.json(FILLED)
       }),
     )
-    renderRoute(`/tutor/students/${SID}`)
+    renderRoute(`/tutor/students/${SID}/profile`)
     await screen.findByRole('heading', { level: 1, name: 'Nguyễn Văn An' })
     const busy = within(section()).getByLabelText('Đang tải hồ sơ học tập')
     expect(busy).toHaveAttribute('aria-busy', 'true')
@@ -138,7 +138,7 @@ describe('Learning profile: the section (AC1)', { timeout: 20_000 }, () => {
         failing ? problem(503, 'INTERNAL_ERROR') : HttpResponse.json(FILLED),
       ),
     )
-    const { container } = renderRoute(`/tutor/students/${SID}`)
+    const { container } = renderRoute(`/tutor/students/${SID}/profile`)
     const alert = await within(await screen.findByRole('region', { name: 'Hồ sơ học tập' })).findByRole('alert')
     expect(alert).toHaveTextContent('Không tải được hồ sơ học tập.')
     expect(screen.queryByRole('button', { name: 'Sửa hồ sơ học tập' })).not.toBeInTheDocument()
@@ -153,7 +153,7 @@ describe('Learning profile: the section (AC1)', { timeout: 20_000 }, () => {
   it('a 404 on the profile shows the not-found view', async () => {
     workspaceApi()
     server.use(http.get('*/api/v1/tutor/students/:sid/learning-profile', () => problem(404, 'NOT_FOUND')))
-    renderRoute(`/tutor/students/${SID}`)
+    renderRoute(`/tutor/students/${SID}/profile`)
     expect(await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy học viên' })).toBeInTheDocument()
   })
 })
@@ -696,7 +696,7 @@ describe('Learning profile: one form at a time and the guard (AC6)', { timeout: 
     const dialog = await screen.findByRole('alertdialog', { name: 'Bỏ các thay đổi?' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Tiếp tục sửa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(path(router)).toBe(`/tutor/students/${SID}`)
+    expect(path(router)).toBe(`/tutor/students/${SID}/profile`)
     await userEvent.click(screen.getByRole('link', { name: 'Lớp cô Lan' }))
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Bỏ thay đổi' }))
     await waitFor(() => expect(path(router)).toBe('/tutor/today'))

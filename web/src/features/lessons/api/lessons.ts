@@ -1,4 +1,4 @@
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useMemo } from 'react'
 import { api, type components } from '../../../lib/api'
 import { isTutorSession } from './session'
@@ -19,6 +19,10 @@ export const lessonKeys = {
   range: (from: string, to: string, studentId: string | null) => ['lessons', 'range', from, to, studentId] as const,
   detail: (id: string) => ['lessons', id] as const,
   history: (studentId: string) => ['lessons', 'history', studentId] as const,
+  /** The Lessons tab's history, page by page (T-M3.5). */
+  historyPages: (studentId: string) => ['lessons', 'history-pages', studentId] as const,
+  /** The student's upcoming lessons (design §5.1; the workspace header and Overview, T-M3.5). */
+  upcoming: (studentId: string) => ['lessons', 'upcoming', studentId] as const,
   studentOptions: ['lessons', 'student-options'] as const,
   /** Today (T-M3.4): in the lessons family, so every lessons write refreshes it. */
   today: ['lessons', 'today'] as const,
@@ -66,6 +70,36 @@ export function useStudentHistory(studentId: string | null) {
       return page.items
     },
     enabled: studentId !== null,
+  })
+}
+
+/** `GET /tutor/students/{sid}/lessons?scope=upcoming` (design §5.1): scheduled, not yet ended, within 30 days, ascending. */
+export function useStudentUpcoming(studentId: string) {
+  return useQuery({
+    queryKey: lessonKeys.upcoming(studentId),
+    queryFn: async () =>
+      (
+        await api.GET('/api/v1/tutor/students/{sid}/lessons', {
+          params: { path: { sid: studentId }, query: { scope: 'upcoming' } },
+        })
+      ).data as StudentLessonRow[],
+  })
+}
+
+export const HISTORY_PAGE_SIZE = 20
+
+/** The history (design §5.1, newest first), page by page for "Load more" (FR-LES-08). */
+export function useStudentHistoryPages(studentId: string) {
+  return useInfiniteQuery({
+    queryKey: lessonKeys.historyPages(studentId),
+    queryFn: async ({ pageParam }) =>
+      (
+        await api.GET('/api/v1/tutor/students/{sid}/lessons', {
+          params: { path: { sid: studentId }, query: { scope: 'history', page: pageParam, size: HISTORY_PAGE_SIZE } },
+        })
+      ).data as components['schemas']['StudentLessonRowPage'],
+    initialPageParam: 0,
+    getNextPageParam: (last) => (last.page + 1 < last.totalPages ? last.page + 1 : undefined),
   })
 }
 

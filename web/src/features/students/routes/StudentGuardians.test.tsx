@@ -47,7 +47,7 @@ const path = (router: { state: { location: { pathname: string } } }) => router.s
 
 async function openWorkspace(guardians: Array<Record<string, unknown>> = [LAN, BA], initial = {}) {
   const api = workspaceApi(initial, { guardians })
-  const result = renderRoute(`/tutor/students/${SID}`)
+  const result = renderRoute(`/tutor/students/${SID}/profile`)
   await screen.findByRole('heading', { level: 1, name: 'Nguyễn Văn An' })
   if (guardians.length) await within(await screen.findByRole('region', { name: 'Phụ huynh' })).findAllByRole('listitem')
   else await screen.findByText('Chưa thêm phụ huynh nào.')
@@ -117,7 +117,7 @@ describe('Guardians: the section (AC1)', { timeout: 20_000 }, () => {
         return HttpResponse.json([LAN])
       }),
     )
-    renderRoute(`/tutor/students/${SID}`)
+    renderRoute(`/tutor/students/${SID}/profile`)
     await screen.findByRole('heading', { level: 1, name: 'Nguyễn Văn An' })
     const busy = within(section()).getByRole('status', { name: 'Đang tải danh sách phụ huynh' })
     expect(busy).toHaveAttribute('aria-busy', 'true')
@@ -131,7 +131,7 @@ describe('Guardians: the section (AC1)', { timeout: 20_000 }, () => {
   it('error: the alert with Retry inside the section, no Add guardian; Retry loads; the rest of the page works', async () => {
     workspaceApi({}, { guardians: [LAN] })
     server.use(http.get('*/api/v1/tutor/students/:sid/guardians', () => problem(500, 'INTERNAL_ERROR')))
-    const { container } = renderRoute(`/tutor/students/${SID}`)
+    const { container } = renderRoute(`/tutor/students/${SID}/profile`)
     const alert = await within(await screen.findByRole('region', { name: 'Phụ huynh' })).findByRole('alert')
     expect(alert).toHaveTextContent('Không tải được danh sách phụ huynh.')
     expect(addButton()).not.toBeInTheDocument()
@@ -151,7 +151,7 @@ describe('Guardians: the section (AC1)', { timeout: 20_000 }, () => {
   it('a 404 on the guardians shows the not-found view', async () => {
     workspaceApi()
     server.use(http.get('*/api/v1/tutor/students/:sid/guardians', () => problem(404, 'NOT_FOUND')))
-    renderRoute(`/tutor/students/${SID}`)
+    renderRoute(`/tutor/students/${SID}/profile`)
     expect(await screen.findByRole('heading', { level: 1, name: 'Không tìm thấy học viên' })).toBeInTheDocument()
   })
 })
@@ -610,7 +610,7 @@ describe('Guardians: one form at a time and the guard (AC6)', { timeout: 20_000 
     const dialog = await screen.findByRole('alertdialog', { name: 'Bỏ các thay đổi?' })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Tiếp tục sửa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(path(router)).toBe(`/tutor/students/${SID}`)
+    expect(path(router)).toBe(`/tutor/students/${SID}/profile`)
     await userEvent.click(screen.getByRole('link', { name: 'Lớp cô Lan' }))
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Bỏ thay đổi' }))
     await waitFor(() => expect(path(router)).toBe('/tutor/today'))

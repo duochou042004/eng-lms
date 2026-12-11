@@ -209,5 +209,31 @@
     "errorTitle": "Couldn't load Today",
     "errorDescription": "Check your connection and try again.",
     "retry": "Try again"
+  },
+  "workspace": {
+    "nextHeading": "Next lesson",
+    "lastHeading": "Last lesson",
+    "nextNone": "No lessons in the next 30 days.",
+    "lastNone": "No lesson has taken place yet.",
+    "headerNext": "Next lesson:",
+    "headerNone": "No upcoming lesson",
+    "join": "Join",
+    "joinName": "the {{when}} lesson (opens in a new tab)",
+    "open": "Open the lesson",
+    "openName": "{{when}}",
+    "summary": "Summary for the student",
+    "privateNote": "Private note",
+    "upcomingHeading": "Upcoming",
+    "historyHeading": "Past lessons",
+    "upcomingNone": "No lessons in the next 30 days.",
+    "historyEmptyTitle": "No lessons yet",
+    "historyEmptyDescription": "Lessons that have taken place show here, newest first, with their summary and private note.",
+    "loadMore": "Load more",
+    "loadingMore": "Loading more…",
+    "loading": "Loading the lessons",
+    "errorTitle": "Couldn't load the lessons",
+    "errorDescription": "Check your connection and try again.",
+    "retry": "Try again",
+    "lessonsLabel": "Lesson {{when}}"
   }
 }

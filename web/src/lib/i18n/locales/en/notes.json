@@ -1,0 +1,70 @@
+{
+  "title": "Private notes",
+  "privateHint": "Only you see them; the student never does.",
+  "add": "Add note",
+  "newLabel": "New note",
+  "editLabel": "Edit note",
+  "bodyHint": "Supports **bold**, *italic*, lists (- or 1.) and links [text](https://…).",
+  "save": "Save note",
+  "saving": "Saving…",
+  "cancel": "Cancel",
+  "edit": "Edit",
+  "pin": "Pin",
+  "unpin": "Unpin",
+  "delete": "Delete",
+  "noteName": "the note written {{when}}",
+  "pinned": "Pinned",
+  "others": "Other notes",
+  "created": "Written {{when}}",
+  "openLesson": "Open the lesson",
+  "filterLabel": "Filter notes",
+  "filter": {
+    "all": "All",
+    "lesson": "Linked to a lesson",
+    "none": "Not linked"
+  },
+  "loadMore": "Load more",
+  "loadingMore": "Loading more…",
+  "loading": "Loading the notes",
+  "errorTitle": "Couldn't load the notes",
+  "errorDescription": "Check your connection and try again.",
+  "retry": "Try again",
+  "emptyTitle": "No notes yet",
+  "emptyDescription": "Keep what to remember about this student: weak points, what to review, what you promised. Only you see them.",
+  "emptyLesson": "No notes for this lesson yet.",
+  "filteredTitle": "No notes match the filter",
+  "filteredDescription": "Choose All to see every note.",
+  "showAll": "Show all notes",
+  "newTab": "(opens in a new tab)",
+  "errors": {
+    "REQUIRED": "Write the note.",
+    "TOO_LONG": "At most {{max, number}} characters.",
+    "failed": "Couldn't save. Check your connection and try again.",
+    "actionFailed": "That didn't work. Check your connection and try again.",
+    "gone": "This note was deleted elsewhere."
+  },
+  "toast": {
+    "created": "Note added",
+    "saved": "Note saved",
+    "pinned": "Note pinned",
+    "unpinned": "Note unpinned",
+    "deleted": "Note deleted"
+  },
+  "deleteDialog": {
+    "title": "Delete the note written {{when}}?",
+    "description": "The note will be deleted for good. This can't be undone.",
+    "confirm": "Delete note",
+    "keep": "Keep the note",
+    "pending": "Deleting…"
+  },
+  "conflict": {
+    "title": "Changed elsewhere",
+    "description": "This note was just changed in another tab or window. Reload to see the latest version; your unsaved changes will be lost.",
+    "reload": "Reload",
+    "keep": "Keep my changes"
+  },
+  "discardTitle": "Discard this note?",
+  "discardDescription": "What you just typed won't be saved.",
+  "discard": "Discard changes",
+  "keepEditing": "Keep writing"
+}

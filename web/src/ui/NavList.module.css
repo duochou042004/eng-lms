@@ -14,6 +14,13 @@
   flex-flow: row wrap;
 }
 
+/* A tab bar: one row that scrolls in its own box (UI rules T-M3.5: never wraps, never scrolls the page). */
+.tabs {
+  flex-flow: row nowrap;
+  overflow-x: auto;
+  border-block-end: var(--border-width) solid var(--color-border);
+}
+
 .item {
   position: relative;
   display: flex;
@@ -57,7 +64,8 @@
   inline-size: var(--size-marker);
 }
 
-.horizontal .item[aria-current='page']::before {
+.horizontal .item[aria-current='page']::before,
+.tabs .item[aria-current='page']::before {
   inset-inline: var(--space-2);
   inset-block-end: 0;
   block-size: var(--size-marker);
@@ -78,4 +86,8 @@
 .label {
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+
+.tabs .label {
+  white-space: nowrap;
 }

@@ -46,4 +46,19 @@ describe('NavList', () => {
     renderAt('/tutor/today', <NavList label="Nav" items={ITEMS} orientation="horizontal" />)
     expect(screen.getByRole('list')).toHaveClass('horizontal')
   })
+
+  it('as tabs (T-M3.5): one row; an `end` item is current only on its own path; an item navigates with its state', async () => {
+    const tabs = [
+      { id: 'overview', label: 'Tổng quan', icon: <Users />, to: '/s/1', end: true },
+      { id: 'notes', label: 'Ghi chú', icon: <Users />, to: '/s/1/notes', state: { focusId: 'notes' } },
+    ]
+    const { router } = renderAt('/s/1', <NavList label="Tabs" items={tabs} orientation="tabs" />)
+    expect(screen.getByRole('list')).toHaveClass('tabs')
+    expect(screen.getByRole('link', { name: 'Tổng quan' })).toHaveAttribute('aria-current', 'page')
+    await userEvent.click(screen.getByRole('link', { name: 'Ghi chú' }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/s/1/notes'))
+    expect(router.state.location.state).toEqual({ focusId: 'notes' })
+    expect(screen.getByRole('link', { name: 'Tổng quan' })).not.toHaveAttribute('aria-current')
+    expect(screen.getByRole('link', { name: 'Ghi chú' })).toHaveAttribute('aria-current', 'page')
+  })
 })

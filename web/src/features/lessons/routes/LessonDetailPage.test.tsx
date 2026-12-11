@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { changeLocale } from '../../../lib/i18n'
 import { expectNoAxeViolations } from '../../../test/axe'
 import { LID, lessonView, scheduleApi, STUDENT_ID } from '../../../test/lessons'
 import { renderRoute } from '../../../test/render'
@@ -90,6 +91,20 @@ describe('/tutor/lessons/:lessonId', { timeout: 20_000 }, () => {
       expect(button(name)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Mở lại' })).not.toBeInTheDocument()
     await expectNoAxeViolations(container)
+  })
+
+  it('shows every date in one format per locale (T-M3.5 AC9: no "17/12/2026" beside "Tuesday 15 Dec 2026" in en)', async () => {
+    lessonApi({ status: 'COMPLETED', reopenableUntil: '2026-12-17T07:34:00Z' })
+    renderRoute(`/tutor/lessons/${LID}`)
+    await h1('Luyện nói')
+    const main = screen.getByRole('main')
+    expect(main).toHaveTextContent('Có thể mở lại đến 14:34, Thứ Năm, 17/12/2026.')
+    await act(() => changeLocale('en'))
+    await waitFor(() => expect(main).toHaveTextContent('You can reopen it until 14:34, Thursday 17 Dec 2026.'))
+    expect(main).toHaveTextContent('09:00–10:00, Tuesday 15 Dec 2026')
+    expect(main).toHaveTextContent('09:00, Tuesday 15 Dec')
+    // No numeric date anywhere on the en page.
+    expect(main.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}/)
   })
 
   it('Complete: pending, then the new status, focus on the heading; Reopen until the window ends', async () => {

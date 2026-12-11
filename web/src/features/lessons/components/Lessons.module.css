@@ -361,3 +361,101 @@
   font-size: var(--font-size-xl);
   font-weight: var(--font-weight-semibold);
 }
+
+/* The student workspace (T-M3.5): the Overview cards and the Lessons timeline, one column. */
+.sectionTitle:focus {
+  outline: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  max-inline-size: var(--size-reading-max);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-inline-size: var(--size-reading-max);
+}
+
+/* The date and time line: each part never wraps inside (UI rules), the parts wrap between them. */
+.when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* The link that opens the lesson: a 44 px target. */
+.whenLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-control-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The summary: three lines at most, the full text on the detail (UI rules). */
+.clamp {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+}
+
+.fieldLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Tutor-only content (UI rules): a distinct background and the "Private note" label. */
+.private {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-private-subtle);
+  overflow-wrap: anywhere;
+}
+
+.privateLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--color-private-text);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* The header's next lesson line (beside the status and username). */
+.headerNext {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+}

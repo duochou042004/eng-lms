@@ -20,7 +20,7 @@ const path = (router: { state: { location: { pathname: string } } }) => router.s
 
 async function openEdit(initial: Record<string, unknown> = {}, options?: Parameters<typeof workspaceApi>[1]) {
   const api = workspaceApi(initial, options)
-  const result = renderRoute(`/tutor/students/${SID}`)
+  const result = renderRoute(`/tutor/students/${SID}/profile`)
   await h1('Nguyễn Văn An')
   await userEvent.click(editButton())
   await screen.findByRole('form', { name: 'Sửa hồ sơ' })
@@ -309,7 +309,7 @@ describe('Edit profile: the unsaved changes guard (AC8)', { timeout: 20_000 }, (
     await expectNoAxeViolations(document.body)
     await userEvent.click(within(dialog).getByRole('button', { name: 'Tiếp tục sửa' }))
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument())
-    expect(path(router)).toBe(`/tutor/students/${SID}`)
+    expect(path(router)).toBe(`/tutor/students/${SID}/profile`)
     expect(field('Email')).toHaveValue('an@example.comx')
     await userEvent.click(screen.getByRole('link', { name: 'Lớp cô Lan' }))
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Bỏ thay đổi' }))
@@ -322,7 +322,7 @@ describe('Edit profile: the unsaved changes guard (AC8)', { timeout: 20_000 }, (
     await openAccountMenu()
     await userEvent.click(screen.getByRole('link', { name: 'Đổi mật khẩu' }))
     expect(await screen.findByRole('alertdialog', { name: 'Bỏ các thay đổi?' })).toBeInTheDocument()
-    expect(path(router)).toBe(`/tutor/students/${SID}`)
+    expect(path(router)).toBe(`/tutor/students/${SID}/profile`)
   })
 
   it('Cancel of a dirty form asks: Keep editing stays, Discard closes the form; a clean Cancel closes at once', async () => {

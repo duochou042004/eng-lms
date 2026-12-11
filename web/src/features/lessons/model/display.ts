@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { formatTime, instantToZonedParts, sameZone } from '../../../lib/time/zoned'
+import { formatDayHeading, formatTime, instantToZonedParts, sameZone } from '../../../lib/time/zoned'
 import type { LessonRow } from '../api/lessons'
 
 const MINUTE_MS = 60_000
@@ -20,6 +20,16 @@ export function useTimeRange() {
       start: formatTime(startsAt, zone),
       end: formatTime(new Date(new Date(startsAt).getTime() + durationMinutes * MINUTE_MS), zone),
     })
+}
+
+/** "09:00–10:00, Thứ Ba, 15/12/2026" in the account's zone: the lesson pages' one format (T-M3.5 AC9). */
+export function useLessonWhen() {
+  const { i18n } = useTranslation('lessons')
+  const timeRange = useTimeRange()
+  return (lesson: Pick<LessonRow, 'startsAt' | 'durationMinutes'>, zone: string, withYear = true) => ({
+    time: timeRange(lesson.startsAt, lesson.durationMinutes, zone),
+    day: formatDayHeading(instantToZonedParts(lesson.startsAt, zone).date, i18n.language, withYear),
+  })
 }
 
 /** The lessons of each visible day (in the account's zone), in their order. */

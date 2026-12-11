@@ -3,6 +3,7 @@ import { Fragment, useEffect, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { usePageTitle } from '../../../lib/i18n/pageTitle'
+import { formatDateTime } from '../../../lib/time'
 import {
   Button,
   ButtonLink,
@@ -22,6 +23,7 @@ import {
   type DataListRow,
 } from '../../../ui'
 import { useAnyStudent, useStudentList, type StudentRow } from '../api/students'
+import { useSessionTimeZone } from '../api/tutorSession'
 import { StudentStatusBadge } from '../components/StudentStatusBadge'
 import styles from '../components/Students.module.css'
 import '../i18n'
@@ -32,7 +34,7 @@ const SEARCH_DEBOUNCE_MS = 300
 /** A pressed control that unmounts with its state leaves focus to the page heading, never to body (T-M2.19 AC8). */
 const focusHeading = () => document.querySelector<HTMLElement>('main h1')?.focus()
 const SEARCH_ID = 'students-search'
-type Column = 'name' | 'status' | 'email' | 'phone'
+type Column = 'name' | 'nextLesson' | 'status' | 'email' | 'phone'
 
 /**
  * `/tutor/students` (FR-STU-02 as the API serves it, DEC-097 (5); T-M2.5 scopes 2–3): the searchable, filterable,
@@ -82,6 +84,7 @@ export function StudentsListPage() {
 
   const firstUse = settled && data.totalItems === 0 && (view.archived ? !view.q : any.data === false)
   const sortOptions: Array<{ id: ListSort; label: string }> = [
+    { id: 'nextLesson', label: t('list.sortNextLesson') },
     { id: 'name', label: t('list.sortName') },
     { id: 'newest', label: t('list.sortNewest') },
   ]
@@ -210,7 +213,8 @@ function ListBody({
   onClearFilters,
   onPage,
 }: ListBodyProps) {
-  const { t } = useTranslation('students')
+  const { t, i18n } = useTranslation('students')
+  const timeZone = useSessionTimeZone()
   const listTop = useRef<HTMLDivElement>(null)
   if (loading) return <ListSkeleton />
   if (!data) return null
@@ -247,10 +251,12 @@ function ListBody({
   }
   const columns: Array<DataListColumn<Column>> = [
     // Fixed shares (AC12 (t)): the table never grows with its content; the badge (vi, en) and a phone fit their columns.
-    { id: 'name', header: t('list.columns.name'), width: '29%' },
-    { id: 'status', header: t('list.columns.status'), width: '16.5%', inTitle: true },
-    { id: 'email', header: t('list.columns.email'), width: '31%' },
-    { id: 'phone', header: t('list.columns.phone'), width: '23.5%' },
+    // T-M3.5: the next lesson takes 20 %, the others scaled from T-M2.5's shares (29 / 16.5 / 31 / 23.5 × 0.8).
+    { id: 'name', header: t('list.columns.name'), width: '23.2%' },
+    { id: 'nextLesson', header: t('list.columns.nextLesson'), width: '20%', labelInList: true },
+    { id: 'status', header: t('list.columns.status'), width: '13.2%', inTitle: true },
+    { id: 'email', header: t('list.columns.email'), width: '24.8%' },
+    { id: 'phone', header: t('list.columns.phone'), width: '18.8%' },
   ]
   const rows: DataListRow<Column>[] = data.items.map((student: StudentRow) => ({
     id: student.id,
@@ -264,6 +270,7 @@ function ListBody({
           <span className={styles.username}>@{student.username}</span>
         </span>
       ),
+      nextLesson: <NextLessonText row={student} locale={i18n.language} timeZone={timeZone} />,
       status: <StudentStatusBadge status={student.status} />,
       email: student.email ? <EmailText value={student.email} /> : null,
       phone: student.phone ? <PhoneText value={student.phone} /> : null,
@@ -324,6 +331,29 @@ function Pager({ page, pages, listTop, onPage }: PagerProps) {
       </Button>
       <output className={styles.visuallyHidden}>{announcement}</output>
     </nav>
+  )
+}
+
+/**
+ * The next lesson in the account's zone, "14:00, 15/12/2026" (FR-STU-02); the time and the date never break inside, and
+ * "—" when there is none (read as "No next lesson").
+ */
+function NextLessonText({ row, locale, timeZone }: { row: StudentRow; locale: string; timeZone?: string }) {
+  const { t } = useTranslation('students')
+  // The contract types `nextLesson` as always present, but the API sends `null` when there is none (design §7).
+  const next = row.nextLesson as StudentRow['nextLesson'] | null
+  if (!next)
+    return (
+      <>
+        <span aria-hidden="true">—</span>
+        <span className={styles.visuallyHidden}>{t('list.noNextLesson')}</span>
+      </>
+    )
+  const [time, date] = formatDateTime(next.startsAt, locale, timeZone).split(', ')
+  return (
+    <>
+      <span className={styles.nowrap}>{time},</span> <span className={styles.nowrap}>{date}</span>
+    </>
   )
 }
 

@@ -28,7 +28,7 @@ const h1 = (name: string) => screen.findByRole('heading', { level: 1, name })
 describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
   it('shows the header (name h1, status, @username), the Profile view and the note with its line breaks', async () => {
     studentApi(() => HttpResponse.json(student()))
-    const { container } = renderRoute(`/tutor/students/${SID}`)
+    const { container } = renderRoute(`/tutor/students/${SID}/profile`)
     const heading = await h1('Nguyễn Văn An')
     const header = heading.closest('header')!
     expect(header).toHaveTextContent('Đang học')
@@ -54,7 +54,7 @@ describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
 
   it('links phone (tel:), email (mailto:) and an https handle (new tab, no opener or referrer), in the header and the contacts', async () => {
     studentApi(() => HttpResponse.json(student()))
-    renderRoute(`/tutor/students/${SID}`)
+    renderRoute(`/tutor/students/${SID}/profile`)
     await h1('Nguyễn Văn An')
     const quick = screen.getByRole('navigation', { name: 'Liên hệ học viên' })
     expect(within(quick).getByRole('link', { name: 'Gọi 0901 234 567' })).toHaveAttribute('href', 'tel:0901234567')
@@ -96,7 +96,7 @@ describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
         }),
       ),
     )
-    const { container } = renderRoute(`/tutor/students/${SID}`)
+    const { container } = renderRoute(`/tutor/students/${SID}/profile`)
     await h1('Nguyễn Văn An')
     expect(container.querySelectorAll('main a[href]:not([href^="/"])')).toHaveLength(0)
     expect(screen.queryByRole('navigation', { name: 'Liên hệ học viên' })).not.toBeInTheDocument()
@@ -112,7 +112,7 @@ describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
 
   it('says "Not added" for empty values', async () => {
     studentApi(() => HttpResponse.json(student({ email: null, phone: null, contactHandles: [], note: null })))
-    renderRoute(`/tutor/students/${SID}`)
+    renderRoute(`/tutor/students/${SID}/profile`)
     await h1('Nguyễn Văn An')
     expect(within(screen.getByRole('region', { name: 'Liên hệ' })).getAllByText('Chưa có')).toHaveLength(3)
     expect(within(screen.getByRole('region', { name: 'Ghi chú' })).getByText('Chưa có')).toBeInTheDocument()

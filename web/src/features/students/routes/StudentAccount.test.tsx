@@ -30,7 +30,7 @@ const path = (router: { state: { location: { pathname: string } } }) => router.s
 
 async function openWorkspace(initial: Record<string, unknown> = {}) {
   const api = workspaceApi(initial)
-  const result = renderRoute(`/tutor/students/${SID}`)
+  const result = renderRoute(`/tutor/students/${SID}/profile`)
   await h1('Nguyễn Văn An')
   return { api, ...result }
 }

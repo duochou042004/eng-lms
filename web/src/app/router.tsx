@@ -86,11 +86,44 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                     Component: (await import('../features/students/routes/AddStudentPage')).AddStudentPage,
                   }),
                 },
+                // T-M3.5: the workspace layout (students) with its tabs, each a chunk of its feature; the router composes
+                // the lessons feature's header line in (features do not import each other).
                 {
                   path: 'students/:studentId',
-                  lazy: async () => ({
-                    Component: (await import('../features/students/routes/StudentWorkspacePage')).StudentWorkspacePage,
-                  }),
+                  lazy: async () => {
+                    const [{ StudentWorkspacePage }, { WorkspaceNextLesson }] = await Promise.all([
+                      import('../features/students/routes/StudentWorkspacePage'),
+                      import('../features/lessons/components/WorkspaceLessons'),
+                    ])
+                    return { Component: () => <StudentWorkspacePage NextLesson={WorkspaceNextLesson} /> }
+                  },
+                  children: [
+                    {
+                      index: true,
+                      lazy: async () => ({
+                        Component: (await import('../features/lessons/routes/WorkspaceOverviewTab'))
+                          .WorkspaceOverviewTab,
+                      }),
+                    },
+                    {
+                      path: 'lessons',
+                      lazy: async () => ({
+                        Component: (await import('../features/lessons/routes/WorkspaceLessonsTab')).WorkspaceLessonsTab,
+                      }),
+                    },
+                    {
+                      path: 'notes',
+                      lazy: async () => ({
+                        Component: (await import('../features/notes/routes/WorkspaceNotesTab')).WorkspaceNotesTab,
+                      }),
+                    },
+                    {
+                      path: 'profile',
+                      lazy: async () => ({
+                        Component: (await import('../features/students/routes/StudentProfileTab')).StudentProfileTab,
+                      }),
+                    },
+                  ],
                 },
                 // T-M3.3: the Schedule and the lesson pages, each its own chunk from the lessons feature.
                 {
@@ -107,9 +140,14 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                 },
                 {
                   path: 'lessons/:lessonId',
-                  lazy: async () => ({
-                    Component: (await import('../features/lessons/routes/LessonDetailPage')).LessonDetailPage,
-                  }),
+                  // T-M3.5: the lesson's private notes (the notes feature) composed into the page.
+                  lazy: async () => {
+                    const [{ LessonDetailPage }, { LessonNotes }] = await Promise.all([
+                      import('../features/lessons/routes/LessonDetailPage'),
+                      import('../features/notes/components/LessonNotes'),
+                    ])
+                    return { Component: () => <LessonDetailPage Notes={LessonNotes} /> }
+                  },
                 },
                 // T-M2.6: Settings, a layout with tabs (Workspace, Account, T-M2.35); the index redirects to Workspace.
                 {
