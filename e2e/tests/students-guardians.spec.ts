@@ -52,7 +52,7 @@ test.describe('Guardians (T-M2.15)', () => {
   }, testInfo) => {
     const created = await profileStudent(page, 'Phụ Huynh Mới')
     const writes = guardianWrites(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     const section = guardiansRegion(page)
     await expect(section.getByText('Chưa thêm phụ huynh nào.')).toBeVisible()
@@ -152,7 +152,7 @@ test.describe('Guardians (T-M2.15)', () => {
     )
     expect([...longName].length).toBe(120)
     const created = await profileStudent(page, 'Mười Phụ Huynh', { guardians })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const section = guardiansRegion(page)
     await expect(section.getByRole('heading', { level: 3 })).toHaveCount(10)
     expect(await guardianNames(page)).toEqual(guardians.map((g) => g.name))
@@ -176,7 +176,7 @@ test.describe('Guardians (T-M2.15)', () => {
       guardians: [fictitiousGuardian(10, { name: 'Đỗ Thị Hư Cấu', notes: 'Dòng một' })],
     })
     const writes = guardianWrites(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await page.getByRole('button', { name: 'Sửa Đỗ Thị Hư Cấu' }).click()
     const form = page.getByRole('form', {
       name: 'Sửa phụ huynh Đỗ Thị Hư Cấu',
@@ -238,10 +238,10 @@ test.describe('Guardians (T-M2.15)', () => {
       guardians: [fictitiousGuardian(20, { name: 'Vũ Thị Hư Cấu' }), fictitiousGuardian(21, { name: 'Vũ Văn Giả' })],
     })
     const url = `/tutor/students/${created.student.id}`
-    await page.goto(url)
+    await page.goto(`${url}/profile`)
     await page.getByRole('button', { name: 'Sửa Vũ Thị Hư Cấu' }).click()
     const other = await context.newPage()
-    await other.goto(url)
+    await other.goto(`${url}/profile`)
     await other.getByRole('button', { name: 'Sửa Vũ Thị Hư Cấu' }).click()
     await other.getByRole('textbox', { name: 'Điện thoại' }).fill('+1 555 0199')
     await other.getByRole('button', { name: 'Lưu', exact: true }).click()
@@ -294,11 +294,11 @@ test.describe('Guardians (T-M2.15)', () => {
     const created = await profileStudent(page, 'Chín Phụ Huynh', {
       guardians: Array.from({ length: 9 }, (_, i) => fictitiousGuardian(30 + i)),
     })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await page.getByRole('button', { name: 'Thêm phụ huynh' }).click()
     await page.getByRole('textbox', { name: 'Tên (bắt buộc)' }).fill('Người Thứ Mười Một')
     const other = await context.newPage()
-    await other.goto(`/tutor/students/${created.student.id}`)
+    await other.goto(`/tutor/students/${created.student.id}/profile`)
     await other.getByRole('button', { name: 'Thêm phụ huynh' }).click()
     await other.getByRole('textbox', { name: 'Tên (bắt buộc)' }).fill('Người Thứ Mười')
     await other.getByRole('button', { name: 'Lưu', exact: true }).click()
@@ -324,7 +324,7 @@ test.describe('Guardians (T-M2.15)', () => {
       ],
     })
     const writes = guardianWrites(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const remove = page.getByRole('button', { name: 'Xoá Phan Thị Hư Cấu' })
     await remove.click()
     const dialog = page.getByRole('alertdialog', {
@@ -374,7 +374,7 @@ test.describe('Guardians (T-M2.15)', () => {
     const created = await profileStudent(page, 'Một Biểu Mẫu', {
       guardians: [fictitiousGuardian(50, { name: 'Hồ Thị Hư Cấu' })],
     })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const section = guardiansRegion(page)
     await page.getByRole('button', { name: 'Sửa hồ sơ', exact: true }).click()
     await expect(section.getByText('Hãy lưu hoặc huỷ thay đổi trước.')).toBeVisible()
@@ -395,7 +395,7 @@ test.describe('Guardians (T-M2.15)', () => {
     await expect(discard).toBeVisible()
     await discard.getByRole('button', { name: 'Tiếp tục sửa' }).click()
     await expect(discard).toHaveCount(0)
-    await expect(page).toHaveURL(new RegExp(`/tutor/students/${created.student.id}$`))
+    await expect(page).toHaveURL(new RegExp(`/tutor/students/${created.student.id}/profile$`))
     await expect(page.locator('[data-exiting]')).toHaveCount(0)
     await expectFocusNotLost(page)
     await page.getByRole('form', { name: 'Phụ huynh mới' }).getByRole('button', { name: 'Huỷ' }).click()
@@ -455,6 +455,8 @@ test.describe('Guardians (T-M2.15)', () => {
     ])
     await page.getByRole('link', { name: 'Mở không gian học viên' }).click()
     await expect(h1(page, name)).toBeVisible()
+    // T-M3.5: the workspace opens on the Overview; the guardians are on the Profile tab.
+    await page.getByRole('navigation', { name: 'Các mục của học viên' }).getByRole('link', { name: 'Hồ sơ' }).click()
     await expect(guardiansRegion(page).getByRole('heading', { level: 3 })).toHaveText(['Lý Thị Hư Cấu', 'Lý Văn Giả'])
   })
 
@@ -478,7 +480,7 @@ test.describe('Guardians (T-M2.15)', () => {
 
   test('AC9: keyboard-only add, edit and remove (Tab, typing, Enter)', async ({ page }, testInfo) => {
     const created = await profileStudent(page, 'Bàn Phím Phụ Huynh')
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     const tabTo = async (target: Locator, max = 80) => {
       for (let i = 0; i < max; i++) {
@@ -540,7 +542,7 @@ test.describe('English UI (T-M2.15 AC9)', () => {
     consoleGuard,
   }, testInfo) => {
     const none = await profileStudent(page, 'English No Guardians')
-    await page.goto(`/tutor/students/${none.student.id}`)
+    await page.goto(`/tutor/students/${none.student.id}/profile`)
     await expect(guardiansRegion(page).getByText('No guardians added.')).toBeVisible()
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'guardians-empty-en')
@@ -559,7 +561,7 @@ test.describe('English UI (T-M2.15 AC9)', () => {
         fictitiousGuardian(60 + i, { name: `Invented Guardian ${i + 1}` }),
       ),
     })
-    await page.goto(`/tutor/students/${ten.student.id}`)
+    await page.goto(`/tutor/students/${ten.student.id}/profile`)
     await expect(guardiansRegion(page).getByRole('heading', { level: 3 })).toHaveCount(10)
     await expect(guardiansRegion(page).getByText('Up to 10 guardians. Remove one to add another.')).toBeVisible()
     await expectSettledAccessible(page)
@@ -575,7 +577,7 @@ test.describe('English UI (T-M2.15 AC9)', () => {
         { name: 'John Madeup' },
       ],
     })
-    await page.goto(`/tutor/students/${two.student.id}`)
+    await page.goto(`/tutor/students/${two.student.id}/profile`)
     await expect(guardiansRegion(page).getByRole('heading', { level: 3 })).toHaveText(['Jane Invented', 'John Madeup'])
     await expect(guardiansRegion(page).getByText('Not added')).toHaveCount(4)
     await expectSettledAccessible(page)
@@ -652,10 +654,10 @@ test.describe('English UI (T-M2.15 AC9)', () => {
         `/api/v1/tutor/students/${created.student.id}/guardians`,
       )
     ).body
-    await page.goto(url)
+    await page.goto(`${url}/profile`)
     await page.getByRole('button', { name: 'Edit Rose Invented' }).click()
     const other = await context.newPage()
-    await other.goto(url)
+    await other.goto(`${url}/profile`)
     expect(
       (
         await apiCall(other, 'PATCH', `/api/v1/tutor/guardians/${ids[0]!.id}`, {

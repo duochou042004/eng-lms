@@ -661,7 +661,7 @@ test.describe("AC9: dates in the account time zone", () => {
       expect(
         (await apiCall(page, "PATCH", PREFERENCES, { timeZone: zone })).status,
       ).toBe(200);
-      await page.goto(`/tutor/students/${created.student.id}`);
+      await page.goto(`/tutor/students/${created.student.id}/profile`);
       await expect(h1(page, created.student.fullName)).toBeVisible();
       const value = page
         .getByRole("region", { name: "Thông tin cá nhân" })

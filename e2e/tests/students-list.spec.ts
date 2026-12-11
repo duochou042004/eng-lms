@@ -156,6 +156,8 @@ test.describe('Add student (F2) and the credentials card', () => {
     await expect(page.getByRole('heading', { level: 2, name: 'Đã tạo học viên' })).toBeFocused()
     await page.getByRole('link', { name: 'Mở không gian học viên' }).click()
     await expect(h1(page, name)).toBeVisible()
+    // T-M3.5: the workspace opens on the Overview; the contacts are on the Profile tab.
+    await page.getByRole('navigation', { name: 'Các mục của học viên' }).getByRole('link', { name: 'Hồ sơ' }).click()
 
     const contacts = page.getByRole('region', { name: 'Liên hệ', exact: true })
     await expect(contacts.getByRole('link', { name: `Gửi email tới lienhe.${t}@example.com` })).toHaveAttribute(
@@ -510,7 +512,7 @@ test.describe('Students list', () => {
     if (wide(page)) {
       await expect(page.getByRole('table', { name: 'Học viên' })).toBeVisible()
       // No Username column (AC12 (q)): `@username` is the name cell's second line.
-      await expect(page.getByRole('columnheader')).toHaveText(['Họ tên', 'Trạng thái', 'Email', 'Điện thoại'])
+      await expect(page.getByRole('columnheader')).toHaveText(['Họ tên', 'Buổi học tới', 'Trạng thái', 'Email', 'Điện thoại'])
       // Phone and status stay on one line (AC12 (d)). A three-word name and a 20-character email take at most 2 lines,
       // a 20-character username one (AC12 (q)); a 40-character username is fully there.
       expect(await lineCount(page.getByRole('cell', { name: '+84 90 123 4567' }))).toBe(1)
@@ -718,16 +720,17 @@ test.describe('Workspace page', () => {
       username: `e2e-odd-${t}`,
       contactHandles: refused.map((value, i) => ({ label: `Kênh ${i + 1}`, value })),
     })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, `Giá Trị Lạ ${t}`)).toBeVisible()
     const contacts = page.getByRole('region', { name: 'Liên hệ', exact: true })
     for (const [i, value] of refused.entries()) {
       await expect(contacts.getByText(value, { exact: true })).toBeVisible()
       await expect(contacts.getByRole('button', { name: `Sao chép Kênh ${i + 1}` })).toBeVisible()
     }
-    expect(await page.locator('main a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')))).toEqual([
-      '/tutor/students',
-    ])
+    // T-M3.5: the workspace now links its tabs and header actions (app routes); no refused value became a link.
+    const hrefs = await page.locator('main a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
+    expect(hrefs).toContain('/tutor/students')
+    expect(hrefs.filter((href) => !href!.startsWith('/tutor/'))).toEqual([])
     await expect(contacts.getByText('Chưa có').first()).toBeVisible()
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'workspace-refused-values-vi')
@@ -783,6 +786,8 @@ test.describe('English UI (AC10)', () => {
     await shot(page, testInfo, 'credentials-card-en')
     await page.getByRole('link', { name: 'Open workspace' }).click()
     await expect(h1(page, name)).toBeVisible()
+    // T-M3.5: the workspace opens on the Overview; "Not added" values are on the Profile tab.
+    await page.getByRole('navigation', { name: "Student's sections" }).getByRole('link', { name: 'Profile' }).click()
     await expect(page.getByText('Not added').first()).toBeVisible()
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'workspace-en')
@@ -832,7 +837,7 @@ test.describe('English UI (AC10)', () => {
     await page.goto(`/tutor/students?q=${encodeURIComponent(long.username)}`)
     const link = page.getByRole('link', { name: long.fullName })
     await expect(link).toBeVisible()
-    if (wide(page)) await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Status', 'Email', 'Phone'])
+    if (wide(page)) await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Next lesson', 'Status', 'Email', 'Phone'])
     else await expect(page.getByRole('list', { name: 'Students' })).toBeVisible()
     await expectNoMidWordBreak(link)
     await expectNoHorizontalScroll(page)
@@ -860,7 +865,7 @@ test.describe('English UI (AC10)', () => {
       username: `e2e-odd-en-${t}`,
       contactHandles: refused.map((value, i) => ({ label: `Channel ${i + 1}`, value })),
     })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const contacts = page.getByRole('region', { name: 'Contacts', exact: true })
     for (const [i, value] of refused.entries()) {
       await expect(contacts.getByText(value, { exact: true })).toBeVisible()

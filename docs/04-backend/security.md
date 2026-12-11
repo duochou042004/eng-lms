@@ -233,7 +233,16 @@ The **authz matrix test** enumerates `RequestMappingHandlerMapping`. For each ha
 - Embed allow-list (registry, DEC-019): YouTube (`youtube.com`, `youtu.be` → `https://www.youtube-nocookie.com/embed/{id}`), Vimeo
   (`player.vimeo.com/video/{id}`), Google Drive file preview (`drive.google.com/file/d/{id}/preview`), SoundCloud (widget URL).
   An unknown provider is rejected, and the tutor is told to use the LINK kind instead.
-- Markdown in notes: a minimal subset rendered on the client with a safe renderer (no raw HTML).
+- Markdown in notes: a minimal subset rendered on the client with a safe renderer (no raw HTML). **As built (T-M3.5):**
+  `web/src/lib/markdown` (`Markdown`, no dependency) renders paragraphs (a single line break kept as `<br>`), `**bold**`, `*italic*`,
+  `- ` and `1. ` lists and links (`[text]` followed by the URL in parentheses) by building React elements only: every input character reaches the DOM as a text node,
+  so a tag such as `<script>` or `<img onerror>` shows as text. A link's URL must parse (`new URL`) to `http:`, `https:` or `mailto:`
+  (`safeHref`; `javascript:`, `data:`, `vbscript:`, `file:`, relative and protocol-relative URLs, also with tabs or mixed case, stay plain
+  text as typed); a link opens in a new tab with `rel="noopener noreferrer"`, its text plain. Every closing delimiter is found through
+  tables built once per line, so parsing is linear (10,000 characters of `[`, `*`, `**[` render at once). Unit tests with the hostile
+  inputs: `Markdown.test.tsx`; `noRawHtml.test.ts` fails when any file under `web/src` contains React's raw-HTML prop (seen failing on a
+  fixture). Private notes are tutor-only: the notes UI and the lessons' `noteExcerpt` render on `/tutor/**` routes only and call
+  `/api/v1/tutor/**` only (the student pages, T-M3.7, never read notes).
 - **Student contact values (T-M2.5, DEC-100 SEC S4-8):** the frontend builds an `href` from a student's phone, email or contact handle only
   through `features/students/model/contactHref.ts`: `tel:` (a leading `+` and digits, ≥ 3 digits), `mailto:` (exactly one address with a
   dotted domain and no whitespace, `?`, `#`, `,`, `;`, `%`, `:`, `/`, `<`, `>`, `"`, `\` or control character) or a handle that parses to

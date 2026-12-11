@@ -47,7 +47,7 @@ test.describe('M2 polish (T-M2.20)', () => {
     }, testInfo) => {
       if (locale === 'en') await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
       const created = await profileStudent(page, 'Giới Hạn Ghi Chú')
-      await page.goto(`/tutor/students/${created.student.id}`)
+      await page.goto(`/tutor/students/${created.student.id}/profile`)
       await lpEdit(page).click()
       const form = lpForm(page)
       const notes = form.getByRole('textbox', { name: copy.notes })
@@ -68,7 +68,7 @@ test.describe('M2 polish (T-M2.20)', () => {
     page,
   }, testInfo) => {
     const created = await profileStudent(page, 'Thẻ Hai Lý Do')
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await lpEdit(page).click()
     const strengths = tagGroup(page, 'Điểm mạnh')
     const input = strengths.getByRole('textbox')
@@ -97,7 +97,7 @@ test.describe('M2 polish (T-M2.20)', () => {
   }, testInfo) => {
     const created = await profileStudent(page, 'Thẻ Điền Một Lần')
     await apiProfile(page, created.student.id, { strengths: ['Nghe'] })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await lpEdit(page).click()
     const strengths = tagGroup(page, 'Điểm mạnh')
     const input = strengths.getByRole('textbox')
@@ -126,7 +126,7 @@ test.describe('English UI', () => {
 
   test('AC8: two reasons on a pasted tag list, then in the summary (en)', async ({ page }, testInfo) => {
     const created = await profileStudent(page, 'Two Reasons Tag')
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await lpEdit(page).click()
     const strengths = tagGroup(page, 'Strengths')
     const input = strengths.getByRole('textbox')
@@ -148,7 +148,7 @@ test.describe('English UI', () => {
   test('AC10: text filled in one input event, then Save: both reasons (en)', async ({ page }, testInfo) => {
     const created = await profileStudent(page, 'Fill Once Tag')
     await apiProfile(page, created.student.id, { strengths: ['Listening'] })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await lpEdit(page).click()
     const strengths = tagGroup(page, 'Strengths')
     await strengths.getByRole('textbox').fill('LISTENING, Bad\u0007x')

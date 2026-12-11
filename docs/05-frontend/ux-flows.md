@@ -80,6 +80,10 @@ step when empty. Measured by `e2e/tests/lessons.spec.ts`: from the button **3 st
 `steps-f3-button`), from `?student=` with a typed date, time and note **5 steps** (`steps-f3-url`). An overlap adds the
 warning: **Schedule anyway** (1 step) or **Change time** (focus back to the time).
 
+**As built (T-M3.5): from the student header.** Every workspace tab shows **Schedule lesson** in the header; it opens
+`/tutor/lessons/new?student=:sid` with the student preselected and the defaults applied. Measured by `e2e/tests/workspace.spec.ts`
+(`steps-f3-header`): Schedule lesson → date → Schedule, **3 steps**.
+
 ## F4 Create an assessment (SPEC §50): budget ≤ 12 steps for 2 sections × 5 picked questions (excluding typing question content)
 
 ```text
@@ -137,6 +141,14 @@ From the student's Profile view, Learning profile section: **Edit learning profi
 type a weakness and press Enter (the chip is added, focus stays in the input) → **Save** ("Learning profile saved" toasts, focus on **Edit
 learning profile**). Text left in a tag input is committed by Save. E2E: `e2e/tests/students-learning-profile.spec.ts` (step log
 `evidence/T-M2.17/records/<project>/steps-f12.json`, 3 steps at 360, 768 and 1280).
+
+## Quick note (FR-NOTE-03, T-M3.5): budget ≤ 2 steps to the open editor
+
+From any workspace tab, the header's **Add note** opens the Notes tab (`/notes?new=1`) with the new-note editor open and focused (the
+link's history state names the field as route focus target); then type and **Save note** (focus back on **Add note**, "Note added"
+toasts). Cancel or Save drops `?new=1` in place, so Back never reopens it. Measured by `e2e/tests/workspace.spec.ts`
+(`steps-quick-note`): **1 step** to the focused editor, keyboard only (Tab to Add note, Enter). The Notes tab's own **Add note** and the
+lesson detail's notes section open the same editor in place.
 
 ## Flow review checklist (UX reviewer)
 

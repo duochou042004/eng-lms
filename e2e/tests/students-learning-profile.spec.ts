@@ -75,7 +75,7 @@ test.describe('Learning profile (T-M2.17)', () => {
   }, testInfo) => {
     const created = await profileStudent(page, 'Hồ Sơ Học Tập')
     const writes = profileWrites(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     const section = lpRegion(page)
     await expect(lpEdit(page)).toBeVisible()
@@ -175,7 +175,7 @@ test.describe('Learning profile (T-M2.17)', () => {
       learningNotes: 'Dòng một\nDòng hai',
       customFields: fields,
     })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const section = lpRegion(page)
     await expect(section.getByRole('listitem')).toHaveCount(60)
     await expect(section.getByRole('list').first().getByRole('listitem')).toHaveText(tags)
@@ -247,7 +247,7 @@ test.describe('Learning profile (T-M2.17)', () => {
     const created = await profileStudent(page, 'Lỗi Hồ Sơ')
     await apiProfile(page, created.student.id, { strengths: ['Nghe'] })
     const writes = profileWrites(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await lpEdit(page).click()
     const form = lpForm(page)
     const level = form.getByRole('textbox', { name: 'Trình độ hiện tại' })
@@ -312,7 +312,7 @@ test.describe('Learning profile (T-M2.17)', () => {
   }) => {
     const created = await profileStudent(page, 'Bấm Chuột Hồ Sơ')
     const writes = profileWrites(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await lpEdit(page).click()
     const form = lpForm(page)
     await form.getByRole('button', { name: 'Thêm mục' }).click()
@@ -346,10 +346,10 @@ test.describe('Learning profile (T-M2.17)', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     const created = await profileStudent(page, 'Hai Tab Hồ Sơ')
     const url = `/tutor/students/${created.student.id}`
-    await page.goto(url)
+    await page.goto(`${url}/profile`)
     await lpEdit(page).click()
     const other = await context.newPage()
-    await other.goto(url)
+    await other.goto(`${url}/profile`)
     await lpEdit(other).click()
     await lpForm(other).getByRole('textbox', { name: 'Trình độ hiện tại' }).fill('B2')
     await lpSave(other).click()
@@ -403,7 +403,7 @@ test.describe('Learning profile (T-M2.17)', () => {
     const created = await profileStudent(page, 'Một Biểu Mẫu Hồ Sơ', {
       guardians: [fictitiousGuardian(60, { name: 'Lý Thị Hư Cấu' })],
     })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const hint = 'Hãy lưu hoặc huỷ thay đổi trước.'
     await lpEdit(page).click()
     for (const name of ['Sửa hồ sơ', 'Thêm phụ huynh', 'Sửa Lý Thị Hư Cấu', 'Xoá Lý Thị Hư Cấu'])
@@ -419,7 +419,7 @@ test.describe('Learning profile (T-M2.17)', () => {
     await expect(discard).toBeVisible()
     await discard.getByRole('button', { name: 'Tiếp tục sửa' }).click()
     await expect(discard).toHaveCount(0)
-    await expect(page).toHaveURL(new RegExp(`/tutor/students/${created.student.id}$`))
+    await expect(page).toHaveURL(new RegExp(`/tutor/students/${created.student.id}/profile$`))
     await expect(page.locator('[data-exiting]')).toHaveCount(0)
     await expectFocusNotLost(page)
     await lpForm(page).getByRole('button', { name: 'Huỷ', exact: true }).click()
@@ -442,7 +442,7 @@ test.describe('Learning profile (T-M2.17)', () => {
     page,
   }, testInfo) => {
     const created = await profileStudent(page, 'Bàn Phím Hồ Sơ')
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     const tabTo = async (target: Locator, max = 120) => {
       for (let i = 0; i < max; i++) {
@@ -513,7 +513,7 @@ test.describe('Learning profile (T-M2.17)', () => {
   }) => {
     const created = await profileStudent(page, 'Thử Lại Hồ Sơ')
     const recover = await failRequests(page, '**/api/v1/tutor/students/*/learning-profile')
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const alert = lpRegion(page).getByRole('alert')
     await expect(alert).toContainText('Không tải được hồ sơ học tập.', {
       timeout: 15_000,
@@ -542,7 +542,7 @@ test.describe('English UI (T-M2.17 AC8)', () => {
   }, testInfo) => {
     const created = await profileStudent(page, 'English Profile')
     const url = `/tutor/students/${created.student.id}`
-    await page.goto(url)
+    await page.goto(`${url}/profile`)
     const section = lpRegion(page)
     await expect(lpEdit(page)).toBeVisible()
     await expect(section.getByText('Not added')).toHaveCount(4)
@@ -589,7 +589,7 @@ test.describe('English UI (T-M2.17 AC8)', () => {
 
     // Another page saves first: the conflict dialog with Copy my learning notes.
     const other = await context.newPage()
-    await other.goto(url)
+    await other.goto(`${url}/profile`)
     await lpEdit(other).click()
     await lpForm(other)
       .getByRole('textbox', { name: /^(Trình độ hiện tại|Current level)$/ })
@@ -619,7 +619,7 @@ test.describe('English UI (T-M2.17 AC8)', () => {
         value: `Value ${i + 1}`,
       })),
     })
-    await page.goto(`/tutor/students/${full.student.id}`)
+    await page.goto(`/tutor/students/${full.student.id}/profile`)
     await expect(section.getByRole('listitem')).toHaveCount(60)
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'learning-profile-filled-en')

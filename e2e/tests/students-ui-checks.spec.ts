@@ -57,7 +57,7 @@ test.describe('Motion tokens as rendered (T-M2.19 AC5)', () => {
         if (route.request().method() === 'POST') await saveHeld
         await route.fallback()
       })
-      await page.goto(`/tutor/students/${created.student.id}`)
+      await page.goto(`/tutor/students/${created.student.id}/profile`)
       await guardiansRegion(page).getByRole('button', { name: 'Thêm phụ huynh' }).click()
       const form = page.getByRole('form', { name: 'Phụ huynh mới' })
       await form.getByRole('textbox', { name: 'Tên (bắt buộc)' }).fill('Lê Thị Chờ Lưu')
@@ -154,6 +154,11 @@ test.describe('Long data (T-M2.19)', () => {
       // The Profile view with one guardian.
       await row.click()
       await expect(h1(page, data.fullName)).toBeVisible()
+      // T-M3.5: the workspace opens on the Overview; the Profile view is its own tab.
+      await page
+        .getByRole('navigation', { name: /^(Các mục của học viên|Student's sections)$/ })
+        .getByRole('link', { name: /^(Hồ sơ|Profile)$/ })
+        .click()
       const guardian = guardiansRegion(page).getByRole('heading', { level: 3, name: data.guardianName })
       await expect(guardian).toBeVisible()
       await expectSettledAccessible(page)

@@ -72,11 +72,25 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
     const table = await screen.findByRole('table', { name: 'Học viên' })
     expect(table).toHaveClass('fixed')
     expect([...table.querySelectorAll('col')].map((c) => c.style.inlineSize)).toEqual([
-      '23.2%',
+      '23.5%',
       '20%',
-      '13.2%',
-      '24.8%',
-      '18.8%',
+      '16.5%',
+      '22.5%',
+      '17.5%',
+    ])
+  })
+
+  it('from 768 to 1023 px the next lesson takes 15.5 % so the name and the badge keep their room (T-M3.5)', async () => {
+    setViewportWidth(800)
+    listApi(() => HttpResponse.json(page([row(1)])))
+    renderRoute('/tutor/students')
+    const table = await screen.findByRole('table', { name: 'Học viên' })
+    expect([...table.querySelectorAll('col')].map((c) => c.style.inlineSize)).toEqual([
+      '25%',
+      '15.5%',
+      '16.5%',
+      '24.5%',
+      '18.5%',
     ])
   })
 

@@ -19,6 +19,7 @@ import {
   Skeleton,
   Stack,
   useDelayed,
+  useMinWidth,
   type DataListColumn,
   type DataListRow,
 } from '../../../ui'
@@ -35,6 +36,21 @@ const SEARCH_DEBOUNCE_MS = 300
 const focusHeading = () => document.querySelector<HTMLElement>('main h1')?.focus()
 const SEARCH_ID = 'students-search'
 type Column = 'name' | 'nextLesson' | 'status' | 'email' | 'phone'
+/** The column shares at ≥ 1024 px (T-M3.5: the next lesson 20 %) and at 768–1023 px. */
+const SHARES_LARGE: Record<Column, string> = {
+  name: '23.5%',
+  nextLesson: '20%',
+  status: '16.5%',
+  email: '22.5%',
+  phone: '17.5%',
+}
+const SHARES_MEDIUM: Record<Column, string> = {
+  name: '25%',
+  nextLesson: '15.5%',
+  status: '16.5%',
+  email: '24.5%',
+  phone: '18.5%',
+}
 
 /**
  * `/tutor/students` (FR-STU-02 as the API serves it, DEC-097 (5); T-M2.5 scopes 2–3): the searchable, filterable,
@@ -215,6 +231,7 @@ function ListBody({
 }: ListBodyProps) {
   const { t, i18n } = useTranslation('students')
   const timeZone = useSessionTimeZone()
+  const large = useMinWidth('lg')
   const listTop = useRef<HTMLDivElement>(null)
   if (loading) return <ListSkeleton />
   if (!data) return null
@@ -249,14 +266,16 @@ function ListBody({
     }
     return null
   }
+  // Fixed shares (AC12 (t)): the table never grows with its content; the badge (vi, en) and a phone fit their columns.
+  // T-M3.5 UI rules: the next lesson takes 20 % at ≥ 1024 px; from 768 px its date ("15/12/2026", never broken) needs less,
+  // so the 20-character username and the badge keep their room there.
+  const share = large ? SHARES_LARGE : SHARES_MEDIUM
   const columns: Array<DataListColumn<Column>> = [
-    // Fixed shares (AC12 (t)): the table never grows with its content; the badge (vi, en) and a phone fit their columns.
-    // T-M3.5: the next lesson takes 20 %, the others scaled from T-M2.5's shares (29 / 16.5 / 31 / 23.5 × 0.8).
-    { id: 'name', header: t('list.columns.name'), width: '23.2%' },
-    { id: 'nextLesson', header: t('list.columns.nextLesson'), width: '20%', labelInList: true },
-    { id: 'status', header: t('list.columns.status'), width: '13.2%', inTitle: true },
-    { id: 'email', header: t('list.columns.email'), width: '24.8%' },
-    { id: 'phone', header: t('list.columns.phone'), width: '18.8%' },
+    { id: 'name', header: t('list.columns.name'), width: share.name },
+    { id: 'nextLesson', header: t('list.columns.nextLesson'), width: share.nextLesson, labelInList: true },
+    { id: 'status', header: t('list.columns.status'), width: share.status, inTitle: true },
+    { id: 'email', header: t('list.columns.email'), width: share.email },
+    { id: 'phone', header: t('list.columns.phone'), width: share.phone },
   ]
   const rows: DataListRow<Column>[] = data.items.map((student: StudentRow) => ({
     id: student.id,

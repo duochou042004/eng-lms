@@ -92,7 +92,7 @@ test.describe('Focus after an action removes or disables its own control (T-M2.1
     const created = await profileStudent(page, 'Thử Lại')
     const url = `/api/v1/tutor/students/${created.student.id}`
     const recover = await failRequests(page, `**${url}`)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const alert = page.getByRole('alert').filter({ hasText: 'Không tải được thông tin học viên' })
     await expect(alert).toBeVisible({ timeout: 15_000 })
     recover()
@@ -110,7 +110,7 @@ test.describe('Focus after an action removes or disables its own control (T-M2.1
     const created = await profileStudent(page, 'Thử Lại Hai Lần')
     const url = `/api/v1/tutor/students/${created.student.id}`
     const recover = await failRequests(page, `**${url}`)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const alert = page.getByRole('alert').filter({ hasText: 'Không tải được thông tin học viên' })
     await expect(alert).toBeVisible({ timeout: 15_000 })
     // Still failing: the error view comes back with focus on its h1.
@@ -133,7 +133,7 @@ test.describe('Focus after an action removes or disables its own control (T-M2.1
   }) => {
     const created = await profileStudent(page, 'Thử Lại Phụ Huynh')
     const recover = await failRequests(page, '**/api/v1/tutor/students/*/guardians')
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     const alert = guardiansRegion(page).getByRole('alert')
     await expect(alert).toContainText('Không tải được danh sách phụ huynh.', { timeout: 15_000 })
     recover()
