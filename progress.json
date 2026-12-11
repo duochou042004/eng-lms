@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T13:23:21Z",
-  "updatedBy": "lead-coordinator (T-M3.11 in review, PR #287)",
+  "updatedAt": "2026-12-11T13:38:31Z",
+  "updatedBy": "lead-coordinator (T-M3.11 G3 passed, LC fixes QA-1, QA-2)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,7 +32,7 @@
   "currentTask": {
     "id": "T-M3.11",
     "title": "English UI checks for every screen, and a guard so vi-only evidence fails the run",
-    "status": "in_review",
+    "status": "awaiting_approval",
     "ownerRole": "FE",
     "branch": "feature/T-M3.11-en-evidence",
     "packet": "docs/tasks/T-M3.11-en-evidence-and-guard.md",

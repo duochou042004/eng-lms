@@ -17,7 +17,7 @@ Commits: `1148fbb` (LC: start), `191b245` (guards, Part 1), `25e40d3`, `df87e0d`
 | AC3 | The 34 shots of the 5 specs renamed `-vi`, each with an "English UI" `-en` partner (axe, overflow, mid-word breaks, 44 px) at 360/768/1280 |
 | AC4 | Part 2 en partners in students-polish, loading, route-focus, navigation, students-guardians, students-learning-profile, students-profile, students-account, students-list, auth and shells; `tutor-`/`student-long-name` gained a `-vi` partner |
 | AC5 | `expectOneLanguage` (`e2e/support/checks.ts`) runs inside every `evidenceShot`: `lang` matches, and no visible text, accessible name or title equals a whole string of the other catalogue (placeholders match digits only); self-tests in `checks.spec.ts` |
-| AC6 | No en-only defect found; no `web/src` change |
+| AC6 | No new en-only defect; no `web/src` change. Seen and left to T-M3.10 as the packet allows: (e) "Schedule lesson" wraps below "Add student" at 360 px (`tutor-default-en`, `tutor-workspace-name-error-en`); QA-3 and QA-4 filed as T-M3.10 (i), (j) |
 | AC7 | `gate: PASS (13 steps, 2124s)` on code head `56c7f9c` (`gate-final-head.log`); CI on PR #287 |
 
 ## Exemptions (`PAIR_EXEMPTIONS`)
@@ -41,6 +41,15 @@ Renaming shots changed no assertion; no kept assertion is contradicted by an en 
 |---|---|---|
 | frontend-implementer 1 | 309,704 | 42.5 min |
 | frontend-implementer 2 | 133,205 | 52.0 min |
-| QA+UX reviewer | (pending) | (pending) |
+| QA+UX reviewer (combined) | 171,940 | 11.2 min |
 
-Agents: 2 so far. Gate: one run, 2124 s.
+Agents: 3. Gate: one run, 2124 s.
+
+## G3 (tier M, combined QA+UX)
+`QA-VERDICT T-M3.11: PASS WITH MINOR`, `UX-REVIEW T-M3.11: APPROVED` on `df50901` (record on the records branch). Fixed by the LC after the
+verdict (S3/S4, no new round): QA-1 (S3) `quietToday(page)` in the two logout-failure specs that land on `/tutor/today` (`shells.spec.ts`);
+QA-2 (S4) the pair check's option parser reads `--tsconfig`, `--update-source-method`, `--ui-host`, `--ui-port` values and the optional
+`-u`/`--update-snapshots` mode (new `checks.spec.ts` lines red on the old parser, green on the new); QA-5 (S4) the AC6 line above. QA-3,
+QA-4 → T-M3.10 (i), (j); QA-6 accepted (known limits of `expectOneLanguage`: `<1>` markup strings, words under 3 letters, `Intl` output).
+The two changed specs ×3 at 3 viewports: 41 passed, 1 failed (a 403 at sign-in in `freshSession`, before the changed line; T-M3.10 (k)),
+then 42/42 on a rerun. The gate is not rerun for this test-only diff (DEC-131 (6)); CI on the final head is the second run.

@@ -66,7 +66,9 @@ export const PAIR_EXEMPTIONS: Readonly<Record<string, string>> = {
 /** Options that run a subset of the suite (or a repeat of one): the pair check is skipped for them. */
 const PARTIAL_FLAGS = /^(-g|--grep|--grep-invert|--shard|--last-failed|--only-changed|--repeat-each|-x|--max-failures|--list|--test-list|--test-list-invert)$/
 /** Options whose value may follow as the next argument (`--workers 4`). */
-const VALUE_FLAGS = /^(-g|--grep|--grep-invert|--shard|--repeat-each|--max-failures|--project|-j|--workers|--reporter|--retries|--timeout|--global-timeout|-c|--config|--output|--trace|--test-list|--test-list-invert|--only-changed)$/
+const VALUE_FLAGS = /^(-g|--grep|--grep-invert|--shard|--repeat-each|--max-failures|--project|-j|--workers|--reporter|--retries|--timeout|--global-timeout|-c|--config|--output|--trace|--test-list|--test-list-invert|--only-changed|--tsconfig|--update-source-method|--ui-host|--ui-port)$/
+// -u / --update-snapshots take an optional value: only one of these words is read as its value (QA-2)
+const SNAPSHOT_MODES = /^(all|changed|missing|none)$/
 
 /**
  * Why `playwright test <args>` is a filtered or partial run (a spec path, `--grep`, `--repeat-each`…), or null for a full
@@ -79,6 +81,7 @@ export function partialRunReason(args: readonly string[]): string | null {
     if (PARTIAL_FLAGS.test(flag)) return `filtered or partial run (${arg})`
     if (!arg.startsWith('-')) return `filtered or partial run (spec filter ${arg})`
     if (!arg.includes('=') && VALUE_FLAGS.test(flag)) i++
+    else if (/^(-u|--update-snapshots)$/.test(arg) && SNAPSHOT_MODES.test(args[i + 1] ?? '')) i++
   }
   return null
 }

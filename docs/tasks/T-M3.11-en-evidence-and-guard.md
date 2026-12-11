@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | in_review (PO ruling DEC-220: first, before T-M3.5; G0 by the docs review of its PR) |
+| Status | awaiting_approval (PO ruling DEC-220: first, before T-M3.5; G0 by the docs review of its PR) |
 | Owner role | FE (E2E specs, `e2e/support`, CSS or copy fixes for an en-only layout defect) |
 | Branch | `feature/T-M3.11-en-evidence` (from `develop`) |
 | Depends on | T-M3.4 (merged, DEC-219) |

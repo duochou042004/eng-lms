@@ -271,6 +271,8 @@ test.describe('evidence pair check', () => {
     expect(partialRunReason(['--project=laptop', 'tests/a.spec.ts'])).toMatch(/spec filter tests\/a\.spec\.ts/)
     expect(partialRunReason(['-g', 'English UI'])).toMatch(/partial run \(-g\)/)
     expect(partialRunReason(['--grep=English'])).toMatch(/partial run/)
+    expect(partialRunReason(['--tsconfig', 'tsconfig.json', '-u', 'none', '--update-snapshots', 'all'])).toBeNull()
+    expect(partialRunReason(['-u', 'tests/a.spec.ts'])).toMatch(/spec filter tests\/a\.spec\.ts/)
     const printed: string[] = []
     checkEvidencePairs(repeat, undefined, (line) => printed.push(line))
     expect(printed).toEqual(['evidence pair check: skipped, filtered or partial run (--repeat-each=3)'])

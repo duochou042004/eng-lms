@@ -1172,6 +1172,7 @@ test.describe('T-M2.29: the logout failure alert is on screen', () => {
       [568, 320],
     ] as const) {
       await page.setViewportSize({ width, height })
+      await quietToday(page)
       await page.goto(HOME.tutor)
       await expect(h1(page, COPY.tutorHome)).toBeVisible()
       await scrollPageToEnd(page)
@@ -1259,6 +1260,7 @@ test.describe('T-M2.29: the logout failure alert is on screen', () => {
       consoleGuard,
     )
     await failLogout(page)
+    await quietToday(page)
     await page.goto(HOME.tutor)
     await expect(h1(page, COPY.tutorHome)).toBeVisible()
     await scrollPageToEnd(page)
