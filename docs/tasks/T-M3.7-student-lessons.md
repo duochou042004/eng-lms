@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | draft (G0 with the cluster, DEC-211) |
+| Status | ready (G0 with the cluster, DEC-211; T-M3.5 merged, DEC-223) |
 | Owner role | FE |
 | Branch | `feature/T-M3.7-student-lessons` (from `develop`) |
 | Depends on | T-M3.5 (merged; cluster order), hence T-M3.1 (student lessons API), T-M3.2 (note fixtures for the privacy check), T-M3.3 (`lib/time`, Join window) |

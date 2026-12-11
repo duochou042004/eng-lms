@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | awaiting_approval (PR #289; OQ-1..3 ruled by DEC-222; G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219; T-M3.11 merged, DEC-221; T-M3.9 (c) batched in as Scope 5 / AC9, DEC-221) |
+| Status | done (merged `2db98c3`, PR #289, DEC-223; OQ-1..3 ruled by DEC-222; G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219; T-M3.11 merged, DEC-221; T-M3.9 (c) batched in as Scope 5 / AC9, DEC-221) |
 | Owner role | FE |
 | Branch | `feature/T-M3.5-workspace-lessons-notes` (from `develop`) |
 | Depends on | T-M3.2 (merged: notes API), T-M3.3 (merged: lesson detail, `lib/time` helpers, the lesson row); after T-M3.4 in the cluster order |

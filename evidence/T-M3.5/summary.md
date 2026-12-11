@@ -6,7 +6,8 @@ DEC-221 (T-M3.9 (c) as Scope 5 / AC9), DEC-222 (OQ rulings). Implemented by the 
 
 Commits: `d53cb4f` (LC: start), `8156f1c` (tabs, notes UI, renderer, list next lesson), `7110c13` (unit tests), `dd5f193` (workspace E2E,
 Profile spec moves, docs as built), `9add0a9` (next-lesson column from 1280 px, empty/error E2E), `26382ac` (current tab scrolled into view,
-rendered excerpts, shorter vi filter labels in the new `notes` catalogue), `e5ef015` (gate log), `0797adb` (LC: in review, DEC-222), `2593d4d` (LC: SEC S4s), `26320b0` (LC: G3 fixes), `8e0f01e` (LC: the list spec for UX-4), then the gate logs.
+rendered excerpts, shorter vi filter labels in the new `notes` catalogue), `e5ef015` (gate log), `0797adb` (LC: in review, DEC-222), `2593d4d` (LC: SEC S4s), `26320b0` (LC: G3 fixes), `8e0f01e` (LC: the list spec for UX-4), `a03e050` (LC: gate logs, summary, status). Merged as `2db98c3` via merge-gate (PR #289, head `a03e050`, CI 7/7, checks: 5 full,
+0 fast-path); DEC-223.
 
 ## AC → proof
 
