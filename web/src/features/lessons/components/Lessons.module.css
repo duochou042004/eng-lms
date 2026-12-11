@@ -453,6 +453,14 @@
 }
 
 /* The header's next lesson line (beside the status and username). */
+
+/* A standalone link: a 44 px target (T-M3.5 UX-3). */
+.target {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-control-md);
+}
+
 .headerNext {
   display: inline-flex;
   flex-wrap: wrap;

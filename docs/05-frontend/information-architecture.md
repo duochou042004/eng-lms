@@ -151,8 +151,7 @@ lesson detail shows the lesson's notes the same way (without the filter; read-on
 features (the lessons header line into the students layout, the notes section into the lesson page); no feature imports another.
 **Students list (T-M3.5, FR-STU-02):** the next lesson ("14:00, 15/12/2026" in the account zone, the time and the date never
 breaking): a **Next lesson** column at ≥ 1280 px (20 %, the other shares × 0.8; "—" without one), a labelled line of the name cell from
-768 to 1279 px (T-M2.5's four columns need the whole 736–752 px table there: AC12 (t); the packet's "20 % at ≥ 1024 px" is an open
-question to the LC) and a labelled line of the card below 768 px; and the sort **Next lesson** (the default: no `sort`
+768 to 1279 px (T-M2.5's four columns need the whole 736–752 px table there: AC12 (t); ruled by DEC-222, OQ-1; "—" without one) and a labelled line of the card below 768 px; and the sort **Next lesson** (the default: no `sort`
 param, sends `nextLesson`) · **Name** (`sort=name`, `fullName,asc`) · **Newest** (`sort=newest`, `createdAt,desc`); an unknown value is
 the default.
 

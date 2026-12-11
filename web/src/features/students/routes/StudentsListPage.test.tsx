@@ -154,7 +154,8 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
     act(() => setViewportWidth(1024))
     const rows = within(screen.getByRole('table', { name: 'Học viên' })).getAllByRole('row')
     expect(within(rows[1]!).getByRole('rowheader')).toHaveTextContent('Buổi học tới: 09:00, 15/12/2026')
-    expect(within(rows[2]!).getByRole('rowheader')).not.toHaveTextContent('Buổi học tới')
+    // T-M3.5 UX-4: a row without a next lesson shows the line with "—" (read as "no next lesson").
+    expect(within(rows[2]!).getByRole('rowheader')).toHaveTextContent('Buổi học tới: —Chưa có buổi học tới')
     // Below 768 px: a labelled line of the card.
     act(() => setViewportWidth(360))
     expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Buổi học tới: 09:00, 15/12/2026')

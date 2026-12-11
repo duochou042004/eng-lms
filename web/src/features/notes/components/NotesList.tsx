@@ -94,6 +94,14 @@ export function NotesList({
   })
 
   const when = (note: NoteView) => formatZonedDateTime(note.createdAt, zone, i18n.language)
+  // Notes written in the same minute need their opening words to tell their actions apart (T-M3.5 UX-1).
+  const start = (note: NoteView) => {
+    const plain = note.body
+      .replace(/[*_[\]()#>`]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+    return plain.length > 40 ? `${plain.slice(0, 40).trimEnd()}…` : plain
+  }
 
   const closeEditor = (focusId: string) => {
     // The target may come back only with the next render (Add note returns once the URL drops `?new=1`).
@@ -175,7 +183,7 @@ export function NotesList({
 
   const renderNote = (note: NoteView) => {
     const created = when(note)
-    const name = <span className={styles.visuallyHidden}> {t('noteName', { when: created })}</span>
+    const name = <span className={styles.visuallyHidden}> {t('noteName', { when: created, start: start(note) })}</span>
     return (
       <li key={note.id} className={styles.note}>
         <div className={styles.meta}>
@@ -186,7 +194,11 @@ export function NotesList({
             </span>
           ) : null}
           <span>{t('created', { when: created })}</span>
-          {linkLessons && note.lessonId ? <Link to={`/tutor/lessons/${note.lessonId}`}>{t('openLesson')}</Link> : null}
+          {linkLessons && note.lessonId ? (
+            <Link to={`/tutor/lessons/${note.lessonId}`} className={styles.target}>
+              {t('openLesson')}
+            </Link>
+          ) : null}
         </div>
         {editId === note.id ? (
           <NoteEditor
@@ -313,7 +325,7 @@ export function NotesList({
       />
       <ConfirmDialog
         isOpen={deleting !== null}
-        title={deleting ? t('deleteDialog.title', { when: when(deleting) }) : ''}
+        title={deleting ? t('deleteDialog.title', { when: when(deleting), start: start(deleting) }) : ''}
         description={t('deleteDialog.description')}
         confirmLabel={t('deleteDialog.confirm')}
         cancelLabel={t('deleteDialog.keep')}

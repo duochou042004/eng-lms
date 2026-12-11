@@ -216,7 +216,7 @@
     "nextNone": "Chưa có buổi học nào trong 30 ngày tới.",
     "lastNone": "Chưa có buổi học nào đã diễn ra.",
     "headerNext": "Buổi học tới:",
-    "headerNone": "Chưa có buổi học sắp tới",
+    "headerNone": "Không có buổi học trong 30 ngày tới",
     "join": "Vào lớp",
     "joinName": "buổi học {{when}} (mở trong tab mới)",
     "open": "Mở buổi học",

@@ -216,7 +216,7 @@
     "nextNone": "No lessons in the next 30 days.",
     "lastNone": "No lesson has taken place yet.",
     "headerNext": "Next lesson:",
-    "headerNone": "No upcoming lesson",
+    "headerNone": "No lesson in the next 30 days",
     "join": "Join",
     "joinName": "the {{when}} lesson (opens in a new tab)",
     "open": "Open the lesson",

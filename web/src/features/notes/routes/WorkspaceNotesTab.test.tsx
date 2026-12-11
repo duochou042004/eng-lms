@@ -82,9 +82,9 @@ const heading = () => screen.findByRole('heading', { level: 2, name: 'Ghi chú r
 /** The notes (list items with a date line). */
 const items = () => screen.getAllByRole('listitem').filter((li) => li.textContent?.includes('Viết lúc'))
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
-/** A note action's name: the verb, then the hidden "ghi chú viết lúc …" (jsdom drops the space between; Chromium keeps it). */
+/** A note action's name: the verb, then the hidden "ghi chú viết lúc …: “start”" (jsdom drops the space between; Chromium keeps it). */
 const action = (verb: string, when: string) =>
-  new RegExp(`^${verb} ?ghi chú viết lúc ${when.replace(/[/.]/g, (c) => `\\${c}`)}$`)
+  new RegExp(`^${verb} ?ghi chú viết lúc ${when.replace(/[/.]/g, (c) => `\\${c}`)}: “`)
 
 describe('/tutor/students/:studentId/notes', { timeout: 20_000 }, () => {
   it('lists pinned notes first with a marker, a separator before the rest, each body rendered (axe clean)', async () => {
@@ -210,7 +210,9 @@ describe('/tutor/students/:studentId/notes', { timeout: 20_000 }, () => {
     const del = (day: string) => button(action('Xóa', `14:00, ${day}`))
     // The middle one (02/12): focus to the next (01/12).
     await userEvent.click(del('Thứ Tư, 02/12/2026'))
-    const dialog = await screen.findByRole('alertdialog', { name: 'Xóa ghi chú viết lúc 14:00, Thứ Tư, 02/12/2026?' })
+    const dialog = await screen.findByRole('alertdialog', {
+      name: 'Xóa ghi chú viết lúc 14:00, Thứ Tư, 02/12/2026: “Ghi chú 2”?',
+    })
     await userEvent.click(within(dialog).getByRole('button', { name: 'Giữ ghi chú' }))
     expect(api.requests.filter((r) => r.method === 'DELETE')).toEqual([])
     await userEvent.click(del('Thứ Tư, 02/12/2026'))

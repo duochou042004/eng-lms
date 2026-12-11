@@ -299,7 +299,7 @@ function ListBody({
             {student.fullName}
           </Link>{' '}
           <span className={styles.username}>@{student.username}</span>
-          {!nextColumn && student.nextLesson ? (
+          {!nextColumn ? (
             <span className={styles.username}>
               {t('list.columns.nextLesson')}:{' '}
               <NextLessonText row={student} locale={i18n.language} timeZone={timeZone} />

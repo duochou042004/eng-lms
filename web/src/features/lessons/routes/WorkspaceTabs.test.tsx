@@ -113,7 +113,7 @@ describe('the student workspace (T-M3.5)', { timeout: 20_000 }, () => {
     expect(last.getByRole('link', { name: /^Mở buổi học/ })).toHaveAttribute('href', `/tutor/lessons/${done.id}`)
     const next = within(screen.getByRole('region', { name: 'Buổi học tới' }))
     expect(next.getByText('Chưa có buổi học nào trong 30 ngày tới.')).toBeVisible()
-    expect(screen.getByText('Chưa có buổi học sắp tới')).toBeVisible()
+    expect(screen.getByText('Không có buổi học trong 30 ngày tới')).toBeVisible()
     await expectNoAxeViolations(container)
   })
 

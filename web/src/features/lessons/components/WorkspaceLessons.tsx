@@ -105,7 +105,7 @@ export function WorkspaceNextLesson({ studentId }: { studentId: string }) {
   const { time, day } = when(next, zone, false)
   return (
     <span className={styles.headerNext}>
-      <Link to={`/tutor/lessons/${next.id}`}>
+      <Link to={`/tutor/lessons/${next.id}`} className={styles.target}>
         {t('workspace.headerNext')} <span className={styles.nowrap}>{time},</span>{' '}
         <span className={styles.nowrap}>{day}</span>
       </Link>

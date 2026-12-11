@@ -60,6 +60,13 @@
   background: var(--color-private-subtle);
 }
 
+/* A standalone link: a 44 px target (T-M3.5 UX-3). */
+.target {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--size-control-md);
+}
+
 .meta {
   display: flex;
   flex-wrap: wrap;

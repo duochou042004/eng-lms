@@ -736,6 +736,8 @@ test.describe('Workspace page', () => {
     const hrefs = await page.locator('main a[href]').evaluateAll((as) => as.map((a) => a.getAttribute('href')))
     expect(hrefs).toContain('/tutor/students')
     expect(hrefs.filter((href) => !href!.startsWith('/tutor/'))).toEqual([])
+    // T-M3.5 QA-4: exact again where the values are shown: the Profile content holds no link at all (it held none before T-M3.5).
+    expect(await contacts.locator('a[href]').count()).toBe(0)
     await expect(contacts.getByText('Chưa có').first()).toBeVisible()
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'workspace-refused-values-vi')
