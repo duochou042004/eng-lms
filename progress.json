@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T11:47:34Z",
-  "updatedBy": "lead-coordinator (T-M3.11 start)",
+  "updatedAt": "2026-12-11T13:23:21Z",
+  "updatedBy": "lead-coordinator (T-M3.11 in review, PR #287)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,12 +32,12 @@
   "currentTask": {
     "id": "T-M3.11",
     "title": "English UI checks for every screen, and a guard so vi-only evidence fails the run",
-    "status": "in_progress",
+    "status": "in_review",
     "ownerRole": "FE",
     "branch": "feature/T-M3.11-en-evidence",
     "packet": "docs/tasks/T-M3.11-en-evidence-and-guard.md",
-    "pr": null,
-    "lastCommit": null,
+    "pr": "287",
+    "lastCommit": "a10b6b6",
     "startedAt": "2026-12-11T11:47:34Z",
     "nextSteps": [
       "FIRST in the next session (PO, DEC-220): FE implementer on feature/T-M3.11-en-evidence; brief it with the packet's inventory and the today.spec.ts English UI pattern",
