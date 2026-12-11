@@ -277,9 +277,10 @@ test.describe("the shared student", () => {
     await context.setOffline(false);
     await expect(greeting(page)).toHaveText(/^Chào buổi (sáng|chiều|tối), .+/);
     expect(reads).toBe(1);
-    // Only a font the page asked for while offline (the browser's own log, not the product's).
+    // Only a font the page asked for while offline, or a stale `/meta` refetch that started as the context went offline
+    // (T-M2.39 (e), moved into T-M3.4): the browser's own log, not the product's; `reads` above still proves no account read.
     accept(consoleGuard, (e) =>
-      /ERR_INTERNET_DISCONNECTED \[[^\]]+\.woff2?\]$/.test(e),
+      /ERR_INTERNET_DISCONNECTED \[([^\]]+\.woff2?|[^\]]+\/api\/v1\/meta)\]$/.test(e),
     );
   });
 
