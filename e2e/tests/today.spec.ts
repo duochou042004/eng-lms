@@ -87,7 +87,7 @@ test('AC3–AC5: the greeting, the summary, Today and Upcoming; Join in its wind
     expect(actionsBox.width, 'Join and Open not side by side').toBeLessThan(joinBox.width + openBox.width)
   }
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'today-populated')
+  await shot(page, testInfo, 'today-populated-vi')
 
   // AC6: keyboard only: every action is reached by Tab.
   await page.locator('main h1').focus()
@@ -136,13 +136,13 @@ test('AC6: loading shows a skeleton; a failed load shows the error with Try agai
   await expect(loading).toHaveAttribute('aria-busy', 'true')
   await expect(loading.locator('[class*="skeleton"]').first()).toBeVisible()
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'today-loading')
+  await shot(page, testInfo, 'today-loading-vi')
   release()
 
   const alert = page.getByRole('alert')
   await expect(alert).toContainText('Không tải được trang Hôm nay', { timeout: 15_000 })
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'today-error')
+  await shot(page, testInfo, 'today-error-vi')
   stop()
   await alert.getByRole('button', { name: 'Thử lại' }).click()
   await expect(page.locator('main h1')).toBeFocused()
@@ -167,7 +167,7 @@ test('AC6: loading shows a skeleton; a failed load shows the error with Try agai
   await expect(upcomingRegion(page)).toContainText('Không có buổi học nào trong 7 ngày tới.')
   await expect(page.locator('main header p').first()).toHaveText('0\u00a0học viên đang học · 0\u00a0buổi học hôm nay')
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'today-empty')
+  await shot(page, testInfo, 'today-empty-vi')
 })
 
 // PO 2026-12-11 (DEC-218): each changed screen is checked and captured in en as well as vi.
@@ -176,7 +176,7 @@ test.describe('English UI', () => {
     await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
   })
 
-  test('populated, error and empty in English: axe, overflow, mid-word breaks, no cell spill', async ({
+  test('populated, loading, error and empty in English: axe, overflow, mid-word breaks, no cell spill', async ({
     page,
     consoleGuard,
   }, testInfo) => {
@@ -209,6 +209,22 @@ test.describe('English UI', () => {
       expect((await box(page.getByRole('link', { name, exact: true }))).height, 'a 44 px target').toBeGreaterThanOrEqual(44)
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'today-populated-en')
+
+    let release: () => void = () => undefined
+    const held = new Promise<void>((resolve) => (release = resolve))
+    await page.route(`**${TODAY_PATH}`, async (route) => {
+      await held
+      await route.fallback()
+    })
+    await page.reload()
+    const loading = page.getByRole('status', { name: 'Loading Today' })
+    await expect(loading).toHaveAttribute('aria-busy', 'true')
+    await expect(loading.locator('[class*="skeleton"]').first()).toBeVisible()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'today-loading-en')
+    release()
+    await expect(row).toBeVisible()
+    await page.unroute(`**${TODAY_PATH}`)
 
     const stop = await failRequests(page, `**${TODAY_PATH}`)
     await page.reload()
