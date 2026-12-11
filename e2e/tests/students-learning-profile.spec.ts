@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { TUTOR_STATE } from '../support/auth'
-import { expectFocusNotLost, expectSettledAccessible, lineCount } from '../support/checks'
+import { expectFocusNotLost, expectNoMidWordBreak, expectSettledAccessible, lineCount } from '../support/checks'
 import { evidenceRecord } from '../support/evidence'
 import { expect, test } from '../support/fixtures'
 import { StepCounter } from '../support/steps'
@@ -551,6 +551,12 @@ test.describe('English UI (T-M2.17 AC8)', () => {
 
     await lpEdit(page).click()
     const form = lpForm(page)
+    // T-M3.11: the open form, with the vi state's checks.
+    await expect(form.getByRole('textbox', { name: 'Current level' })).toBeFocused()
+    await expectFieldsStacked(form)
+    await expectActionRow(page, form.locator('[class*="stackedActions"]'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'learning-profile-form-en')
     await form.getByRole('textbox', { name: 'Current level' }).fill('x'.repeat(41))
     const strengths = tagGroup(page, 'Strengths')
     await strengths.getByRole('textbox').fill('Listening, listening')
@@ -617,5 +623,19 @@ test.describe('English UI (T-M2.17 AC8)', () => {
     await expect(section.getByRole('listitem')).toHaveCount(60)
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'learning-profile-filled-en')
+    // T-M3.11: the form at 30 tags and 30 fields, a 31st tag refused with its text kept.
+    await lpEdit(page).click()
+    const custom = form.getByRole('group', { name: 'Custom fields' })
+    await expect(custom.getByRole('group', { name: /^Field \d+$/ })).toHaveCount(30)
+    await expect(custom.getByRole('button', { name: 'Add field' })).toHaveCount(0)
+    await expect(custom.getByText('Up to 30 fields.')).toBeVisible()
+    const fullStrengths = tagGroup(page, 'Strengths')
+    await fullStrengths.getByRole('textbox').fill('Skill 31')
+    await fullStrengths.getByRole('textbox').press('Enter')
+    await expect(fullStrengths.getByText('Up to 30 tags.')).toBeVisible()
+    await expectNoMidWordBreak(fullStrengths.getByText('Up to 30 tags.'))
+    await fullStrengths.getByRole('textbox').fill('')
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'learning-profile-form-30-en')
   })
 })

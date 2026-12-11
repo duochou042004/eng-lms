@@ -13,7 +13,7 @@ import {
   tutorPassword,
   type Credentials,
 } from '../support/auth'
-import { expectNoAxeViolations, expectNoHorizontalScroll } from '../support/checks'
+import { expectNoAxeViolations, expectNoHorizontalScroll, expectNoMidWordBreak } from '../support/checks'
 import { evidenceRecord, evidenceShot } from '../support/evidence'
 import { acceptStatus, expect, guardContext, test } from '../support/fixtures'
 import { openAccountSection, quietToday } from '../support/shell'
@@ -334,6 +334,69 @@ test.describe('anonymous', () => {
     await expect(page.getByRole('main').getByRole('status')).toContainText('Đã đổi mật khẩu')
   })
 
+  // T-M3.11 (DEC-218, DEC-220): the forced change, the field errors and the success in English, with the vi checks.
+  test('the password page in English: forced, field errors, success', async ({ page, browser, consoleGuard }, testInfo) => {
+    await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+    const FIELD_EN = {
+      current: 'Current password (required)',
+      new: 'New password (required)',
+      confirm: 'Repeat the new password (required)',
+    }
+    const temporary = await newStudent(browser, testInfo, consoleGuard)
+    await page.goto('/login')
+    await page.getByLabel('Username (required)').fill(temporary.username)
+    await page.getByLabel('Password (required)', { exact: true }).fill(temporary.password)
+    await page.getByRole('button', { name: LOGIN.en, exact: true }).click()
+    await expect(page).toHaveURL(/\/change-password$/)
+    await expect(page.getByText(/Choose a new password before you continue/)).toBeVisible()
+    await expectNoMidWordBreak(page.getByText(/Choose a new password before you continue/))
+    await expect(page.getByRole('main').getByRole('button', { name: 'Log out' })).toBeVisible()
+    await expectAccessible(page)
+    await shot(page, testInfo, 'change-password-forced-en')
+
+    const next = generatePassword()
+    await field(page, FIELD_EN.current).fill(temporary.password)
+    await field(page, FIELD_EN.new).fill(next)
+    await field(page, FIELD_EN.confirm).fill(next)
+    await page.getByRole('button', { name: 'Change password', exact: true }).click()
+    await expect(h1(page, 'Home')).toBeVisible()
+    const student = { username: temporary.username, password: next }
+
+    await page.goto('/change-password')
+    await expect(h1(page, 'Change password')).toBeVisible()
+    const summary = page.getByRole('alert', { name: "Your password wasn't changed" })
+    const attempt = async (current: string, value: string, target: string, message: string) => {
+      for (const label of Object.values(FIELD_EN)) await field(page, label).fill('')
+      await field(page, FIELD_EN.current).fill(current)
+      await field(page, FIELD_EN.new).fill(value)
+      await field(page, FIELD_EN.confirm).fill(value)
+      await page.getByRole('button', { name: 'Change password', exact: true }).click()
+      await expect(summary).toBeFocused()
+      await expect(summary.getByRole('link', { name: message })).toBeVisible()
+      await expect(field(page, target)).toHaveAttribute('aria-invalid', 'true')
+      await expect(field(page, target)).toHaveAccessibleDescription(new RegExp(message.replace(/[.?']/g, '\\$&')))
+    }
+    await attempt('wrong-password-1', generatePassword(), FIELD_EN.current, 'The current password is incorrect.')
+    await attempt(student.password, 'qwertyuiop', FIELD_EN.new, 'This password is too common and easy to guess. Choose another one.')
+    await attempt(student.password, student.username, FIELD_EN.new, "The new password can't be your username.")
+    await attempt(student.password, student.password, FIELD_EN.new, 'The new password must differ from the current one.')
+    for (const link of await summary.getByRole('link').all()) await expectNoMidWordBreak(link)
+    acceptStatus(consoleGuard, 422, '/api/v1/auth/password')
+    await expectAccessible(page)
+    await shot(page, testInfo, 'change-password-field-errors-en')
+
+    const another = generatePassword()
+    for (const label of Object.values(FIELD_EN)) await field(page, label).fill('')
+    await field(page, FIELD_EN.current).fill(student.password)
+    await field(page, FIELD_EN.new).fill(another)
+    await field(page, FIELD_EN.confirm).fill(another)
+    await page.getByRole('button', { name: 'Change password', exact: true }).click()
+    await expect(page.getByRole('main').getByRole('status')).toContainText('Password changed')
+    await expect(page.getByRole('main').getByRole('status')).toContainText('You were signed out on your other devices.')
+    await expectAccessible(page)
+    await shot(page, testInfo, 'change-password-success-en')
+  })
+
   test('AC6: Log out ends the session; back and protected visits ask to sign in; also after an idle expiry, remembered or not', async ({
     page,
     context,
@@ -440,6 +503,7 @@ test.describe('anonymous', () => {
 
   test('AC8/AC9: the public pages in vi and en: hint, disclosure and switcher on /login, switcher on /forbidden', async ({
     page,
+    consoleGuard,
   }, testInfo) => {
     await page.goto('/login')
     await expect(page.getByText(/Không chọn mục này trên thiết bị dùng chung/)).toBeVisible()
@@ -447,6 +511,32 @@ test.describe('anonymous', () => {
     await expect(h1(page, LOGIN.en)).toBeVisible()
     await expect(page.locator('html')).toHaveAttribute('lang', 'en')
     await expect(page.getByText(/Leave this unticked on a shared device/)).toBeVisible()
+    // T-M3.11 (DEC-218, DEC-220): the login states in English, with the vi checks.
+    await expectNoMidWordBreak(page.getByText(/Leave this unticked on a shared device/))
+    await expectAccessible(page)
+    await shot(page, testInfo, 'login-default-en')
+    await page.getByLabel('Username (required)').fill('e2e-does-not-exist')
+    await page.getByLabel('Password (required)', { exact: true }).fill('any-password-at-all')
+    await page.getByRole('button', { name: LOGIN.en, exact: true }).click()
+    const alert = page.getByRole('alert')
+    await expect(alert).toContainText("Couldn't sign in with this username and password")
+    acceptStatus(consoleGuard, 401, '/api/v1/auth/login')
+    await expectAccessible(page)
+    await shot(page, testInfo, 'login-error-en')
+    await page.route('**/api/v1/auth/login', (route) =>
+      route.fulfill({
+        status: 429,
+        headers: { 'Content-Type': 'application/problem+json', 'Retry-After': '240' },
+        body: JSON.stringify({ code: 'RATE_LIMITED', status: 429, requestId: 'e2e' }),
+      }),
+    )
+    await page.getByRole('button', { name: LOGIN.en, exact: true }).click()
+    await expect(alert).toContainText('Try again in 4 minutes.')
+    acceptStatus(consoleGuard, 429, '/api/v1/auth/login')
+    await expectAccessible(page)
+    await shot(page, testInfo, 'login-rate-limited-en')
+    await page.unroute('**/api/v1/auth/login')
+    await page.reload()
     await page.getByText('Forgot your password?').click()
     await expect(page.getByText(/Students: message your tutor/)).toBeVisible()
     await expectAccessible(page)
@@ -481,6 +571,15 @@ for (const [role, state, other, home, homeTitle] of [
         await expect(page).toHaveURL(new RegExp(`${home}$`))
         await expect(h1(page, homeTitle)).toBeVisible()
       }
+      // T-M3.11: the same screen in English.
+      await page.evaluate(() => localStorage.setItem('englms.locale', 'en'))
+      await page.goto(other)
+      await expect(page).toHaveURL(/\/forbidden$/)
+      await expect(h1(page, "You don't have access to this page")).toBeVisible()
+      const homeLink = page.getByRole('link', { name: 'Go to your home page' })
+      expect((await homeLink.boundingBox())!.height, 'a 44 px target').toBeGreaterThanOrEqual(44)
+      await expectAccessible(page)
+      await shot(page, testInfo, `forbidden-${role.toLowerCase()}-en`)
     })
 
     test('G3 UX-1: voluntary change, the first empty submit focuses the summary (Enter, click)', async ({ page }) => {
@@ -503,6 +602,12 @@ for (const [role, state, other, home, homeTitle] of [
       await expect(h1(page, 'Change password')).toBeVisible()
       await expectAccessible(page)
       if (role === 'STUDENT') await shot(page, testInfo, 'change-password-voluntary-en')
+      // T-M3.11: the shell header with the account controls in English.
+      await page.goto(home)
+      await openAccountSection(page, role === 'TUTOR' ? 'tutor' : 'student')
+      await expect(page.getByRole('button', { name: 'Log out' })).toBeVisible()
+      await expectAccessible(page)
+      await shot(page, testInfo, `shell-header-${role.toLowerCase()}-en`)
     })
   })
 }

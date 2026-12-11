@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T08:57:07Z",
-  "updatedBy": "lead-coordinator (T-M3.11 packet, DEC-220)",
+  "updatedAt": "2026-12-11T13:38:31Z",
+  "updatedBy": "lead-coordinator (T-M3.11 G3 passed, LC fixes QA-1, QA-2)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,13 +32,13 @@
   "currentTask": {
     "id": "T-M3.11",
     "title": "English UI checks for every screen, and a guard so vi-only evidence fails the run",
-    "status": "ready",
+    "status": "awaiting_approval",
     "ownerRole": "FE",
     "branch": "feature/T-M3.11-en-evidence",
     "packet": "docs/tasks/T-M3.11-en-evidence-and-guard.md",
-    "pr": null,
-    "lastCommit": null,
-    "startedAt": null,
+    "pr": "287",
+    "lastCommit": "a10b6b6",
+    "startedAt": "2026-12-11T11:47:34Z",
     "nextSteps": [
       "FIRST in the next session (PO, DEC-220): FE implementer on feature/T-M3.11-en-evidence; brief it with the packet's inventory and the today.spec.ts English UI pattern",
       "G3 tier M: one combined QA+UX reviewer reviewing in vi AND en; one gate on the final head; merge-gate; one records PR (DEC-213); then T-M3.5"

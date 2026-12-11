@@ -1,4 +1,4 @@
-import type { Page, Route } from "@playwright/test";
+import type { Locator, Page, Route } from "@playwright/test";
 import { TUTOR_STATE } from "../support/auth";
 import {
   expectFocusNotLost,
@@ -175,7 +175,7 @@ test.describe("AC7, AC9: the Workspace form", () => {
     ).toBeVisible();
     await expect(save(page)).toHaveAttribute("aria-disabled", "true");
     await expectSettledAccessible(page);
-    await shot(page, testInfo, "settings-workspace-default");
+    await shot(page, testInfo, "settings-workspace-default-vi");
     // UI rules: one column, at most 40rem.
     const form = page.getByRole("form", {
       name: "Thông tin không gian làm việc",
@@ -255,7 +255,7 @@ test.describe("AC7, AC9: the Workspace form", () => {
     expect(ws.sent).toEqual([{ version: 4, displayName: "Lớp cô Lan" }]);
     acceptStatus(consoleGuard, 422, SETTINGS);
     await expectSettledAccessible(page);
-    await shot(page, testInfo, "settings-workspace-error");
+    await shot(page, testInfo, "settings-workspace-error-vi");
     await summary(page)
       .getByRole("link", { name: "Hãy chọn một múi giờ trong danh sách." })
       .click();
@@ -287,7 +287,7 @@ test.describe("AC7, AC9: the Workspace form", () => {
     );
     expect(ws.sent).toEqual([]);
     await expectSettledAccessible(page);
-    await shot(page, testInfo, "settings-workspace-invisible-character");
+    await shot(page, testInfo, "settings-workspace-invisible-character-vi");
   });
 
   test("a 409: the conflict dialog; Keep editing returns to the field; Reload shows the stored values, focus on Save", async ({
@@ -310,7 +310,7 @@ test.describe("AC7, AC9: the Workspace form", () => {
     ).toBeFocused();
     acceptStatus(consoleGuard, 409, SETTINGS);
     await expectSettledAccessible(page);
-    await shot(page, testInfo, "settings-workspace-conflict");
+    await shot(page, testInfo, "settings-workspace-conflict-vi");
     await conflictDialog(page)
       .getByRole("button", { name: "Tiếp tục sửa" })
       .click();
@@ -364,7 +364,7 @@ test.describe("AC7, AC9: the Workspace form", () => {
     expect(list!.height, "at most 50 vh").toBeLessThanOrEqual(
       page.viewportSize()!.height / 2 + 0.5,
     );
-    await shot(page, testInfo, "settings-workspace-combobox-open");
+    await shot(page, testInfo, "settings-workspace-combobox-open-vi");
     await expectSettledAccessible(page, {
       disableRules: ["aria-hidden-focus"],
     });
@@ -390,6 +390,127 @@ test.describe("AC7, AC9: the Workspace form", () => {
     );
     // The shell keeps its clamp (WorkspaceName): the full name is the link's title.
     await expect(shellName(page, long)).toHaveAttribute("title", long);
-    await shot(page, testInfo, "settings-workspace-long-name");
+    await shot(page, testInfo, "settings-workspace-long-name-vi");
+  });
+});
+
+// T-M3.11 (DEC-218, DEC-220): each captured state again in English, with the same checks (today.spec.ts "English UI").
+test.describe("English UI", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem("englms.locale", "en"));
+  });
+  const nameEn = (page: Page) =>
+    page.getByRole("textbox", { name: "Workspace name (required)" });
+  const zoneEn = (page: Page) =>
+    page.getByRole("combobox", { name: "Default time zone" });
+  const saveEn = (page: Page) =>
+    page.getByRole("main").getByRole("button", { name: /^(Save|Saving…)$/ });
+  const summaryEn = (page: Page) =>
+    page.getByRole("alert").filter({ hasText: "Your settings were not saved" });
+  const target = async (control: Locator) =>
+    expect(
+      (await control.boundingBox())!.height,
+      "a 44 px target",
+    ).toBeGreaterThanOrEqual(44);
+  async function openEn(page: Page) {
+    await page.goto(PATH);
+    await expect(h1(page, "Settings")).toBeVisible();
+    await expect(nameEn(page)).toBeVisible();
+  }
+
+  test("the default page and the open time-zone list in English", async ({
+    page,
+  }, testInfo) => {
+    const ws = await isolate(page);
+    await openEn(page);
+    await expect(page).toHaveTitle("Workspace settings · Eng-LMS");
+    await expect(
+      page.getByRole("radiogroup", { name: "Default language" }),
+    ).toBeVisible();
+    await expectNoMidWordBreak(
+      page.getByText("Shown on the sign-in page and in the menus."),
+    );
+    await expectNoMidWordBreak(
+      page.getByText("Applies to students you add from now on."),
+    );
+    await target(saveEn(page));
+    await expectSettledAccessible(page);
+    await shot(page, testInfo, "settings-workspace-default-en");
+
+    await zoneEn(page).click();
+    await page.keyboard.press("ControlOrMeta+a");
+    await page.keyboard.type("ho");
+    await expect(
+      page.getByRole("listbox", { name: "Time zones" }).getByRole("option").first(),
+    ).toBeVisible();
+    const field = await zoneEn(page).locator("..").boundingBox();
+    const popover = await page.getByRole("listbox").locator("..").boundingBox();
+    expect(Math.abs(popover!.width - field!.width)).toBeLessThanOrEqual(2);
+    await shot(page, testInfo, "settings-workspace-combobox-open-en");
+    await expectSettledAccessible(page, { disableRules: ["aria-hidden-focus"] });
+    await page.keyboard.press("Escape");
+    expect(ws.sent).toEqual([]);
+  });
+
+  test("a 120-character name in English", async ({ page }, testInfo) => {
+    const long = longData(token()).guardianName;
+    await isolate(page, { displayName: long });
+    await openEn(page);
+    await expect(nameEn(page)).toHaveValue(long);
+    await expect(shellName(page, long)).toHaveAttribute("title", long);
+    await expectSettledAccessible(page);
+    await shot(page, testInfo, "settings-workspace-long-name-en");
+  });
+
+  test("the 422 summary, the U+200B message and the conflict dialog in English", async ({
+    page,
+    consoleGuard,
+  }, testInfo) => {
+    const ws = await isolate(page);
+    await openEn(page);
+    ws.next = problem(422, "VALIDATION_FAILED", [
+      { field: "displayName", code: "INVALID_FORMAT" },
+      { field: "defaultTimeZone", code: "INVALID_VALUE" },
+    ]);
+    await nameEn(page).fill("Ms Lan's class");
+    await saveEn(page).click();
+    await expect(summaryEn(page)).toBeFocused();
+    await expect(summaryEn(page).getByRole("link")).toHaveText([
+      "This name contains an invisible or control character. Delete it and type the name again.",
+      "Choose a time zone from the list.",
+    ]);
+    for (const link of await summaryEn(page).getByRole("link").all())
+      await expectNoMidWordBreak(link);
+    acceptStatus(consoleGuard, 422, SETTINGS);
+    await expectSettledAccessible(page);
+    await shot(page, testInfo, "settings-workspace-error-en");
+
+    await nameEn(page).fill("Ms Lan\u200Bclass");
+    await saveEn(page).click();
+    const message =
+      "This name contains an invisible or control character (U+200B). Delete it and type the name again.";
+    await expect(summaryEn(page)).toBeFocused();
+    await expect(summaryEn(page).getByRole("link")).toHaveText([message]);
+    await expect(nameEn(page)).toHaveAccessibleDescription(
+      new RegExp(message.replace(/[.()+]/g, "\\$&")),
+    );
+    await expectNoMidWordBreak(summaryEn(page).getByRole("link"));
+    await expectSettledAccessible(page);
+    await shot(page, testInfo, "settings-workspace-invisible-character-en");
+
+    ws.next = problem(409, "STALE_VERSION");
+    await nameEn(page).fill("Ms Lan's class");
+    await saveEn(page).click();
+    const conflict = page.getByRole("alertdialog", {
+      name: "This was changed elsewhere",
+    });
+    await expect(
+      conflict.getByRole("button", { name: "Keep editing" }),
+    ).toBeFocused();
+    for (const name of ["Keep editing", "Reload"])
+      await target(conflict.getByRole("button", { name }));
+    acceptStatus(consoleGuard, 409, SETTINGS);
+    await expectSettledAccessible(page);
+    await shot(page, testInfo, "settings-workspace-conflict-en");
   });
 });

@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { apiCall, TUTOR_STATE, TUTOR_USERNAME } from '../support/auth'
-import { expectFocusNotLost, expectSettledAccessible } from '../support/checks'
+import { expectFocusNotLost, expectNoMidWordBreak, expectSettledAccessible } from '../support/checks'
 import { evidenceRecord } from '../support/evidence'
 import { expect, test } from '../support/fixtures'
 import {
@@ -264,5 +264,47 @@ test.describe('Edit profile (T-M2.14)', () => {
     await expect(page.getByRole('button', { name: 'Sửa hồ sơ', exact: true })).toBeFocused()
     await expect(page.getByRole('region', { name: 'Ghi chú' })).toContainText('Gõ bằng bàn phím')
     await evidenceRecord(testInfo, 'keyboard-edit', { viewport: page.viewportSize(), actions: log })
+  })
+})
+
+// T-M3.11 (DEC-218, DEC-220): the edit form, the username check and the saved toast in English, with the vi checks
+// (the profile view, the errors and the conflict dialog in English are in students-account.spec.ts "English UI").
+test.describe('English UI', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+  })
+
+  test('Edit profile, the username check and the saved toast in English', async ({ page }, testInfo) => {
+    const created = await profileStudent(page, 'English Edit Profile')
+    const t = created.student.username.split('-')[2]!
+    await page.goto(`/tutor/students/${created.student.id}`)
+    await expect(h1(page, created.student.fullName)).toBeVisible()
+    await page.getByRole('button', { name: 'Edit profile', exact: true }).click()
+    const form = page.getByRole('form', { name: 'Edit profile' })
+    await expect(form.getByRole('textbox', { name: 'Full name (required)' })).toBeFocused()
+    await expect(accountRegion(page).getByText('Save or cancel your changes first.')).toBeVisible()
+    await expectActionRow(page, form.locator('[class*="stackedActions"]'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'edit-form-en')
+
+    const username = form.getByRole('textbox', { name: 'Username (required)' })
+    await expect(page.getByText('The student signs in with the new username.', { exact: false })).toBeVisible()
+    await expectNoMidWordBreak(page.getByText('The student signs in with the new username.', { exact: false }))
+    await username.fill(TUTOR_USERNAME)
+    await expect(page.getByText('Taken', { exact: true })).toBeVisible()
+    await username.fill(`${created.student.username}-n`.slice(0, 40))
+    await expect(page.getByText('Available', { exact: true })).toBeVisible()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'edit-username-en')
+
+    await username.fill(created.student.username)
+    await form.getByRole('textbox', { name: 'Email' }).fill(`new.${t}@example.com`)
+    await page.getByRole('button', { name: 'Save', exact: true }).click()
+    const saved = toastRegion(page).getByRole('status').filter({ hasText: 'Profile saved' })
+    await expect(saved).toBeVisible()
+    await expectFocusNotLost(page)
+    await expectToastPlacement(page)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'profile-saved-toast-en')
   })
 })

@@ -1,0 +1,176 @@
+engine: podman (DOCKER_HOST=unix:///run/user/1000/podman/podman.sock)
+>>>> Executing external compose provider "/usr/bin/podman-compose". Please see podman-compose(1) for how to disable this message. <<<<
+
+Error: creating container storage: the container name "englms-dev-db" is already in use by c4fd03e0894afe86c9077432baf0907efc1f475ddac4d370b1cb94acaf462b65. You have to remove that container to be able to reuse that name: that name is already in use, or use --replace to instruct Podman to do so.
+englms-dev-db
+dev-up: englms-dev-db is healthy on 127.0.0.1:5432
+engine: podman (DOCKER_HOST=unix:///run/user/1000/podman/podman.sock)
+e2e-run: recreating the E2E database englms_e2e in englms-dev-db
+DROP DATABASE
+CREATE DATABASE
+e2e-run: building web/dist and the jar with the SPA
+✓ Lockfile passes supply-chain policies (verified 2d ago)
+Lockfile is up to date, resolution step is skipped
+Update available! 12.6.0 → 12.29.0.
+Changelog: https://pnpm.io/v/12.29.0
+To update, run: curl -fsSL https://get.pnpm.io/install.sh | sh -
+Done in 725ms using pnpm v12.6.0
+$ tsc -b && vite build
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 3929 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                    0.74 kB │ gzip:   0.45 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-BuGn0gnm.woff     6.56 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-DkpCIyan.woff     6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-CfdwVo8-.woff     6.88 kB
+dist/assets/be-vietnam-pro-vietnamese-400-normal-CRcqvyg1.woff2   11.53 kB
+dist/assets/be-vietnam-pro-vietnamese-500-normal-DREgrEoJ.woff2   12.17 kB
+dist/assets/be-vietnam-pro-vietnamese-600-normal-nyU-ZL2p.woff2   12.17 kB
+dist/assets/be-vietnam-pro-latin-400-normal-bXgqVju9.woff         16.43 kB
+dist/assets/be-vietnam-pro-latin-500-normal-BJkVuMHw.woff         16.99 kB
+dist/assets/be-vietnam-pro-latin-600-normal-5IO4e7bK.woff         17.01 kB
+dist/.vite/manifest.json                                          19.72 kB │ gzip:   2.38 kB
+dist/assets/be-vietnam-pro-latin-400-normal-PpnXBOrz.woff2        21.16 kB
+dist/assets/be-vietnam-pro-latin-500-normal-B6LVzGNe.woff2        21.89 kB
+dist/assets/be-vietnam-pro-latin-600-normal-BZDkUTrt.woff2        22.03 kB
+dist/assets/Settings-DQC5A2a5.css                                  0.40 kB │ gzip:   0.22 kB
+dist/assets/AccountForm-aGYXAJrx.css                               0.61 kB │ gzip:   0.29 kB
+dist/assets/WorkspaceName-AfK8CrQm.css                             0.89 kB │ gzip:   0.43 kB
+dist/assets/ComboBox-BRWpwsIb.css                                  2.40 kB │ gzip:   0.78 kB
+dist/assets/i18n-C6atUuP-.css                                      5.69 kB │ gzip:   1.44 kB
+dist/assets/i18n-XFZFW07c.css                                      5.80 kB │ gzip:   1.39 kB
+dist/assets/index-g7iwFO68.css                                    39.78 kB │ gzip:   6.92 kB
+dist/assets/studentAccount-C28k_64R.js                             0.19 kB │ gzip:   0.17 kB
+dist/assets/useMeta-4TNsTGVw.js                                    0.19 kB │ gzip:   0.18 kB
+dist/assets/Settings.module-XAl23hHx.js                            0.20 kB │ gzip:   0.14 kB
+dist/assets/StudentStatusBadge-Bs1gzcjn.js                         0.22 kB │ gzip:   0.19 kB
+dist/assets/AccountSettingsPage-DC2S9bLx.js                        0.25 kB │ gzip:   0.20 kB
+dist/assets/search-x-Bol-su4-.js                                   0.28 kB │ gzip:   0.22 kB
+dist/assets/circle-user-Do6GUXaQ.js                                0.31 kB │ gzip:   0.23 kB
+dist/assets/calendar-check-D6TO3f12.js                             0.33 kB │ gzip:   0.24 kB
+dist/assets/user-plus-B2Yc3s24.js                                  0.34 kB │ gzip:   0.25 kB
+dist/assets/calendar-plus-CwB8V_7G.js                              0.38 kB │ gzip:   0.25 kB
+dist/assets/LanguageSwitcher-Cd-f2xwB.js                           0.44 kB │ gzip:   0.31 kB
+dist/assets/PublicPage-DsK_yrtk.js                                 0.48 kB │ gzip:   0.27 kB
+dist/assets/schemas-3uOpU87O.js                                    0.55 kB │ gzip:   0.30 kB
+dist/assets/NotFound-BmcrnGii.js                                   0.59 kB │ gzip:   0.35 kB
+dist/assets/time-BIV_0AO2.js                                       0.59 kB │ gzip:   0.34 kB
+dist/assets/scheduleParams-B-QmV12J.js                             0.69 kB │ gzip:   0.41 kB
+dist/assets/rolldown-runtime-BLXQ4ufn.js                           0.77 kB │ gzip:   0.44 kB
+dist/assets/Forbidden-BgSm2w_u.js                                  0.93 kB │ gzip:   0.56 kB
+dist/assets/NewLessonPage-cz9jOeXr.js                              1.03 kB │ gzip:   0.61 kB
+dist/assets/SettingsLayout-BHihSvcC.js                             1.10 kB │ gzip:   0.59 kB
+dist/assets/LogoutFailedAlert-DR1S6zqa.js                          1.16 kB │ gzip:   0.66 kB
+dist/assets/StudentAccountPage-CRLS0sSB.js                         1.38 kB │ gzip:   0.69 kB
+dist/assets/WorkspaceName-B-ngpsQh.js                              1.62 kB │ gzip:   0.81 kB
+dist/assets/statusMap-mu8TjQr7.js                                  1.86 kB │ gzip:   0.78 kB
+dist/assets/StudentShell-QDPDdixN.js                               2.66 kB │ gzip:   1.27 kB
+dist/assets/useFrameFocus-STCOj-6E.js                              3.11 kB │ gzip:   1.39 kB
+dist/assets/TutorShell-Dv9HsNG5.js                                 3.11 kB │ gzip:   1.29 kB
+dist/assets/LoginPage-DHmZDypy.js                                  3.79 kB │ gzip:   1.58 kB
+dist/assets/ScheduleViews-BZbQljcT.js                              4.05 kB │ gzip:   1.62 kB
+dist/assets/SchedulePage-4jtBFReV.js                               4.08 kB │ gzip:   1.71 kB
+dist/assets/ChangePasswordPage-eyQ4_ivk.js                         4.10 kB │ gzip:   1.81 kB
+dist/assets/i18n-DgRT7PeW.js                                       4.12 kB │ gzip:   1.64 kB
+dist/assets/TodayPage-B7QnPyCg.js                                  4.14 kB │ gzip:   1.61 kB
+dist/assets/AccountForm-I0-Eqcsh.js                                4.55 kB │ gzip:   1.98 kB
+dist/assets/AddStudentPage-CWw-mLGE.js                             5.06 kB │ gzip:   2.15 kB
+dist/assets/i18n-BOmccENt.js                                       5.48 kB │ gzip:   2.32 kB
+dist/assets/StudentsListPage-DE1X0VqU.js                           6.69 kB │ gzip:   2.57 kB
+dist/assets/WorkspaceSettingsPage-CZg38n4v.js                      7.67 kB │ gzip:   3.04 kB
+dist/assets/LessonDetailPage-WEseooZU.js                          11.24 kB │ gzip:   3.55 kB
+dist/assets/LessonForm-crY4be02.js                                11.61 kB │ gzip:   4.22 kB
+dist/assets/CredentialsCard-BUi-d9TN.js                           20.42 kB │ gzip:   6.59 kB
+dist/assets/i18n-RpRNVP-R.js                                      22.16 kB │ gzip:   7.57 kB
+dist/assets/i18n-DBSHeubh.js                                      29.28 kB │ gzip:   8.56 kB
+dist/assets/StudentWorkspacePage-eIXp0LUe.js                      31.99 kB │ gzip:   9.34 kB
+dist/assets/ComboBox-hpgOJdiW.js                                 126.51 kB │ gzip:  36.19 kB
+dist/assets/schemas-P6DLwzsh.js                                  127.51 kB │ gzip:  38.61 kB
+dist/assets/index-D67moA4u.js                                    629.05 kB │ gzip: 195.87 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 719ms
+e2e-run: started englms-0.0.1-SNAPSHOT.jar (pid 10384, log backend/target/e2e-app.log)
+e2e-run: app ready; running Playwright --project=laptop tests/checks.spec.ts -g evidenceShot
+
+Running 2 tests using 2 workers
+
+  ✘  1 [laptop] › tests/checks.spec.ts:206:5 › evidenceShot name guard › rejects a name without -vi or -en (ENGLMS_TASK unset) (686ms)
+  ✘  2 [laptop] › tests/checks.spec.ts:206:5 › evidenceShot name guard › rejects a name without -vi or -en (ENGLMS_TASK T-M3.11) (711ms)
+
+
+  1) [laptop] › tests/checks.spec.ts:206:5 › evidenceShot name guard › rejects a name without -vi or -en (ENGLMS_TASK unset) 
+
+    Error: schedule-week
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      211 |         await fixture(page, '<p>Fixture</p>')
+      212 |         for (const name of ['schedule-week', 'schedule-week-fr', 'schedule-week-vi.png', 'schedule-week-VI'])
+    > 213 |           await expect(evidenceShot(page, testInfo, name), name).rejects.toThrow(/must end in -vi or -en/)
+          |                                                                          ^
+      214 |       } finally {
+      215 |         if (saved === undefined) delete process.env.ENGLMS_TASK
+      216 |         else process.env.ENGLMS_TASK = saved
+        at /home/deb/Projects/eng-lms/e2e/tests/checks.spec.ts:213:74
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/checks-evidenceShot-name-g-aa4a1-i-or--en-ENGLMS-TASK-unset--laptop/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/checks-evidenceShot-name-g-aa4a1-i-or--en-ENGLMS-TASK-unset--laptop/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/checks-evidenceShot-name-g-aa4a1-i-or--en-ENGLMS-TASK-unset--laptop/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/checks-evidenceShot-name-g-aa4a1-i-or--en-ENGLMS-TASK-unset--laptop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2) [laptop] › tests/checks.spec.ts:206:5 › evidenceShot name guard › rejects a name without -vi or -en (ENGLMS_TASK T-M3.11) 
+
+    Error: schedule-week
+
+    expect(received).rejects.toThrow()
+
+    Received promise resolved instead of rejected
+    Resolved to value: undefined
+
+      211 |         await fixture(page, '<p>Fixture</p>')
+      212 |         for (const name of ['schedule-week', 'schedule-week-fr', 'schedule-week-vi.png', 'schedule-week-VI'])
+    > 213 |           await expect(evidenceShot(page, testInfo, name), name).rejects.toThrow(/must end in -vi or -en/)
+          |                                                                          ^
+      214 |       } finally {
+      215 |         if (saved === undefined) delete process.env.ENGLMS_TASK
+      216 |         else process.env.ENGLMS_TASK = saved
+        at /home/deb/Projects/eng-lms/e2e/tests/checks.spec.ts:213:74
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results/checks-evidenceShot-name-g-e5548-or--en-ENGLMS-TASK-T-M3-11--laptop/test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results/checks-evidenceShot-name-g-e5548-or--en-ENGLMS-TASK-T-M3-11--laptop/error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results/checks-evidenceShot-name-g-e5548-or--en-ENGLMS-TASK-T-M3-11--laptop/trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results/checks-evidenceShot-name-g-e5548-or--en-ENGLMS-TASK-T-M3-11--laptop/trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+  2 failed
+    [laptop] › tests/checks.spec.ts:206:5 › evidenceShot name guard › rejects a name without -vi or -en (ENGLMS_TASK unset) 
+    [laptop] › tests/checks.spec.ts:206:5 › evidenceShot name guard › rejects a name without -vi or -en (ENGLMS_TASK T-M3.11) 
+e2e-run: playwright exit 1
+e2e-run: app stopped (pid 10384)

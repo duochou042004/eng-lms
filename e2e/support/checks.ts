@@ -1,3 +1,6 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Locator, type Page } from '@playwright/test'
 
@@ -107,4 +110,67 @@ export async function expectSettledAccessible(
   await expect(page.locator('[data-entering], [data-exiting]'), 'transitions settled').toHaveCount(0, { timeout })
   await expectNoAxeViolations(page, { disableRules })
   await expectNoHorizontalScroll(page)
+}
+
+type Lang = 'vi' | 'en'
+const LOCALES_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', '..', 'web', 'src', 'lib', 'i18n', 'locales')
+
+/** Every string of one language's catalogues (web/src/lib/i18n/locales/<lang>/*.json) as `<namespace>:<key>` → value. */
+function catalogue(lang: Lang) {
+  const out = new Map<string, string>()
+  const walk = (node: unknown, key: string) => {
+    if (typeof node === 'string') out.set(key, node)
+    else if (node && typeof node === 'object')
+      for (const [k, v] of Object.entries(node)) walk(v, key.endsWith(':') ? `${key}${k}` : `${key}.${k}`)
+  }
+  for (const file of readdirSync(join(LOCALES_DIR, lang)).filter((f) => f.endsWith('.json')))
+    walk(JSON.parse(readFileSync(join(LOCALES_DIR, lang, file), 'utf8')), `${file.replace(/\.json$/, '')}:`)
+  return out
+}
+
+const foreignCache = new Map<Lang, Array<{ key: string; pattern: RegExp }>>()
+/**
+ * The other language's strings that cannot appear in a `lang` screen: not also a `lang` string (`Email`, `Tiếng Việt`), with
+ * a literal word of 3+ letters; `{{x}}` and `<1>` markup match any text (a count or number placeholder: digits only).
+ */
+function foreignStrings(lang: Lang) {
+  let list = foreignCache.get(lang)
+  if (list) return list
+  const own = new Set(catalogue(lang).values())
+  list = []
+  for (const [key, value] of catalogue(lang === 'vi' ? 'en' : 'vi')) {
+    if (own.has(value) || !/\p{L}{3}/u.test(value.replace(/{{[^}]*}}|<[^>]*>/g, ' '))) continue
+    // A number placeholder matches digits only, so "Mục {{number}}" is not any user text that starts with "Mục".
+    const source = value
+      .split(/({{[^}]*}}|<\/?\d+>)/)
+      .map((part, i) =>
+        i % 2
+          ? /^{{\s*(count|number|max|pages)\b/.test(part) ? '[\\d.,\\s]+' : '.+'
+          : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'),
+      )
+      .join('')
+    list.push({ key, pattern: new RegExp(`^${source}$`, 's') })
+  }
+  foreignCache.set(lang, list)
+  return list
+}
+
+/**
+ * T-M3.11 AC5: a `lang` screen shows no string of the other language's catalogues: each visible or screen-reader text node,
+ * accessible-name attribute and the title is compared whole against them (user data never equals a whole catalogue string).
+ */
+export async function expectOneLanguage(page: Page, lang: Lang) {
+  await expect(page.locator('html'), 'the document language').toHaveAttribute('lang', lang)
+  const texts = await page.evaluate(() => {
+    const out = new Set<string>([document.title])
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      if (!node.parentElement?.closest('script, style, template')) out.add(node.textContent ?? '')
+    for (const el of document.body.querySelectorAll('[aria-label], [placeholder], [title], [alt]'))
+      for (const name of ['aria-label', 'placeholder', 'title', 'alt']) out.add(el.getAttribute(name) ?? '')
+    return [...out].map((t) => t.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  })
+  const foreign = foreignStrings(lang)
+  const hits = texts.flatMap((text) => foreign.filter((f) => f.pattern.test(text)).map((f) => `"${text}" (${f.key})`))
+  expect(hits, `strings of the other language in a ${lang} screen`).toEqual([])
 }

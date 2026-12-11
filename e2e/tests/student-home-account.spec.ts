@@ -1,4 +1,4 @@
-import type { Page, Request } from "@playwright/test";
+import type { Locator, Page, Request } from "@playwright/test";
 import { apiCall, STUDENT_STATE, TUTOR_STATE } from "../support/auth";
 import {
   expectFocusNotLost,
@@ -102,13 +102,21 @@ test.describe("fresh students (the tutor creates them)", () => {
       ).toBeVisible();
       await expectSettledAccessible(student);
       if (zone === "Asia/Ho_Chi_Minh")
-        await shot(student, testInfo, "student-home");
+        await shot(student, testInfo, "student-home-vi");
       await student.evaluate(() => localStorage.setItem("englms.locale", "en"));
       await student.reload();
       await expect(h1(student, "Home")).toBeVisible();
       await expect(greeting(student)).toHaveText(
         `${en}, ${created.student.fullName}`,
       );
+      // T-M3.11: the same state in English, with the same checks.
+      await expect(
+        student.getByRole("heading", { name: "Nothing here yet" }),
+      ).toBeVisible();
+      await expectNoMidWordBreak(greeting(student));
+      await expectSettledAccessible(student);
+      if (zone === "Asia/Ho_Chi_Minh")
+        await shot(student, testInfo, "student-home-en");
       await context.close();
     }
   });
@@ -139,7 +147,7 @@ test.describe("fresh students (the tutor creates them)", () => {
     await expect(student.getByRole("listbox").getByRole("option")).toHaveText([
       "America/Los_Angeles",
     ]);
-    await shot(student, testInfo, "student-account-combobox");
+    await shot(student, testInfo, "student-account-combobox-vi");
     // DEC-191: only aria-hidden-focus is off while the list is open (React Aria hides the page outside the popover).
     await expectSettledAccessible(student, {
       disableRules: ["aria-hidden-focus"],
@@ -202,7 +210,7 @@ test.describe("fresh students (the tutor creates them)", () => {
     await expectNoMidWordBreak(name);
     await expect(nameBlock(student).locator("dd").nth(1)).toHaveText(username);
     await expectSettledAccessible(student);
-    await shot(student, testInfo, "student-account-long");
+    await shot(student, testInfo, "student-account-long-vi");
     await student.goto("/student/home");
     await expect(greeting(student)).toContainText(fullName);
     await expectNoMidWordBreak(greeting(student));
@@ -333,7 +341,7 @@ test.describe("the shared student", () => {
       (await page.getByRole("main").locator("section").boundingBox())!.width,
     ).toBeLessThanOrEqual(640.5);
     await expectSettledAccessible(page);
-    await shot(page, testInfo, "student-account");
+    await shot(page, testInfo, "student-account-vi");
 
     await page.route(`**${ACCOUNT}`, (route) =>
       route.fulfill({
@@ -349,7 +357,7 @@ test.describe("the shared student", () => {
     });
     await expect(timeZone(page)).toBeEnabled();
     await expectSettledAccessible(page);
-    await shot(page, testInfo, "student-account-error");
+    await shot(page, testInfo, "student-account-error-vi");
     await page.unrouteAll({ behavior: "wait" });
     await alert.getByRole("button", { name: "Thử lại" }).click();
     await expect(nameBlock(page)).toBeVisible();
@@ -418,5 +426,99 @@ test.describe("the shared student", () => {
     ).toBeVisible();
     acceptStatus(consoleGuard, 422, PREFERENCES);
     acceptStatus(consoleGuard, 500, PREFERENCES);
+  });
+});
+
+// T-M3.11 (DEC-218, DEC-220): each captured state again in English, with the same checks (today.spec.ts "English UI").
+test.describe("English UI", () => {
+  const target = async (control: Locator) =>
+    expect(
+      (await control.boundingBox())!.height,
+      "a 44 px target",
+    ).toBeGreaterThanOrEqual(44);
+
+  test.describe("fresh students", () => {
+    test.use({ storageState: TUTOR_STATE });
+
+    test("the open time-zone list and long data in English", async ({
+      page,
+      browser,
+      consoleGuard,
+    }, testInfo) => {
+      await page.goto("/tutor/students");
+      const t = token();
+      const fullName = longData(t).guardianName;
+      const username = `e2e-long-${t}`.padEnd(40, "x");
+      const { context, page: student } = await freshStudent(
+        page,
+        browser,
+        consoleGuard,
+        "Asia/Ho_Chi_Minh",
+        { fullName, username },
+      );
+      await student.addInitScript(() =>
+        localStorage.setItem("englms.locale", "en"),
+      );
+      await student.goto("/student/account");
+      await expect(h1(student, "Account")).toBeVisible();
+      await expectNoMidWordBreak(nameBlock(student).locator("dd").first());
+      await expect(nameBlock(student).locator("dd").nth(1)).toHaveText(username);
+      await target(student.getByRole("main").getByRole("button", { name: "Save" }));
+      await expectSettledAccessible(student);
+      await shot(student, testInfo, "student-account-long-en");
+
+      await timeZone(student).fill("los_angeles");
+      await expect(student.getByRole("listbox").getByRole("option")).toHaveText([
+        "America/Los_Angeles",
+      ]);
+      await shot(student, testInfo, "student-account-combobox-en");
+      await expectSettledAccessible(student, {
+        disableRules: ["aria-hidden-focus"],
+      });
+      await context.close();
+    });
+  });
+
+  test.describe("the shared student", () => {
+    test.use({ storageState: STUDENT_STATE });
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(() => localStorage.setItem("englms.locale", "en"));
+    });
+
+    test("Account and its failed name read in English", async ({
+      page,
+      consoleGuard,
+    }, testInfo) => {
+      await page.goto("/student/account");
+      await expect(h1(page, "Account")).toBeVisible();
+      await expect(nameBlock(page)).toContainText("Full name");
+      await expect(
+        page.getByRole("link", { name: "Change password" }),
+      ).toHaveAttribute("href", "/change-password");
+      await expectNoMidWordBreak(
+        page.getByText(
+          "Dates and times are shown in this zone. Type a city or region to search.",
+        ),
+      );
+      await expectSettledAccessible(page);
+      await shot(page, testInfo, "student-account-en");
+
+      await page.route(`**${ACCOUNT}`, (route) =>
+        route.fulfill({
+          status: 500,
+          contentType: "application/problem+json",
+          body: '{"status":500}',
+        }),
+      );
+      await page.reload();
+      const alert = page.getByRole("alert");
+      await expect(alert).toHaveText(/Couldn't load your account details\./, {
+        timeout: 10_000,
+      });
+      await target(alert.getByRole("button", { name: "Try again" }));
+      await expectSettledAccessible(page);
+      await shot(page, testInfo, "student-account-error-en");
+      acceptStatus(consoleGuard, 500, ACCOUNT);
+    });
   });
 });

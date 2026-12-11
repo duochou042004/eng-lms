@@ -1,6 +1,6 @@
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { ANONYMOUS, apiCall, signInWithForm, TUTOR_STATE } from '../support/auth'
-import { expectFocusNotLost, expectSettledAccessible } from '../support/checks'
+import { expectFocusNotLost, expectNoMidWordBreak, expectSettledAccessible } from '../support/checks'
 import { evidenceRecord } from '../support/evidence'
 import { expect, guardContext, test } from '../support/fixtures'
 import { StepCounter } from '../support/steps'
@@ -22,6 +22,41 @@ import {
 // AC10. Each test creates its own students (dev data, kept). Student sessions are fresh contexts (never the stored one).
 
 test.use({ storageState: TUTOR_STATE })
+
+/** The focused dialog button is what the pointer hits, and no shown toast overlaps the dialog's buttons. */
+const expectUnobscured = async (page: Page, dialog: Locator, names: string[]) => {
+  await expect(page.locator('[data-entering]')).toHaveCount(0)
+  const report = await page.evaluate((labels) => {
+    const dialogEl = [...document.querySelectorAll('[role="alertdialog"]')].find(
+      (d) => !d.closest('[data-toast-region]'),
+    )!
+    const buttons = labels.map((l) =>
+      [...dialogEl.querySelectorAll('button')].find((b) => b.textContent?.trim() === l)!,
+    )
+    const toasts = [...document.querySelectorAll('[data-toast-region] [role="alertdialog"]')].filter((t) =>
+      (t as HTMLElement).checkVisibility({ visibilityProperty: true }),
+    )
+    const overlaps = (a: DOMRect, b: DOMRect) =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+    const focused = document.activeElement as HTMLElement
+    const f = focused.getBoundingClientRect()
+    return {
+      overlapping: buttons.flatMap((btn) =>
+        toasts
+          .filter((t) => overlaps(btn.getBoundingClientRect(), t.getBoundingClientRect()))
+          .map(() => btn.textContent),
+      ),
+      hit: document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2)?.closest('button') === focused,
+      focusedInDialog: dialogEl.contains(focused),
+      regionInert: document.querySelector('[data-toast-region]')?.hasAttribute('inert') ?? true,
+    }
+  }, names)
+  expect(report.overlapping, 'dialog buttons overlapped by a toast').toEqual([])
+  expect(report.focusedInDialog).toBe(true)
+  expect(report.hit, 'elementFromPoint at the focused button').toBe(true)
+  expect(report.regionInert, 'toast region inert under the dialog').toBe(true)
+  await expect(dialog).toBeVisible()
+}
 
 test.describe('Account section (T-M2.14)', () => {
   // AC12 (i): the status flow is split in three, so no test spends ~20 s of its 30 s budget waiting for toasts.
@@ -170,40 +205,6 @@ test.describe('Account section (T-M2.14)', () => {
       await expect(account.getByRole('button', { name: 'Kích hoạt lại' })).toBeFocused()
       await expect(toastRegion(page).getByRole('alertdialog')).toHaveCount(3)
     }
-    /** The focused dialog button is what the pointer hits, and no shown toast overlaps the dialog's buttons. */
-    const expectUnobscured = async (dialog: Locator, names: string[]) => {
-      await expect(page.locator('[data-entering]')).toHaveCount(0)
-      const report = await page.evaluate((labels) => {
-        const dialogEl = [...document.querySelectorAll('[role="alertdialog"]')].find(
-          (d) => !d.closest('[data-toast-region]'),
-        )!
-        const buttons = labels.map((l) =>
-          [...dialogEl.querySelectorAll('button')].find((b) => b.textContent?.trim() === l)!,
-        )
-        const toasts = [...document.querySelectorAll('[data-toast-region] [role="alertdialog"]')].filter((t) =>
-          (t as HTMLElement).checkVisibility({ visibilityProperty: true }),
-        )
-        const overlaps = (a: DOMRect, b: DOMRect) =>
-          a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
-        const focused = document.activeElement as HTMLElement
-        const f = focused.getBoundingClientRect()
-        return {
-          overlapping: buttons.flatMap((btn) =>
-            toasts
-              .filter((t) => overlaps(btn.getBoundingClientRect(), t.getBoundingClientRect()))
-              .map(() => btn.textContent),
-          ),
-          hit: document.elementFromPoint(f.left + f.width / 2, f.top + f.height / 2)?.closest('button') === focused,
-          focusedInDialog: dialogEl.contains(focused),
-          regionInert: document.querySelector('[data-toast-region]')?.hasAttribute('inert') ?? true,
-        }
-      }, names)
-      expect(report.overlapping, 'dialog buttons overlapped by a toast').toEqual([])
-      expect(report.focusedInDialog).toBe(true)
-      expect(report.hit, 'elementFromPoint at the focused button').toBe(true)
-      expect(report.regionInert, 'toast region inert under the dialog').toBe(true)
-      await expect(dialog).toBeVisible()
-    }
 
     // The conflict dialog over three toasts (a stale Reactivate).
     await threeToasts()
@@ -220,7 +221,7 @@ test.describe('Account section (T-M2.14)', () => {
     const conflict = page.getByRole('alertdialog', { name: 'Đã có thay đổi ở nơi khác' })
     await expect(conflict.getByRole('button', { name: 'Huỷ' })).toBeFocused()
     acceptStatus(consoleGuard, 409, `/api/v1/tutor/students/${created.student.id}/status`)
-    await expectUnobscured(conflict, ['Tải lại', 'Huỷ'])
+    await expectUnobscured(page, conflict, ['Tải lại', 'Huỷ'])
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'conflict-over-toasts-vi')
     await conflict.getByRole('button', { name: 'Tải lại' }).click()
@@ -235,7 +236,7 @@ test.describe('Account section (T-M2.14)', () => {
     await account.getByRole('button', { name: 'Đặt lại mật khẩu' }).click()
     const reset = page.getByRole('alertdialog', { name: `Đặt lại mật khẩu cho ${created.student.fullName}?` })
     await expect(reset.getByRole('button', { name: 'Huỷ' })).toBeFocused()
-    await expectUnobscured(reset, ['Đặt lại mật khẩu', 'Huỷ'])
+    await expectUnobscured(page, reset, ['Đặt lại mật khẩu', 'Huỷ'])
     await reset.getByRole('button', { name: 'Huỷ' }).click()
     await expect(reset).toHaveCount(0)
     await expectFocusNotLost(page)
@@ -492,5 +493,80 @@ test.describe('English UI (T-M2.14 AC10)', () => {
     await shot(page, testInfo, 'reset-card-en')
     await page.getByRole('button', { name: 'Done' }).click()
     await expect(account.getByRole('button', { name: 'Reset password' })).toBeFocused()
+  })
+  // T-M3.11 (DEC-218, DEC-220): the Account section's states in English, with the vi checks.
+  test('the Account section: active, its alerts, archived and the conflict over three toasts in English', async ({
+    page,
+    consoleGuard,
+  }, testInfo) => {
+    const created = await profileStudent(page, 'English Account')
+    const id = created.student.id
+    const account = accountRegion(page)
+    const statusUrl = `**/api/v1/tutor/students/${id}/status`
+    const setStatus = async (status: string) => {
+      const now = await apiCall<{ version: number }>(page, 'GET', `/api/v1/tutor/students/${id}`)
+      expect((await apiCall(page, 'POST', `/api/v1/tutor/students/${id}/status`, { status, version: now.body.version })).status).toBe(200)
+    }
+    await page.goto(`/tutor/students/${id}`)
+    await expect(h1(page, created.student.fullName)).toBeVisible()
+    for (const name of ['Pause', 'Archive', 'Reset password']) {
+      const button = account.getByRole('button', { name })
+      expect((await button.boundingBox())!.height, `${name}: a 44 px target`).toBeGreaterThanOrEqual(44)
+    }
+    await expectActionRow(page, account.locator('[class*="stackedActions"]'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'account-active-en')
+
+    await page.route(statusUrl, (route) =>
+      route.fulfill({ status: 503, contentType: 'application/problem+json', body: '{"status":503,"code":"INTERNAL_ERROR"}' }),
+    )
+    await account.getByRole('button', { name: 'Pause' }).click()
+    await expect(account.getByRole('alert')).toHaveText("Couldn't pause the student. Try again.")
+    await expectNoMidWordBreak(account.getByRole('alert'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'account-alert-status-en')
+    await page.unroute(statusUrl)
+
+    await account.getByRole('button', { name: 'Archive' }).click()
+    await expect(toastRegion(page).getByRole('button', { name: 'Undo' })).toBeVisible()
+    await expect(account.getByRole('button', { name: 'Reactivate' })).toBeVisible()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'account-archived-en')
+    await setStatus('ACTIVE')
+    await toastRegion(page).getByRole('button', { name: 'Undo' }).click()
+    await expect(account.getByRole('alert')).toHaveText("Couldn't undo. Use Reactivate.")
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'account-alert-undo-en')
+
+    await setStatus('ARCHIVED')
+    await account.getByRole('button', { name: 'Reset password' }).click()
+    const dialog = page.getByRole('alertdialog', { name: `Reset the password for ${created.student.fullName}?` })
+    await dialog.getByRole('button', { name: 'Reset password' }).click()
+    await expect(dialog).toHaveCount(0)
+    await expect(account.getByRole('alert')).toHaveText('This student is archived. Reactivate them first.')
+    await expectNoMidWordBreak(account.getByRole('alert'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'account-alert-reset-archived-en')
+
+    // The conflict dialog over three toasts (a stale Reactivate), on a fresh page.
+    await setStatus('ACTIVE')
+    await page.goto(`/tutor/students/${id}`)
+    await account.getByRole('button', { name: 'Pause' }).click()
+    await expect(account.getByRole('button', { name: 'Resume' })).toBeFocused()
+    await account.getByRole('button', { name: 'Resume' }).click()
+    await expect(account.getByRole('button', { name: 'Pause' })).toBeFocused()
+    await account.getByRole('button', { name: 'Archive' }).click()
+    await expect(account.getByRole('button', { name: 'Reactivate' })).toBeFocused()
+    await expect(toastRegion(page).getByRole('alertdialog')).toHaveCount(3)
+    await setStatus('ACTIVE')
+    await account.getByRole('button', { name: 'Reactivate' }).click()
+    const conflict = page.getByRole('alertdialog', { name: 'This was changed elsewhere' })
+    await expect(conflict.getByRole('button', { name: 'Cancel' })).toBeFocused()
+    await expectUnobscured(page, conflict, ['Reload', 'Cancel'])
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'conflict-over-toasts-en')
+    await conflict.getByRole('button', { name: 'Reload' }).click()
+    acceptStatus(consoleGuard, 503, `/api/v1/tutor/students/${id}/status`)
+    acceptStatus(consoleGuard, 409, new RegExp(`^/api/v1/tutor/students/${id}/(status|password-reset)$`))
   })
 })

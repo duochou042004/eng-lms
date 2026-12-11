@@ -1,11 +1,16 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import type { Page } from '@playwright/test'
 import {
   expectFocusNotLost,
   expectNoAxeViolations,
   expectNoMidWordBreak,
+  expectOneLanguage,
   expectSettledAccessible,
   lineCount,
 } from '../support/checks'
+import { checkEvidencePairs, evidenceShot, partialRunReason, unpairedShots } from '../support/evidence'
 import { expect, test } from '../support/fixtures'
 
 // T-M2.19 AC2: each shared check fails on a page that breaks its rule and passes on a clean one. Static fixtures
@@ -197,4 +202,114 @@ test.describe('expectNoAxeViolations disableRules', () => {
     await expect(expectSettledAccessible(page, SHORT)).rejects.toThrow(/aria-hidden-focus/)
     await expectSettledAccessible(page, { ...SHORT, disableRules: ['aria-hidden-focus'] })
   })
+})
+
+// T-M3.11 AC1 (DEC-218, DEC-220): an evidence shot is named `<screen>-<state>-vi` or `-en`, in every run, ENGLMS_TASK set or not.
+test.describe('evidenceShot name guard', () => {
+  for (const task of [undefined, 'T-M3.11']) {
+    test(`rejects a name without -vi or -en (ENGLMS_TASK ${task ?? 'unset'})`, async ({ page }, testInfo) => {
+      const saved = process.env.ENGLMS_TASK
+      if (task) process.env.ENGLMS_TASK = task
+      else delete process.env.ENGLMS_TASK
+      try {
+        await fixture(page, '<p>Fixture</p>')
+        for (const name of ['schedule-week', 'schedule-week-fr', 'schedule-week-vi.png', 'schedule-week-VI'])
+          await expect(evidenceShot(page, testInfo, name), name).rejects.toThrow(/must end in -vi or -en/)
+      } finally {
+        if (saved === undefined) delete process.env.ENGLMS_TASK
+        else process.env.ENGLMS_TASK = saved
+      }
+    })
+  }
+})
+
+// T-M3.11 AC2: the -vi/-en pair check over the names one run requested (support/global-teardown.ts runs it after every run).
+test.describe('evidence pair check', () => {
+  const rec = (spec: string, project: string, name: string) => `e2e/tests/${spec}\t${project}\t${name}`
+
+  test('fails a full run on a vi-only shot, and on an en-only one', () => {
+    const viOnly = [
+      rec('a.spec.ts', 'laptop', 'list-default-vi'),
+      rec('a.spec.ts', 'laptop', 'list-empty-vi'),
+      rec('a.spec.ts', 'laptop', 'list-empty-en'),
+    ]
+    expect(unpairedShots(viOnly, {})).toEqual(['[laptop] list-default-vi has no -en partner (e2e/tests/a.spec.ts)'])
+    expect(unpairedShots([rec('a.spec.ts', 'tablet', 'x-en')], {})).toEqual(['[tablet] x-en has no -vi partner (e2e/tests/a.spec.ts)'])
+    const dir = mkdtempSync(join(tmpdir(), 'pairs-'))
+    const log = join(dir, 'shots.tsv')
+    writeFileSync(log, `${viOnly.join('\n')}\n`)
+    expect(() => checkEvidencePairs(['--project=phone-small', '--project=tablet', '--project=laptop'], log, () => {})).toThrow(
+      /1 unpaired shot.*\n.*list-default-vi has no -en partner/,
+    )
+    rmSync(dir, { recursive: true })
+  })
+
+  test('pairs per project (the evidence folder): a partner in another project does not count, in another spec it does', () => {
+    expect(unpairedShots([rec('a.spec.ts', 'laptop', 'x-vi'), rec('a.spec.ts', 'tablet', 'x-en')], {})).toHaveLength(2)
+    expect(unpairedShots([rec('a.spec.ts', 'laptop', 'x-vi'), rec('b.spec.ts', 'laptop', 'x-en')], {})).toEqual([])
+  })
+
+  test('passes paired shots (repeats included) and an exempt vi-only shot', () => {
+    const lines = [rec('a.spec.ts', 'laptop', 'x-vi'), rec('a.spec.ts', 'laptop', 'x-en'), rec('a.spec.ts', 'laptop', 'x-vi')]
+    expect(unpairedShots(lines, {})).toEqual([])
+    expect(unpairedShots([...lines, rec('a.spec.ts', 'laptop', 'y-vi')], { y: 'reason' })).toEqual([])
+  })
+
+  test('fails closed: a full run with no recorded names, or an unreadable record', () => {
+    const full = ['--project=laptop']
+    expect(() => checkEvidencePairs(full, undefined, () => {})).toThrow(/no shot names were recorded/)
+    expect(() => checkEvidencePairs(full, join(tmpdir(), 'no-such-englms-log.tsv'), () => {})).toThrow(/no shot names/)
+    expect(() => unpairedShots(['garbage'], {})).toThrow(/unreadable shot record/)
+  })
+
+  test('skips a filtered or partial run with a logged reason; the gate and CI full runs are full', () => {
+    expect(partialRunReason(['--project=phone-small', '--project=tablet', '--project=laptop'])).toBeNull()
+    expect(partialRunReason(['--project', 'laptop', '--workers', '4', '--retries=0'])).toBeNull()
+    // The gate's x3 repeat of changed specs (scripts/gate.sh e2e_repeat).
+    const repeat = ['--project=laptop', '--repeat-each=3', '--retries=0', 'tests/a.spec.ts']
+    expect(partialRunReason(repeat)).toMatch(/partial run \(--repeat-each=3\)/)
+    expect(partialRunReason(['--project=laptop', 'tests/a.spec.ts'])).toMatch(/spec filter tests\/a\.spec\.ts/)
+    expect(partialRunReason(['-g', 'English UI'])).toMatch(/partial run \(-g\)/)
+    expect(partialRunReason(['--grep=English'])).toMatch(/partial run/)
+    expect(partialRunReason(['--tsconfig', 'tsconfig.json', '-u', 'none', '--update-snapshots', 'all'])).toBeNull()
+    expect(partialRunReason(['-u', 'tests/a.spec.ts'])).toMatch(/spec filter tests\/a\.spec\.ts/)
+    const printed: string[] = []
+    checkEvidencePairs(repeat, undefined, (line) => printed.push(line))
+    expect(printed).toEqual(['evidence pair check: skipped, filtered or partial run (--repeat-each=3)'])
+  })
+})
+
+// T-M3.11 AC5: a screen in one language shows no whole string of the other language's catalogues; user data is not one.
+test.describe('expectOneLanguage', () => {
+  test('fails on a vi catalogue string in an en screen (text, label or interpolated), passes on vi user data', async ({ page }) => {
+    await fixture(page, '<h1>Schedule</h1><p>Học viên chăm chỉ, làm bài tập về nhà</p><p>Nguyễn Thị Phương Thanh</p>')
+    await expectOneLanguage(page, 'en')
+    await fixture(page, '<h1>Schedule</h1><p>Lịch dạy</p>')
+    await expect(expectOneLanguage(page, 'en')).rejects.toThrow(/Lịch dạy.{0,4} \(lessons:schedule\.title\)/)
+    await fixture(page, '<button aria-label="Tuần sau">›</button>')
+    await expect(expectOneLanguage(page, 'en')).rejects.toThrow(/Tuần sau/)
+    await fixture(page, '<h2>Không có buổi học với Nguyễn An trong tuần này</h2>')
+    await expect(expectOneLanguage(page, 'en')).rejects.toThrow(/filteredWeekTitle/)
+  })
+
+  test('fails on an en catalogue string in a vi screen; a string both languages share passes', async ({ page }) => {
+    await page.setContent('<!doctype html><html lang="vi"><head><title>Lịch dạy</title></head><body><main><p>Tiếng Việt</p><p>English</p></main></body></html>')
+    await expectOneLanguage(page, 'vi')
+    await page.setContent('<!doctype html><html lang="vi"><head><title>Lịch dạy</title></head><body><main><p>Next week</p></main></body></html>')
+    await expect(expectOneLanguage(page, 'vi')).rejects.toThrow(/Next week.{0,4} \(lessons:schedule\.nextWeek\)/)
+  })
+
+  test('fails when the document language is the other one', async ({ page }) => {
+    await fixture(page, '<h1>Schedule</h1>')
+    await expect(expectOneLanguage(page, 'vi')).rejects.toThrow(/document language/)
+  })
+})
+
+test('expectOneLanguage: a number placeholder matches digits only (user data that starts like "Mục {{number}}" passes)', async ({
+  page,
+}) => {
+  await fixture(page, '<p>Mục tiêu điểm số cho kỳ kiểm tra</p>')
+  await expectOneLanguage(page, 'en')
+  await fixture(page, '<p>Mục 2</p>')
+  await expect(expectOneLanguage(page, 'en')).rejects.toThrow(/fieldLegend/)
 })
