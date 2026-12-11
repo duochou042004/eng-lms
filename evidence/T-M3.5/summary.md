@@ -67,5 +67,11 @@ rescheduled lesson's detail.
 | Agent | Tokens | Duration |
 |---|---|---|
 | frontend-implementer | 459,545 | 94.7 min |
-| security-reviewer | (pending) | (pending) |
+| security-reviewer | 56,759 | 1.5 min |
 | QA+UX reviewer (combined) | (pending) | (pending) |
+
+## G3
+- SEC: `SEC-REVIEW T-M3.5: APPROVED` on `0797adb` (no S1–S3). Its two S4s fixed by the LC before the QA+UX review: S4-1 the raw-HTML grep
+  also covers `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, and oxlint `react/no-danger` is on (a computed prop name
+  escapes a text search; the rule failed on a fixture and passed without it); S4-2 the hostile-input list gains a leading U+0001, the
+  `&#58;` and `&colon;` entity forms and `%6Aavascript:` (26 renderer tests pass).
