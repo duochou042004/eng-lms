@@ -8,7 +8,7 @@ Commits: `593bda4` (LC: start, T-M3.8 batched, DEC-217), `addf4b5` (`AccountApi.
 (dashboard endpoint, regenerated `api/openapi.json` and `schema.d.ts`), `a1bf99d` (AC8–AC10), `def894a` (backend docs), `43b3fc3` (Today
 page), `3272e9e` (IA docs), `716ab2b` (implementer gate log), `71be364` (LC: in review), `c6e8eb5` (LC: AC11 fixes and the English UI
 block), `0d7597c` (LC: AC11, DEC-218), `4ddd119` (LC: Today screenshots as `-vi`/`-en` pairs and the en loading state, PO 2026-12-11),
-`d416e28` (LC: the five shell specs on `/tutor/today` get a fixed Today answer), then the LC's final gate log and this summary.
+`d416e28` (LC: the five shell specs on `/tutor/today` get a fixed Today answer), `5686b67` (LC: final gate log, this summary), `e2e/tests/student-home-account.spec.ts` (LC: T-M2.39 (e)), then the LC's final gate log and this summary.
 
 ## AC → proof
 
@@ -68,7 +68,10 @@ No delta round: AC11 (a), (b) are S3 fixes after a PASS WITH MINOR (coding-agent
 Agents for the task: 4 (no delta round) (backend-implementer 186,405 tokens / 20.5 min; frontend-implementer 223,129 tokens / 47.3 min including its gate;
 SEC; QA+UX). Implementer gate: PASS on `3272e9e`, 13 steps, 1207 s. **Final gate: PASS on `d416e28`** (the final code head; later commits are evidence and statuses only), 13 steps, 2195 s
 (`gate-final.log`): web-test 1124 passed, e2e 685 passed, the ×3 repeat of the 21 specs that import the changed `e2e/support/shell.ts`
-1797 passed. The LC's earlier full run on `4ddd119` and its `--from e2e` resume each failed the 5 laptop shell specs (Kept-assertion changes (c)).
+1797 passed. CI on `5686b67`: 6/7 green; `e2e-smoke` failed twice (run and rerun) only on the known flake T-M2.39 (e)
+(`student-home-account.spec.ts:256`, tablet, `ERR_INTERNET_DISCONNECTED [/api/v1/meta]`), so its prescribed fix moved here from T-M3.7: the
+spec accepts only that line (a failed account read still fails it); that spec ×3 at phone-small, tablet, laptop: 72 passed; CI is the
+second check on the final head (the only change after the gate is that test file). The LC's earlier full run on `4ddd119` and its `--from e2e` resume each failed the 5 laptop shell specs (Kept-assertion changes (c)).
 
 ## Not verified
 WebKit (the M3 G5 `regression` run); a live midnight crossing against the server clock (client clock and real zones used); OQ-1 across a
