@@ -251,6 +251,12 @@ public class StudentService implements StudentDirectory, StudentPrincipals {
 
 	@Override
 	@Transactional(readOnly = true)
+	public long countActive() {
+		return students.countByStatus(StudentStatus.ACTIVE);
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public Optional<UUID> studentIdForUser(UUID userId) {
 		return students.findIdByUserId(userId);
 	}

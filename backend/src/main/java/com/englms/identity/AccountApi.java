@@ -1,6 +1,7 @@
 package com.englms.identity;
 
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
@@ -47,6 +48,12 @@ public interface AccountApi {
 
 	/** The usernames of the given accounts (unknown IDs are absent): one query. */
 	Map<UUID, String> usernames(Collection<UUID> userIds);
+
+	/**
+	 * The account's time zone (FR-SET-02; day boundaries on Today, m3-schedule-design §3, T-M3.4): one primary-key read.
+	 * @throws com.englms.shared.ProblemException 404 {@code NOT_FOUND} for an unknown account
+	 */
+	ZoneId timeZoneOf(UUID userId);
 
 	/** The student accounts whose normalised username contains {@code fragment} ({@link Usernames#normalize}d by the caller), literally. */
 	Set<UUID> studentUserIdsWithUsernameContaining(String fragment);

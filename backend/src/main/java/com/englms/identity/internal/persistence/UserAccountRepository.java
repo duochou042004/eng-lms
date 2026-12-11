@@ -28,6 +28,9 @@ public interface UserAccountRepository extends JpaRepository<UserAccount, UUID> 
 
 	boolean existsByRole(Role role);
 
+	@Query("select a.timeZone from UserAccount a where a.id = :id")
+	Optional<String> findTimeZoneById(UUID id);
+
 	boolean existsByUsernameNormalized(String usernameNormalized);
 
 	/** The per-request account check (SEC S4-1, S4-5): status and credential stamp in one primary-key read. */
