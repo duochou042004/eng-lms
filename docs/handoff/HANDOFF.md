@@ -1,7 +1,14 @@
-# Handoff — 2026-12-11 (T-M3.4 merged; T-M3.5 ready, next session)
+# Handoff — 2026-12-11 (T-M3.4 merged; **T-M3.11 first** (PO, DEC-220), then T-M3.5)
 
-Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.5** (ready) · Last merge on `develop`: `c08e19b` (T-M3.4, PR #284)
-· Next: T-M3.5 (Workspace Overview, Lessons and Notes tabs, notes UI, students-list next lesson; FE, tier H) in a **new session**
+Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.11** (ready, English UI checks + guards; PO: first) · Last merge on `develop`: `c08e19b` (T-M3.4, PR #284)
+· Next: **T-M3.11 in a new session, before anything else**; then T-M3.5 (FE, tier H)
+
+## READ FIRST: the English UI gap (PO, DEC-220)
+- Found 2026-12-11 by the PO: since T-M2.6 (21 Nov) five specs captured vi only (34 unsuffixed shots: Settings Account and Workspace,
+  student Home/Account, Schedule, lesson pages) and ~67 older vi states have no en partner. The en catalogues are complete (equal keys, no
+  hard-coded vi), but **nobody has checked those screens' English layout**. Packet `docs/tasks/T-M3.11-en-evidence-and-guard.md` holds the
+  inventory and two guards that make vi-only evidence fail the E2E run. Do it first; brief the implementer and the QA+UX reviewer with
+  "vi AND en, every screen and state" (now also in their agent definitions). Lesson L-15.
 
 ## Where we are
 - **M3 cluster G0 PASS** (PR #267 → `c61a5f9`, DEC-211): design `docs/03-architecture/m3-schedule-design.md`, linear order
@@ -26,7 +33,8 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
 
 ## Next steps (in this order)
 1. If the T-M3.4 records PR is still open: merge it (DOCS-REVIEW + LC-APPROVED after CI green, merge-gate).
-2. **T-M3.5** in a new session: decide first whether T-M3.9 batches in (it touches the schedule UI; (d) the en pass); FE implementer, tier H
+2. **T-M3.11 first** (PO, DEC-220): FE implementer, one combined QA+UX reviewer reviewing in vi and en, one gate, merge, records.
+   Then **T-M3.5**: decide first whether T-M3.9 (a)–(c) batches in ((d) moved to T-M3.11); FE implementer, tier H
    (the Markdown renderer: SEC + QA+UX); vi + en evidence (DEC-218) in the briefs. Then T-M3.7; one records PR per task (DEC-213).
 3. T-M2.39 (c) (UX-1 copy, the PO's call); T-M2.40 and T-M3.10 in the backlog.
 4. **M2 demo deferred (PO, chat 2026-11-26):** do **not** ask for it before M3's G5; one joint M2 + M3 review after M3.

@@ -12,7 +12,7 @@ Follow `docs/06-quality/qa-protocol.md` exactly (skill `qa-evaluation`). Indepen
   or the implementer's tests before your verdict draft is written.**
 - Write only under `qa/**` and `evidence/<task-id>/qa/**`. Never edit `backend/`, `web/` or `e2e/`. Never merge.
 - Always include isolation checks (student B cannot reach student A's resources; no `SECRET-*` fixture markers in student network responses),
-  keyboard-only and viewport checks (360 / 768 / 1280), the states (loading, empty, error, offline where relevant), i18n (vi/en), and scope (flag anything untraced as `SCOPE`).
+  keyboard-only and viewport checks (360 / 768 / 1280), the states (loading, empty, error, offline where relevant), i18n (vi/en: **every changed screen and state seen in both languages at the three viewports, and an `-en` shot beside each `-vi` in the evidence; a missing en state is a finding**, DEC-220), and scope (flag anything untraced as `SCOPE`).
 
 Modes (the LC names one, quality-gates G3 tiers, DEC-131): **QA** (qa-protocol §2); **combined QA+UX** (§2a: also walk the `ux-review` checklist in the
 same app session and add the `UX-REVIEW` line); **delta re-check** (§2b: only the findings and the files changed since the verdict, the changed specs; no full
