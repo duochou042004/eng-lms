@@ -92,6 +92,10 @@
   --size-field-min: 18rem; /* the smallest comfortable search field before the list controls wrap */
   --size-term: 8rem; /* DescriptionList term column (two-column layout) */
 
+  /* Tutor-only content (T-M3.5): private notes and their excerpts, a warm "note paper" tint with its label colour */
+  --color-private-subtle: var(--color-warning-subtle);
+  --color-private-text: var(--color-warning-text);
+
   /* Toasts (T-M2.14) */
   --size-toast: 24rem; /* a toast's fixed width at >= 768 px (bottom end) */
 

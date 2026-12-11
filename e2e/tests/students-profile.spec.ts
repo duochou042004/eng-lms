@@ -59,7 +59,7 @@ test.describe('Edit profile (T-M2.14)', () => {
     page.on('request', (r) => {
       if (r.method() === 'PATCH' && r.url().includes('/api/v1/tutor/students/')) requests.push(r.postDataJSON())
     })
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     // The heading row: Edit profile under the heading below 768 px, at the end of the row at ≥ 768 px.
     const heading = page.getByRole('heading', { level: 2, name: 'Thông tin cá nhân' })
@@ -111,7 +111,7 @@ test.describe('Edit profile (T-M2.14)', () => {
     const discard = page.getByRole('alertdialog', { name: 'Bỏ các thay đổi?' })
     await expect(discard).toBeVisible()
     await discard.getByRole('button', { name: 'Tiếp tục sửa' }).click()
-    await expect(page).toHaveURL(new RegExp(`/tutor/students/${created.student.id}$`))
+    await expect(page).toHaveURL(new RegExp(`/tutor/students/${created.student.id}/profile$`))
     // The dialog (and below 1024 px the drawer it was opened from) restores focus once it has closed: let that
     // happen before typing, or the keystrokes follow the restored focus.
     await expect(discard).toHaveCount(0)
@@ -165,7 +165,7 @@ test.describe('Edit profile (T-M2.14)', () => {
   }, testInfo) => {
     const created = await profileStudent(page, 'Đổi Tên Đăng Nhập')
     const student = await studentSession(browser, created, consoleGuard)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     await page.getByRole('button', { name: 'Sửa hồ sơ', exact: true }).click()
     const username = usernameField(page)
@@ -198,10 +198,10 @@ test.describe('Edit profile (T-M2.14)', () => {
     await context.grantPermissions(['clipboard-read', 'clipboard-write'])
     const created = await profileStudent(page, 'Hai Tab')
     const url = `/tutor/students/${created.student.id}`
-    await page.goto(url)
+    await page.goto(`${url}/profile`)
     await page.getByRole('button', { name: 'Sửa hồ sơ', exact: true }).click()
     const other = await context.newPage()
-    await other.goto(url)
+    await other.goto(`${url}/profile`)
     await other.getByRole('button', { name: 'Sửa hồ sơ', exact: true }).click()
     await other.getByRole('textbox', { name: 'Email' }).fill('tab.khac@example.com')
     await other.getByRole('button', { name: 'Lưu', exact: true }).click()
@@ -241,7 +241,7 @@ test.describe('Edit profile (T-M2.14)', () => {
 
   test('AC10: keyboard-only edit (Tab, typing, Enter)', async ({ page }, testInfo) => {
     const created = await profileStudent(page, 'Bàn Phím Sửa')
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     const tabTo = async (target: Locator, max = 60) => {
       for (let i = 0; i < max; i++) {
@@ -277,7 +277,7 @@ test.describe('English UI', () => {
   test('Edit profile, the username check and the saved toast in English', async ({ page }, testInfo) => {
     const created = await profileStudent(page, 'English Edit Profile')
     const t = created.student.username.split('-')[2]!
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     await page.getByRole('button', { name: 'Edit profile', exact: true }).click()
     const form = page.getByRole('form', { name: 'Edit profile' })

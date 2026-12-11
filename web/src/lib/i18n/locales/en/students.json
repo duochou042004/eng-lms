@@ -14,12 +14,13 @@
     "sortNewest": "Newest",
     "columns": {
       "name": "Name",
+      "nextLesson": "Next lesson",
       "status": "Status",
       "email": "Email",
       "phone": "Phone"
     },
     "pagination": "Pages",
-    "page": "Page {{page}} of {{pages}}",
+    "page": "Page {{page}}\u00a0of\u00a0{{pages}}",
     "previous": "Previous",
     "next": "Next",
     "firstUseTitle": "Add your first student",
@@ -31,7 +32,9 @@
     "clearFilters": "Clear filters",
     "errorTitle": "Couldn't load your students",
     "errorDescription": "Check your connection and try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "sortNextLesson": "Next lesson",
+    "noNextLesson": "No next lesson"
   },
   "form": {
     "title": "Add student",
@@ -144,7 +147,16 @@
     "retry": "Try again",
     "notFoundTitle": "Student not found",
     "notFoundDescription": "This student doesn't exist or isn't available to you.",
-    "notFoundLink": "Go to Students"
+    "notFoundLink": "Go to Students",
+    "schedule": "Schedule lesson",
+    "addNote": "Add note",
+    "tabsLabel": "Student's sections",
+    "tabs": {
+      "overview": "Overview",
+      "lessons": "Lessons",
+      "notes": "Notes",
+      "profile": "Profile"
+    }
   },
   "profile": {
     "edit": "Edit profile",

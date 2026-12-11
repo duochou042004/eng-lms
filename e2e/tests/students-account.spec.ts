@@ -65,7 +65,7 @@ test.describe('Account section (T-M2.14)', () => {
   }, testInfo) => {
     const created = await profileStudent(page, 'Trạng Thái')
     const account = accountRegion(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     await shot(page, testInfo, 'account-active-vi')
 
@@ -103,7 +103,7 @@ test.describe('Account section (T-M2.14)', () => {
     const student = await studentSession(browser, created, consoleGuard)
     await student.context.close()
     const account = accountRegion(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
 
     await account.getByRole('button', { name: 'Lưu trữ' }).click()
@@ -166,7 +166,7 @@ test.describe('Account section (T-M2.14)', () => {
     const student = await studentSession(browser, created, consoleGuard)
     await student.context.close()
     const account = accountRegion(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     const archivedToast = toastRegion(page).getByRole('alertdialog').filter({ hasText: 'Đã lưu trữ' })
     await account.getByRole('button', { name: 'Lưu trữ' }).click()
@@ -194,7 +194,7 @@ test.describe('Account section (T-M2.14)', () => {
     const created = await profileStudent(page, 'Ba Thông Báo')
     const account = accountRegion(page)
     const url = `/tutor/students/${created.student.id}`
-    await page.goto(url)
+    await page.goto(`${url}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     const threeToasts = async () => {
       await account.getByRole('button', { name: 'Tạm nghỉ' }).click()
@@ -264,7 +264,7 @@ test.describe('Account section (T-M2.14)', () => {
     const created = await profileStudent(page, 'Cảnh Báo')
     const account = accountRegion(page)
     const statusUrl = `**/api/v1/tutor/students/${created.student.id}/status`
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     // A server error on Pause: the alert, nothing changed, no toast.
     await page.route(statusUrl, (route) =>
@@ -338,7 +338,7 @@ test.describe('Reset password (F10, T-M2.14)', () => {
     const created = await profileStudent(page, 'Đặt Lại')
     const student = await studentSession(browser, created, consoleGuard)
     const account = accountRegion(page)
-    await page.goto(`/tutor/students/${created.student.id}`)
+    await page.goto(`/tutor/students/${created.student.id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
 
     const steps = new StepCounter()
@@ -411,7 +411,7 @@ test.describe('Reset password (F10, T-M2.14)', () => {
   test('AC7: Back, forward and a reload after a reset never show the card again', async ({ page }) => {
     const created = await profileStudent(page, 'Không Còn Thẻ')
     const url = `/tutor/students/${created.student.id}`
-    await page.goto(url)
+    await page.goto(`${url}/profile`)
     await accountRegion(page).getByRole('button', { name: 'Đặt lại mật khẩu' }).click()
     await page.getByRole('alertdialog').getByRole('button', { name: 'Đặt lại mật khẩu' }).click()
     const heading = page.getByRole('heading', { level: 2, name: 'Mật khẩu tạm mới' })
@@ -445,7 +445,7 @@ test.describe('English UI (T-M2.14 AC10)', () => {
   }, testInfo) => {
     const created = await profileStudent(page, 'English Profile')
     const url = `/tutor/students/${created.student.id}`
-    await page.goto(url)
+    await page.goto(`${url}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     await expectSettledAccessible(page)
     await shot(page, testInfo, 'profile-view-en')
@@ -458,7 +458,7 @@ test.describe('English UI (T-M2.14 AC10)', () => {
     // A conflict: another tab saves first.
     await page.getByRole('textbox', { name: 'Full name (required)' }).fill(created.student.fullName)
     const other = await context.newPage()
-    await other.goto(url)
+    await other.goto(`${url}/profile`)
     await accountRegion(other).getByRole('button', { name: 'Pause' }).click()
     await expect(accountRegion(other)).toContainText('Paused')
     await other.close()
@@ -507,7 +507,7 @@ test.describe('English UI (T-M2.14 AC10)', () => {
       const now = await apiCall<{ version: number }>(page, 'GET', `/api/v1/tutor/students/${id}`)
       expect((await apiCall(page, 'POST', `/api/v1/tutor/students/${id}/status`, { status, version: now.body.version })).status).toBe(200)
     }
-    await page.goto(`/tutor/students/${id}`)
+    await page.goto(`/tutor/students/${id}/profile`)
     await expect(h1(page, created.student.fullName)).toBeVisible()
     for (const name of ['Pause', 'Archive', 'Reset password']) {
       const button = account.getByRole('button', { name })
@@ -550,7 +550,7 @@ test.describe('English UI (T-M2.14 AC10)', () => {
 
     // The conflict dialog over three toasts (a stale Reactivate), on a fresh page.
     await setStatus('ACTIVE')
-    await page.goto(`/tutor/students/${id}`)
+    await page.goto(`/tutor/students/${id}/profile`)
     await account.getByRole('button', { name: 'Pause' }).click()
     await expect(account.getByRole('button', { name: 'Resume' })).toBeFocused()
     await account.getByRole('button', { name: 'Resume' }).click()

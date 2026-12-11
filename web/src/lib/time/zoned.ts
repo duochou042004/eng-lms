@@ -157,6 +157,15 @@ export function formatDayHeading(date: string, locale: string, withYear = false)
     : `${weekday} ${Number(date.slice(8))} ${p.month}${withYear ? ` ${year}` : ''}`
 }
 
+/**
+ * An instant in the account's zone as the lesson pages show it, one format per locale (T-M3.5 AC9): "14:34, Thứ Năm,
+ * 17/12/2026" (vi), "14:34, Thursday 17 Dec 2026" (en); `withYear` false drops the year as the day headings do.
+ */
+export function formatZonedDateTime(instant: string, zone: string, locale: string, withYear = true) {
+  const { date, time } = instantToZonedParts(instant, zone)
+  return `${time}, ${formatDayHeading(date, locale, withYear)}`
+}
+
 /** "tháng 12 năm 2026" (vi, capitalised: "Tháng 12 năm 2026"), "December 2026" (en). */
 export function formatMonth(date: string, locale: string) {
   const text = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(

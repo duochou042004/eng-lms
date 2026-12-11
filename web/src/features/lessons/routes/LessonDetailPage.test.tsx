@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
 import { describe, expect, it } from 'vitest'
+import { changeLocale } from '../../../lib/i18n'
 import { expectNoAxeViolations } from '../../../test/axe'
 import { LID, lessonView, scheduleApi, STUDENT_ID } from '../../../test/lessons'
 import { renderRoute } from '../../../test/render'
@@ -90,6 +91,60 @@ describe('/tutor/lessons/:lessonId', { timeout: 20_000 }, () => {
       expect(button(name)).toBeVisible()
     expect(screen.queryByRole('button', { name: 'Mở lại' })).not.toBeInTheDocument()
     await expectNoAxeViolations(container)
+  })
+
+  it('shows every date in one format per locale (T-M3.5 AC9: no "17/12/2026" beside "Tuesday 15 Dec 2026" in en)', async () => {
+    lessonApi({ status: 'COMPLETED', reopenableUntil: '2026-12-17T07:34:00Z' })
+    renderRoute(`/tutor/lessons/${LID}`)
+    await h1('Luyện nói')
+    const main = screen.getByRole('main')
+    expect(main).toHaveTextContent('Có thể mở lại đến 14:34, Thứ Năm, 17/12/2026.')
+    await act(() => changeLocale('en'))
+    await waitFor(() => expect(main).toHaveTextContent('You can reopen it until 14:34, Thursday 17 Dec 2026.'))
+    expect(main).toHaveTextContent('09:00–10:00, Tuesday 15 Dec 2026')
+    expect(main).toHaveTextContent('09:00, Tuesday 15 Dec')
+    // No numeric date anywhere on the en page.
+    expect(main.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}/)
+  })
+
+  it('lists the private notes of the lesson and adds one linked to the lesson (T-M3.5 AC3)', async () => {
+    const api = lessonApi({
+      notes: [
+        {
+          id: 'cccccccc-0000-4000-8000-000000000001',
+          studentId: STUDENT_ID,
+          lessonId: LID,
+          body: 'Còn nhầm **have/has**',
+          pinned: true,
+          createdAt: '2026-12-15T03:00:00Z',
+          updatedAt: '2026-12-15T03:00:00Z',
+          version: 0,
+        },
+      ],
+    })
+    const posted: unknown[] = []
+    server.use(
+      http.post('*/api/v1/tutor/lessons/:lid/notes', async ({ params, request }) => {
+        posted.push({ lid: params.lid, body: await request.json() })
+        api.change({ version: 1 })
+        return HttpResponse.json({}, { status: 201 })
+      }),
+    )
+    const { container } = renderRoute(`/tutor/lessons/${LID}`)
+    await h1('Luyện nói')
+    const notes = within(screen.getByRole('region', { name: 'Ghi chú riêng' }))
+    expect(notes.getByText('have/has').tagName).toBe('STRONG')
+    expect(notes.getByText('Đã ghim')).toBeVisible()
+    // Its own lesson is not linked again.
+    expect(notes.queryByRole('link', { name: 'Mở buổi học' })).not.toBeInTheDocument()
+    await expectNoAxeViolations(container)
+    await userEvent.click(notes.getByRole('button', { name: 'Thêm ghi chú' }))
+    // One form at a time: the lesson's Edit waits.
+    expect(button('Sửa buổi học')).toBeDisabled()
+    await userEvent.type(await notes.findByRole('textbox', { name: 'Ghi chú mới' }), 'Nhắc ôn bài 3')
+    await userEvent.click(notes.getByRole('button', { name: 'Lưu ghi chú' }))
+    await waitFor(() => expect(notes.getByRole('button', { name: 'Thêm ghi chú' })).toHaveFocus())
+    expect(posted).toEqual([{ lid: LID, body: { body: 'Nhắc ôn bài 3' } }])
   })
 
   it('Complete: pending, then the new status, focus on the heading; Reopen until the window ends', async () => {

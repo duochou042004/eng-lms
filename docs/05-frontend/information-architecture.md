@@ -92,7 +92,7 @@ Tabs:   Overview | Plan | Lessons | Work | Materials | Progress | Notes | Profil
 
 | Tab | Route suffix | Content | M |
 |---|---|---|---|
-| Overview | (index) | Attention reasons, goals summary, current plan phase, last lesson summary + private note, open work, recent results (until a second tab ships, the index shows the Profile view, DEC-120 (8)) | M3→M7 |
+| Overview | (index) | Attention reasons, goals summary, current plan phase, last lesson summary + private note, open work, recent results (M3: Next lesson and Last lesson, T-M3.5; until then the index showed the Profile view, DEC-120 (8)) | M3→M7 |
 | Plan | `/plan` | Plans (phases and items, reorderable) | M7 |
 | Lessons | `/lessons` | History timeline + upcoming | M3 |
 | Work | `/work` | Student activities grouped by status; assign | M5 |
@@ -132,6 +132,28 @@ level, Strengths and Weaknesses (`TagInput`), Learning notes (counter), Custom f
 nothing when unchanged; a stale save opens the conflict dialog. One form at a time extends to it: while it is open every other trigger and
 the Account actions are disabled (Guardians and Account hints); while another form is open, Edit learning profile is disabled with the
 same hint in its section. Status and reset requests do not lock it.
+
+**Implemented (T-M3.5, DEC-211):** the tab bar ships: **Overview · Lessons · Notes · Profile** (a horizontal `NavList` of router links
+with `aria-current="page"`, `orientation="tabs"`: one row that scrolls inside its own box below the width it needs, never wraps; Plan,
+Work, Materials and Progress appear with their milestones). A tab switch moves focus to the panel's first heading (the link's history
+state `{ focusId }`, honoured by route focus; Back and Forward too). **Profile moved to `/profile`** with every T-M2.14/15/17 behaviour
+unchanged; the **index is the Overview**: **Next lesson** (the first item of `GET …/lessons?scope=upcoming`: date and time, topic, Join
+inside its window, Open) and **Last lesson** (m3-schedule-design §5.1: the first history row of page 1 that has started: date and time,
+status, topic, the summary for the student and the private note's excerpt in the tutor-only style, Open: the previous lesson is one click
+from the student page). The header adds the next lesson (a link to it, with Join inside its window; "No upcoming lesson" without one),
+**Schedule lesson** (primary, → `/tutor/lessons/new?student=:sid`) and **Add note** (→ `/notes?new=1`, the editor open and focused); the
+contact quick links stay under it. **Lessons** (`/lessons`): Upcoming, then the history newest first (date and time never wrapping, status,
+topic, a 3-line summary, the note excerpt labelled "Private note"), "Load more" by pages of 20 (focus to the first new lesson). **Notes**
+(`/notes`): the private notes (tutor-only), the link filter All / Linked to a lesson / Not linked (`?link=lesson|none`), Add note, pinned
+first then a separator ("Other notes"), each note its date, a pin marker, the rendered Markdown body (security.md §6), a link to its lesson
+and Edit / Pin / Delete (one editor at a time, unsaved guard, delete confirmed; focus rules in the T-M3.5 UI rules), "Load more". The
+lesson detail shows the lesson's notes the same way (without the filter; read-only on a rescheduled lesson). The router composes the
+features (the lessons header line into the students layout, the notes section into the lesson page); no feature imports another.
+**Students list (T-M3.5, FR-STU-02):** the next lesson ("14:00, 15/12/2026" in the account zone, the time and the date never
+breaking): a **Next lesson** column at ≥ 1280 px (20 %, the other shares × 0.8; "—" without one), a labelled line of the name cell from
+768 to 1279 px (T-M2.5's four columns need the whole 736–752 px table there: AC12 (t); ruled by DEC-222, OQ-1; "—" without one) and a labelled line of the card below 768 px; and the sort **Next lesson** (the default: no `sort`
+param, sends `nextLesson`) · **Name** (`sort=name`, `fullName,asc`) · **Newest** (`sort=newest`, `createdAt,desc`); an unknown value is
+the default.
 
 ## 3. Student navigation (mobile-first)
 

@@ -58,7 +58,8 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
     expect(first).toHaveTextContent('Đang học')
     expect(first).toHaveTextContent('0901 000 001')
     expect(within(table).getAllByRole('row')[2]).toHaveTextContent('Tạm nghỉ')
-    expect(Object.fromEntries(requests[0]!)).toEqual({ page: '0', size: '25', sort: 'fullName,asc' })
+    // T-M3.5 (design §7): no sort in the URL is the next lesson.
+    expect(Object.fromEntries(requests[0]!)).toEqual({ page: '0', size: '25', sort: 'nextLesson' })
     expect(document.title).toBe('Học viên · Eng-LMS')
     await expectNoAxeViolations(container)
   })
@@ -71,6 +72,25 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
     const table = await screen.findByRole('table', { name: 'Học viên' })
     expect(table).toHaveClass('fixed')
     expect([...table.querySelectorAll('col')].map((c) => c.style.inlineSize)).toEqual(['29%', '16.5%', '31%', '23.5%'])
+  })
+
+  it('at ≥ 1280 px the Next lesson column takes 20 %, the others scaled × 0.8 (T-M3.5)', async () => {
+    setViewportWidth(1280)
+    listApi(() => HttpResponse.json(page([row(1)])))
+    renderRoute('/tutor/students')
+    const table = await screen.findByRole('table', { name: 'Học viên' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Họ tên', 'Buổi học tới', 'Trạng thái', 'Email', 'Điện thoại'])
+    expect([...table.querySelectorAll('col')].map((c) => c.style.inlineSize)).toEqual([
+      '23.2%',
+      '20%',
+      '13.2%',
+      '24.8%',
+      '18.8%',
+    ])
   })
 
   it('renders emails with break points after @ and before dots, phones in whole groups; the text unchanged (AC12 (u))', async () => {
@@ -113,6 +133,41 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
     expect(requests.filter((p) => p.has('q')).map((p) => p.get('q'))).toEqual(['nguyen'])
   })
 
+  it('shows the next lesson in the account zone ("—" without one) and sorts by name or newest from the URL (T-M3.5)', async () => {
+    const requests = listApi(() =>
+      HttpResponse.json(
+        page([
+          row(1, { nextLesson: { id: '22222222-3333-4444-8555-666666666666', startsAt: '2026-12-15T02:00:00Z' } }),
+          row(2, { nextLesson: null }),
+        ]),
+      ),
+    )
+    setViewportWidth(1280)
+    const { router } = renderRoute('/tutor/students')
+    const table = await screen.findByRole('table', { name: 'Học viên' })
+    const [, first, second] = within(table).getAllByRole('row')
+    // 09:00 in Asia/Ho_Chi_Minh (the session's zone); the time and the date never break inside.
+    expect(first!.children[1]).toHaveTextContent('09:00, 15/12/2026')
+    expect(first!.children[1]!.querySelectorAll('.nowrap')).toHaveLength(2)
+    expect(second!.children[1]).toHaveTextContent('—Chưa có buổi học tới')
+    // From 768 to 1279 px: a line of the name cell (only with a next lesson).
+    act(() => setViewportWidth(1024))
+    const rows = within(screen.getByRole('table', { name: 'Học viên' })).getAllByRole('row')
+    expect(within(rows[1]!).getByRole('rowheader')).toHaveTextContent('Buổi học tới: 09:00, 15/12/2026')
+    // T-M3.5 UX-4: a row without a next lesson shows the line with "—" (read as "no next lesson").
+    expect(within(rows[2]!).getByRole('rowheader')).toHaveTextContent('Buổi học tới: —Chưa có buổi học tới')
+    // Below 768 px: a labelled line of the card.
+    act(() => setViewportWidth(360))
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Buổi học tới: 09:00, 15/12/2026')
+    expect(screen.getByRole('radio', { name: 'Buổi học tới' })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(screen.getByRole('radio', { name: 'Tên' }))
+    await waitFor(() => expect(search(router)).toBe('?sort=name'))
+    await waitFor(() => expect(requests.at(-1)!.get('sort')).toBe('fullName,asc'))
+    await userEvent.click(screen.getByRole('radio', { name: 'Buổi học tới' }))
+    await waitFor(() => expect(search(router)).toBe(''))
+    await waitFor(() => expect(requests.at(-1)!.get('sort')).toBe('nextLesson'))
+  })
+
   it('Include archived adds ARCHIVED; Newest sorts by creation; both are in the URL and restored by Back', async () => {
     const requests = listApi(() => HttpResponse.json(page([row(1)])))
     const { router } = renderRoute('/tutor/students')
@@ -125,7 +180,7 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
     await waitFor(() => expect(requests.at(-1)!.get('sort')).toBe('createdAt,desc'))
     await act(() => router.navigate(-1))
     expect(search(router)).toBe('?archived=1')
-    expect(screen.getByRole('radio', { name: 'Tên' })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: 'Buổi học tới' })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByRole('checkbox', { name: 'Gồm cả học viên đã lưu trữ' })).toBeChecked()
     await act(() => router.navigate(-1))
     expect(screen.getByRole('checkbox', { name: 'Gồm cả học viên đã lưu trữ' })).not.toBeChecked()
@@ -189,7 +244,7 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
       const requests = listApi(() => HttpResponse.json(page([row(1)])))
       renderRoute(`/tutor/students?${params}`)
       await findLink('Học viên 01')
-      expect(Object.fromEntries(requests[0]!)).toEqual({ page: '0', size: '25', sort: 'fullName,asc' })
+      expect(Object.fromEntries(requests[0]!)).toEqual({ page: '0', size: '25', sort: 'nextLesson' })
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     },
   )

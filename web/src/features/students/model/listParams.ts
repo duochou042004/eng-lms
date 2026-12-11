@@ -1,9 +1,10 @@
 /**
- * The Students list view as URL search params (T-M2.5 scope 2): `q`, `archived=1`, `sort=newest`, `page` (1-based).
+ * The Students list view as URL search params (T-M2.5 scope 2): `q`, `archived=1`, `sort`, `page` (1-based). `sort`
+ * (T-M3.5, design §7): absent = the next lesson (the default), `name`, `newest`; an unknown value is the default.
  * Parsing never fails: an invalid value falls back to its default, so the API never answers a 422 to a shared or edited
  * link (api-catalog "tutor: students").
  */
-export type ListSort = 'name' | 'newest'
+export type ListSort = 'nextLesson' | 'name' | 'newest'
 
 export interface ListView {
   q: string
@@ -13,7 +14,11 @@ export interface ListView {
 }
 
 export const PAGE_SIZE = 25
-export const DEFAULT_VIEW: ListView = { q: '', archived: false, sort: 'name', page: 1 }
+/** The URL `sort` values besides the default (left out of the URL). */
+const SORT_PARAMS = ['name', 'newest'] as const
+/** The API `sort` of each view (design §7). */
+const API_SORT: Record<ListSort, string> = { nextLesson: 'nextLesson', name: 'fullName,asc', newest: 'createdAt,desc' }
+export const DEFAULT_VIEW: ListView = { q: '', archived: false, sort: 'nextLesson', page: 1 }
 export const ALL_STATUSES = ['ACTIVE', 'PAUSED', 'ARCHIVED'] as const
 // The API refuses page × size beyond 2³¹ − 1 (its query offset); a larger URL page is clamped and then lands on the
 // last page like any page past the end.
@@ -38,7 +43,7 @@ export function parseListView(params: URLSearchParams): ListView {
   return {
     q: cleanQuery(params.get('q') ?? ''),
     archived: params.get('archived') === '1',
-    sort: params.get('sort') === 'newest' ? 'newest' : 'name',
+    sort: SORT_PARAMS.find((sort) => sort === params.get('sort')) ?? DEFAULT_VIEW.sort,
     page: page < 1 ? 1 : Math.min(page, MAX_PAGE),
   }
 }
@@ -48,7 +53,7 @@ export function toSearchParams(view: ListView): URLSearchParams {
   const params = new URLSearchParams()
   if (view.q) params.set('q', view.q)
   if (view.archived) params.set('archived', '1')
-  if (view.sort === 'newest') params.set('sort', 'newest')
+  if (view.sort !== DEFAULT_VIEW.sort) params.set('sort', view.sort)
   if (view.page > 1) params.set('page', String(view.page))
   return params
 }
@@ -68,6 +73,6 @@ export function toListQuery(view: ListView): ListQuery {
     ...(view.archived ? { status: [...ALL_STATUSES] } : {}),
     page: view.page - 1,
     size: PAGE_SIZE,
-    sort: view.sort === 'newest' ? 'createdAt,desc' : 'fullName,asc',
+    sort: API_SORT[view.sort],
   }
 }

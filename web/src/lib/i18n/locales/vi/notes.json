@@ -1,0 +1,70 @@
+{
+  "title": "Ghi chú riêng",
+  "privateHint": "Chỉ bạn xem được; học viên không thấy.",
+  "add": "Thêm ghi chú",
+  "newLabel": "Ghi chú mới",
+  "editLabel": "Sửa ghi chú",
+  "bodyHint": "Hỗ trợ **đậm**, *nghiêng*, danh sách (- hoặc 1.) và liên kết [chữ](https://…).",
+  "save": "Lưu ghi chú",
+  "saving": "Đang lưu…",
+  "cancel": "Hủy",
+  "edit": "Sửa",
+  "pin": "Ghim",
+  "unpin": "Bỏ ghim",
+  "delete": "Xóa",
+  "noteName": "ghi chú viết lúc {{when}}: “{{start}}”",
+  "pinned": "Đã ghim",
+  "others": "Các ghi chú khác",
+  "created": "Viết lúc {{when}}",
+  "openLesson": "Mở buổi học",
+  "filterLabel": "Lọc ghi chú",
+  "filter": {
+    "all": "Tất cả",
+    "lesson": "Gắn buổi học",
+    "none": "Không gắn"
+  },
+  "loadMore": "Xem thêm",
+  "loadingMore": "Đang tải thêm…",
+  "loading": "Đang tải ghi chú",
+  "errorTitle": "Không tải được ghi chú",
+  "errorDescription": "Kiểm tra kết nối rồi thử lại.",
+  "retry": "Thử lại",
+  "emptyTitle": "Chưa có ghi chú",
+  "emptyDescription": "Ghi lại điều cần nhớ về học viên này: điểm yếu, việc cần ôn, điều đã hứa. Chỉ bạn xem được.",
+  "emptyLesson": "Chưa có ghi chú cho buổi học này.",
+  "filteredTitle": "Không có ghi chú nào khớp bộ lọc",
+  "filteredDescription": "Chọn Tất cả để xem mọi ghi chú.",
+  "showAll": "Xem tất cả ghi chú",
+  "newTab": "(mở trong tab mới)",
+  "errors": {
+    "REQUIRED": "Nhập nội dung ghi chú.",
+    "TOO_LONG": "Tối đa {{max, number}} ký tự.",
+    "failed": "Không lưu được. Kiểm tra kết nối rồi thử lại.",
+    "actionFailed": "Không thực hiện được. Kiểm tra kết nối rồi thử lại.",
+    "gone": "Ghi chú này đã bị xóa ở nơi khác."
+  },
+  "toast": {
+    "created": "Đã thêm ghi chú",
+    "saved": "Đã lưu ghi chú",
+    "pinned": "Đã ghim ghi chú",
+    "unpinned": "Đã bỏ ghim ghi chú",
+    "deleted": "Đã xóa ghi chú"
+  },
+  "deleteDialog": {
+    "title": "Xóa ghi chú viết lúc {{when}}: “{{start}}”?",
+    "description": "Ghi chú sẽ bị xóa hẳn và không thể khôi phục.",
+    "confirm": "Xóa ghi chú",
+    "keep": "Giữ ghi chú",
+    "pending": "Đang xóa…"
+  },
+  "conflict": {
+    "title": "Đã có thay đổi ở nơi khác",
+    "description": "Ghi chú này vừa được thay đổi ở một tab hoặc cửa sổ khác. Tải lại để xem bản mới nhất; những thay đổi chưa lưu của bạn sẽ mất.",
+    "reload": "Tải lại",
+    "keep": "Giữ thay đổi của tôi"
+  },
+  "discardTitle": "Bỏ ghi chú đang viết?",
+  "discardDescription": "Những gì bạn vừa nhập sẽ không được lưu.",
+  "discard": "Bỏ thay đổi",
+  "keepEditing": "Tiếp tục viết"
+}

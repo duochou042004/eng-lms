@@ -124,7 +124,7 @@ describe('A write answered after the tutor session ended (AC8)', { timeout: 20_0
     ]),
   )('$name, answered after $after: nothing stored, invalidated or toasted', async (write) => {
     workspaceApi({}, { guardians: [LAN] })
-    const { queryClient, unmount } = renderRoute(`/tutor/students/${SID}`)
+    const { queryClient, unmount } = renderRoute(`/tutor/students/${SID}/profile`)
     await screen.findByRole('heading', { level: 1, name: 'Nguyễn Văn An' })
     await screen.findByRole('heading', { level: 3, name: 'Nguyễn Thị Lan' })
     const held = write.hold()
@@ -146,7 +146,7 @@ describe('A write answered after the tutor session ended (AC8)', { timeout: 20_0
 
   it('with the tutor session still cached, the same answer is stored (control)', async () => {
     const api = workspaceApi({}, { guardians: [LAN] })
-    const { queryClient } = renderRoute(`/tutor/students/${SID}`)
+    const { queryClient } = renderRoute(`/tutor/students/${SID}/profile`)
     await screen.findByRole('heading', { level: 3, name: 'Nguyễn Thị Lan' })
     await userEvent.click(screen.getByRole('button', { name: 'Thêm phụ huynh' }))
     await userEvent.type(screen.getByRole('textbox', { name: 'Tên (bắt buộc)' }), 'Trần Văn Ba')
@@ -170,7 +170,7 @@ describe(
       ['500', () => problem(500, 'INTERNAL_ERROR')],
     ])('a %s opens no dialog, alert or not-found view on the still-mounted page', async (_, answer) => {
       workspaceApi({}, { guardians: [LAN] })
-      const { queryClient } = renderRoute(`/tutor/students/${SID}`)
+      const { queryClient } = renderRoute(`/tutor/students/${SID}/profile`)
       await screen.findByRole('heading', { level: 3, name: 'Nguyễn Thị Lan' })
       const held = hold('put', '*/api/v1/tutor/students/:sid/learning-profile', answer)
       await userEvent.click(await screen.findByRole('button', { name: 'Sửa hồ sơ học tập' }))

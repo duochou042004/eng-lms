@@ -14,12 +14,13 @@
     "sortNewest": "Mới nhất",
     "columns": {
       "name": "Họ tên",
+      "nextLesson": "Buổi học tới",
       "status": "Trạng thái",
       "email": "Email",
       "phone": "Điện thoại"
     },
     "pagination": "Phân trang",
-    "page": "Trang {{page}} / {{pages}}",
+    "page": "Trang {{page}}\u00a0/\u00a0{{pages}}",
     "previous": "Trang trước",
     "next": "Trang sau",
     "firstUseTitle": "Thêm học viên đầu tiên",
@@ -31,7 +32,9 @@
     "clearFilters": "Xoá bộ lọc",
     "errorTitle": "Không tải được danh sách học viên",
     "errorDescription": "Kiểm tra kết nối rồi thử lại.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "sortNextLesson": "Buổi học tới",
+    "noNextLesson": "Chưa có buổi học tới"
   },
   "form": {
     "title": "Thêm học viên",
@@ -144,7 +147,16 @@
     "retry": "Thử lại",
     "notFoundTitle": "Không tìm thấy học viên",
     "notFoundDescription": "Học viên này không tồn tại hoặc bạn không có quyền xem.",
-    "notFoundLink": "Về danh sách học viên"
+    "notFoundLink": "Về danh sách học viên",
+    "schedule": "Lên lịch buổi học",
+    "addNote": "Thêm ghi chú",
+    "tabsLabel": "Các mục của học viên",
+    "tabs": {
+      "overview": "Tổng quan",
+      "lessons": "Buổi học",
+      "notes": "Ghi chú",
+      "profile": "Hồ sơ"
+    }
   },
   "profile": {
     "edit": "Sửa hồ sơ",

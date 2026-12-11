@@ -3,18 +3,20 @@ import { devResources } from '../../dev/i18n'
 import { accountResources } from '../../app/routes/account/i18n'
 import { settingsResources } from '../../app/routes/settings/i18n'
 import { lessonsResources } from '../../features/lessons/i18n'
+import { notesResources } from '../../features/notes/i18n'
 import { studentsResources } from '../../features/students/i18n'
 import { LOCALES, resources } from '.'
 
 /**
  * Every catalogue, including the lazily registered ones: `students` (with the Students pages, T-M2.5), `settings`
- * (T-M2.6), `account` (T-M2.7), `lessons` (T-M3.3) and the development-only `dev` namespace (not shipped in production).
+ * (T-M2.6), `account` (T-M2.7), `lessons` (T-M3.3), `notes` (T-M3.5) and the development-only `dev` namespace (not shipped in production).
  */
 const catalogues = {
   vi: {
     ...resources.vi,
     ...studentsResources.vi,
     ...lessonsResources.vi,
+    ...notesResources.vi,
     ...settingsResources.vi,
     ...accountResources.vi,
     ...devResources.vi,
@@ -23,6 +25,7 @@ const catalogues = {
     ...resources.en,
     ...studentsResources.en,
     ...lessonsResources.en,
+    ...notesResources.en,
     ...settingsResources.en,
     ...accountResources.en,
     ...devResources.en,
@@ -61,7 +64,7 @@ describe('i18n completeness (NFR-I18N-01)', () => {
 
   it('covers the dev namespace', () => {
     expect(Object.keys(catalogues.vi)).toEqual(
-      expect.arrayContaining(['common', 'shell', 'auth', 'students', 'lessons', 'settings', 'account', 'dev']),
+      expect.arrayContaining(['common', 'shell', 'auth', 'students', 'lessons', 'notes', 'settings', 'account', 'dev']),
     )
     expect(Object.keys(resources.vi)).not.toContain('dev')
   })

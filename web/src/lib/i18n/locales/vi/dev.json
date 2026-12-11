@@ -170,6 +170,7 @@
     "comboInvalidLabel": "Múi giờ (không hợp lệ)",
     "comboError": "Hãy chọn một múi giờ trong danh sách.",
     "comboDisabledLabel": "Múi giờ (không khả dụng)",
-    "comboAliasLabel": "Múi giờ (giá trị hiện tại, luôn là một lựa chọn kể cả khi trình duyệt không liệt kê)"
+    "comboAliasLabel": "Múi giờ (giá trị hiện tại, luôn là một lựa chọn kể cả khi trình duyệt không liệt kê)",
+    "navListTabsLabel": "Thanh tab (cuộn ngang khi hẹp)"
   }
 }

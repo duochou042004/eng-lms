@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T14:05:28Z",
-  "updatedBy": "lead-coordinator (T-M3.11 records)",
+  "updatedAt": "2026-12-11T16:43:26Z",
+  "updatedBy": "lead-coordinator (T-M3.5 G3 passed, LC fixes, final gate)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,13 +32,13 @@
   "currentTask": {
     "id": "T-M3.5",
     "title": "Workspace Overview, Lessons and Notes tabs, notes UI, students-list next lesson",
-    "status": "ready",
+    "status": "awaiting_approval",
     "ownerRole": "FE",
     "branch": "feature/T-M3.5-workspace-lessons-notes",
     "packet": "docs/tasks/T-M3.5-workspace-lessons-notes.md",
-    "pr": null,
-    "lastCommit": null,
-    "startedAt": null,
+    "pr": "289",
+    "lastCommit": "8e0f01e",
+    "startedAt": "2026-12-11T14:13:13Z",
     "nextSteps": [
       "FE implementer per the packet, tier H (the Markdown renderer → SEC + one combined QA+UX reviewer); T-M3.9 (c) is Scope 5 / AC9 (DEC-221)",
       "Every changed screen checked and captured in vi and en (DEC-218; the T-M3.11 guards fail a run otherwise); gate once on the final head; merge-gate; one records PR (DEC-213)"
@@ -47,7 +47,8 @@
       "DEC-211",
       "DEC-218",
       "DEC-219",
-      "DEC-221"
+      "DEC-221",
+      "DEC-222"
     ]
   },
   "nextTask": {

@@ -209,5 +209,31 @@
     "errorTitle": "Không tải được trang Hôm nay",
     "errorDescription": "Kiểm tra kết nối rồi thử lại.",
     "retry": "Thử lại"
+  },
+  "workspace": {
+    "nextHeading": "Buổi học tới",
+    "lastHeading": "Buổi học trước",
+    "nextNone": "Chưa có buổi học nào trong 30 ngày tới.",
+    "lastNone": "Chưa có buổi học nào đã diễn ra.",
+    "headerNext": "Buổi học tới:",
+    "headerNone": "Không có buổi học trong 30 ngày tới",
+    "join": "Vào lớp",
+    "joinName": "buổi học {{when}} (mở trong tab mới)",
+    "open": "Mở buổi học",
+    "openName": "{{when}}",
+    "summary": "Tóm tắt cho học viên",
+    "privateNote": "Ghi chú riêng",
+    "upcomingHeading": "Sắp tới",
+    "historyHeading": "Đã học",
+    "upcomingNone": "Không có buổi học nào trong 30 ngày tới.",
+    "historyEmptyTitle": "Chưa có buổi học nào",
+    "historyEmptyDescription": "Các buổi học đã diễn ra sẽ hiện ở đây, mới nhất trước, kèm tóm tắt và ghi chú riêng.",
+    "loadMore": "Xem thêm",
+    "loadingMore": "Đang tải thêm…",
+    "loading": "Đang tải buổi học",
+    "errorTitle": "Không tải được buổi học",
+    "errorDescription": "Kiểm tra kết nối rồi thử lại.",
+    "retry": "Thử lại",
+    "lessonsLabel": "Buổi học {{when}}"
   }
 }

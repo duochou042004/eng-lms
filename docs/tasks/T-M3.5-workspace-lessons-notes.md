@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | ready (G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219; T-M3.11 merged, DEC-221; T-M3.9 (c) batched in as Scope 5 / AC9, DEC-221) |
+| Status | awaiting_approval (PR #289; OQ-1..3 ruled by DEC-222; G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219; T-M3.11 merged, DEC-221; T-M3.9 (c) batched in as Scope 5 / AC9, DEC-221) |
 | Owner role | FE |
 | Branch | `feature/T-M3.5-workspace-lessons-notes` (from `develop`) |
 | Depends on | T-M3.2 (merged: notes API), T-M3.3 (merged: lesson detail, `lib/time` helpers, the lesson row); after T-M3.4 in the cluster order |
@@ -64,12 +64,14 @@ by the next lesson.
 
 ## UI rules (DEC-131 (2))
 - Tab bar: the existing `NavList` pattern as a tab list with `aria-current="page"`; on < 768 px it scrolls horizontally, never wraps.
-- Lessons timeline rows: date and time (never wrap), status badge, summary (3-line clamp, full text in the detail), note excerpt in the
+- Lessons timeline rows: date and time (each never wraps inside; a break between them after the comma is allowed, DEC-222), status badge, summary (3-line clamp, full text in the detail), note excerpt in the
   tutor-only style (a distinct background and the label "Ghi chú riêng" / "Private note").
 - Notes list: one column; a note shows the rendered body, the date, a pin marker, and Edit / Pin / Delete actions (an `IconButton` group with
   labels). Pinned notes first, a separator before the rest.
-- Students list: the Next lesson column takes 20 % at ≥ 1024 px (the others scaled from T-M2.5's shares), is a line in the card below 768 px;
-  the date never breaks.
+- Students list (amended by DEC-222, OQ-1: 20 % at ≥ 1024 px broke the kept T-M2.5 AC12 (t) checks at 768–1024 px): the Next lesson
+  column takes 20 % at ≥ 1280 px (the others × 0.8); at 768–1279 px it is a labelled line in the name cell (T-M2.5's shares unchanged); below
+  768 px a labelled line in the card. The time and the date each stay on one line; a break between them (after the comma) is allowed
+  (DEC-222, T-M3.5 QA-1/QA-2; same for the Lessons timeline).
 - Focus: after a note is deleted, focus moves to the next note's Edit button, else the previous one's, else the "Add note" button; after
   saving an edit, to the note's Edit button; after a tab switch, the tab panel heading.
 - Layering: delete confirms with `ui/ConfirmDialog`; toasts only for success.

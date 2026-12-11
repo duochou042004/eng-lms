@@ -14,6 +14,8 @@ export interface DataListColumn<K extends string> {
   width?: string
   /** In the narrow list, show the value beside the title instead of on the meta line (e.g. a status badge). */
   inTitle?: boolean
+  /** In the narrow list, show the header before the value ("Next lesson: …") instead of hiding it (T-M3.5). */
+  labelInList?: boolean
 }
 
 export interface DataListRow<K extends string> {
@@ -99,7 +101,7 @@ export function DataList<K extends string>({ label, columns, rows }: DataListPro
             {rest.map((column) =>
               column.inTitle || row.cells[column.id] === null ? null : (
                 <span key={column.id} className={styles.metaValue}>
-                  <span className={styles.visuallyHidden}>{`${column.header}: `}</span>
+                  <span className={column.labelInList ? undefined : styles.visuallyHidden}>{`${column.header}: `}</span>
                   {row.cells[column.id]}
                 </span>
               ),

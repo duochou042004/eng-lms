@@ -73,4 +73,26 @@ describe('DataList', () => {
     expect(item.lastElementChild).toHaveTextContent('Điện thoại: 0901 234 567')
     expect(item.lastElementChild).not.toHaveTextContent('Trạng thái')
   })
+
+  it('shows a labelInList column with its visible header in the narrow list (T-M3.5)', () => {
+    const cols = [
+      { id: 'name', header: 'Họ tên' },
+      { id: 'next', header: 'Buổi học tới', labelInList: true },
+      { id: 'email', header: 'Email' },
+    ] as const
+    setViewportWidth(360)
+    render(
+      <DataList
+        label="Học viên"
+        columns={cols}
+        rows={[{ id: '1', cells: { name: 'An', next: '14:00', email: 'a@b.c' } }]}
+      />,
+    )
+    const [shown, hidden] = [...screen.getByRole('listitem').lastElementChild!.children].map(
+      (c) => c.firstElementChild!,
+    )
+    expect(shown).toHaveTextContent('Buổi học tới:')
+    expect(shown).not.toHaveClass('visuallyHidden')
+    expect(hidden).toHaveClass('visuallyHidden')
+  })
 })

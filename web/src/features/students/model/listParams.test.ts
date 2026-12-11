@@ -22,7 +22,7 @@ describe('list params', () => {
     ['page=1.5', DEFAULT_VIEW],
     ['page=', DEFAULT_VIEW],
     ['sort=x', DEFAULT_VIEW],
-    ['sort=name', DEFAULT_VIEW],
+    ['sort=nextLesson', DEFAULT_VIEW],
     ['archived=true', DEFAULT_VIEW],
     ['archived=0', DEFAULT_VIEW],
     ['q=%20%20', DEFAULT_VIEW],
@@ -44,6 +44,12 @@ describe('list params', () => {
     expect(cleanQuery('50% _a_ "b"')).toBe('50% _a_ "b"')
   })
 
+  it('reads sort=name and sort=newest (T-M3.5 design §7); no sort is the next lesson', () => {
+    expect(parse('sort=name').sort).toBe('name')
+    expect(parse('sort=newest').sort).toBe('newest')
+    expect(parse('').sort).toBe('nextLesson')
+  })
+
   it('writes only the non-default controls back to the URL', () => {
     expect(toSearchParams(DEFAULT_VIEW).toString()).toBe('')
     expect(toSearchParams({ q: 'Nguyễn An', archived: true, sort: 'newest', page: 2 }).toString()).toBe(
@@ -51,10 +57,12 @@ describe('list params', () => {
     )
     const round = parse(toSearchParams({ q: 'a&b=c', archived: false, sort: 'name', page: 4 }).toString())
     expect(round).toEqual({ q: 'a&b=c', archived: false, sort: 'name', page: 4 })
+    expect(toSearchParams({ ...DEFAULT_VIEW, sort: 'name' }).toString()).toBe('sort=name')
   })
 
   it('maps a view to the API query: 0-based page, 25 per page, the statuses only with archived, the sort', () => {
-    expect(toListQuery(DEFAULT_VIEW)).toEqual({ page: 0, size: 25, sort: 'fullName,asc' })
+    expect(toListQuery(DEFAULT_VIEW)).toEqual({ page: 0, size: 25, sort: 'nextLesson' })
+    expect(toListQuery({ ...DEFAULT_VIEW, sort: 'name' }).sort).toBe('fullName,asc')
     expect(toListQuery({ q: 'an', archived: true, sort: 'newest', page: 2 })).toEqual({
       q: 'an',
       status: ['ACTIVE', 'PAUSED', 'ARCHIVED'],

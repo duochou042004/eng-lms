@@ -1,12 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError, type LessonOverlap } from '../../../lib/api'
 import { usePageTitle } from '../../../lib/i18n/pageTitle'
 import { hasClientNavigated } from '../../../lib/navigation'
-import { formatDateTime } from '../../../lib/time'
-import { formatDayHeading, instantToZonedParts } from '../../../lib/time/zoned'
+import { formatDayHeading, formatZonedDateTime, instantToZonedParts } from '../../../lib/time/zoned'
 import {
   Button,
   ButtonLink,
@@ -46,11 +45,22 @@ import { UUID } from '../model/scheduleParams'
 const focusHeading = () => document.querySelector<HTMLElement>('main h1')?.focus()
 const EDIT_BUTTON_ID = 'lesson-edit'
 
+/** The notes section the router composes into the page (T-M3.5: the notes feature's `LessonNotes`). */
+export interface LessonNotesSlotProps {
+  lessonId: string
+  notes: LessonView['notes']
+  onReload: () => Promise<unknown>
+  onEditingChange: (editing: boolean) => void
+  /** A rescheduled lesson is a closed record (it offers no action): its notes show without Add, Edit, Pin, Delete. */
+  readOnly: boolean
+}
+
 /**
  * `/tutor/lessons/:lessonId` (FR-LES-05, FR-LES-03; design §4, §9): the lesson in the account's zone, edit in place and
- * the legal transitions. A malformed or unknown id shows the not-found view (never whether it exists).
+ * the legal transitions, and the lesson's private notes (`Notes`, T-M3.5). A malformed or unknown id shows the
+ * not-found view (never whether it exists).
  */
-export function LessonDetailPage() {
+export function LessonDetailPage({ Notes }: { Notes?: ComponentType<LessonNotesSlotProps> }) {
   const { t } = useTranslation('lessons')
   const { lessonId = '' } = useParams()
   const valid = UUID.test(lessonId)
@@ -58,7 +68,8 @@ export function LessonDetailPage() {
   const notFound = !valid || (lesson.error instanceof ApiError && lesson.error.status === 404)
   useFocusWhenLoaded(notFound || lesson.data !== undefined || lesson.isError)
   if (notFound) return <LessonNotFound />
-  if (lesson.data) return <LessonDetail key={lesson.data.id} lesson={lesson.data} refetch={lesson.refetch} />
+  if (lesson.data)
+    return <LessonDetail key={lesson.data.id} lesson={lesson.data} refetch={lesson.refetch} Notes={Notes} />
   if (lesson.isError)
     return (
       <Stack gap={5}>
@@ -112,7 +123,13 @@ function LessonNotFound() {
 
 type Panel = 'view' | 'edit' | 'reschedule'
 
-function LessonDetail({ lesson, refetch }: { lesson: LessonView; refetch: () => Promise<unknown> }) {
+interface LessonDetailProps {
+  lesson: LessonView
+  refetch: () => Promise<unknown>
+  Notes?: ComponentType<LessonNotesSlotProps>
+}
+
+function LessonDetail({ lesson, refetch, Notes }: LessonDetailProps) {
   const { t, i18n } = useTranslation('lessons')
   const zone = useAccountZone()
   const zoneNote = useZoneNote(zone)
@@ -138,12 +155,14 @@ function LessonDetail({ lesson, refetch }: { lesson: LessonView; refetch: () => 
   const [actionError, setActionError] = useState<string | null>(null)
   const [reopenOverlaps, setReopenOverlaps] = useState<readonly LessonOverlap[] | null>(null)
   const [conflict, setConflict] = useState<'form' | 'action' | null>(null)
+  // A note editor open below: the lesson's own forms wait (one form at a time, a single unsaved-changes guard).
+  const [noteEditing, setNoteEditing] = useState(false)
   const busy = transition.isPending || remove.isPending
   const pendingAction = transition.isPending ? transition.variables?.action : null
 
-  const { date, time } = instantToZonedParts(lesson.startsAt, zone)
-  const day = formatDayHeading(date, i18n.language)
-  const when = `${time}, ${day}`
+  const { date } = instantToZonedParts(lesson.startsAt, zone)
+  // One date format per locale on the page (T-M3.5 AC9): every date goes through the day-heading format.
+  const when = formatZonedDateTime(lesson.startsAt, zone, i18n.language, false)
 
   /** A refused or failed command (design §4): stale → reload-or-keep; gone or illegal now → refetch and say why. */
   const fail = (error: unknown) => {
@@ -431,7 +450,7 @@ function LessonDetail({ lesson, refetch }: { lesson: LessonView; refetch: () => 
               <Button
                 id="lesson-reschedule"
                 variant="secondary"
-                isDisabled={busy}
+                isDisabled={busy || noteEditing}
                 onPress={() => setPanel('reschedule')}
                 aria-expanded={panel === 'reschedule'}
               >
@@ -439,7 +458,12 @@ function LessonDetail({ lesson, refetch }: { lesson: LessonView; refetch: () => 
               </Button>
             ) : null}
             {actions.edit ? (
-              <Button id={EDIT_BUTTON_ID} variant="secondary" isDisabled={busy} onPress={() => setPanel('edit')}>
+              <Button
+                id={EDIT_BUTTON_ID}
+                variant="secondary"
+                isDisabled={busy || noteEditing}
+                onPress={() => setPanel('edit')}
+              >
                 {t('detail.edit')}
               </Button>
             ) : null}
@@ -458,7 +482,7 @@ function LessonDetail({ lesson, refetch }: { lesson: LessonView; refetch: () => 
           </div>
           {actions.reopen && lesson.reopenableUntil ? (
             <p className={styles.muted}>
-              {t('detail.reopenUntil', { time: formatDateTime(lesson.reopenableUntil, i18n.language, zone) })}
+              {t('detail.reopenUntil', { time: formatZonedDateTime(lesson.reopenableUntil, zone, i18n.language) })}
             </p>
           ) : null}
           {panel === 'reschedule' && wide ? (
@@ -470,6 +494,15 @@ function LessonDetail({ lesson, refetch }: { lesson: LessonView; refetch: () => 
             </section>
           ) : null}
           <DescriptionList emptyLabel={t('detail.notAdded')} items={items} />
+          {Notes && panel === 'view' ? (
+            <Notes
+              lessonId={lesson.id}
+              notes={lesson.notes}
+              onReload={refetch}
+              onEditingChange={setNoteEditing}
+              readOnly={lesson.status === 'RESCHEDULED'}
+            />
+          ) : null}
           {actions.delete ? (
             <div className={styles.dangerZone}>
               <Button variant="danger" isDisabled={busy} onPress={() => setConfirm('delete')}>

@@ -25,15 +25,24 @@ function studentApi(answer: () => Response | Promise<Response>) {
 
 const h1 = (name: string) => screen.findByRole('heading', { level: 1, name })
 
-describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
+describe('/tutor/students/:studentId(/profile)', { timeout: 20_000 }, () => {
   it('shows the header (name h1, status, @username), the Profile view and the note with its line breaks', async () => {
     studentApi(() => HttpResponse.json(student()))
-    const { container } = renderRoute(`/tutor/students/${SID}`)
+    const { container } = renderRoute(`/tutor/students/${SID}/profile`)
     const heading = await h1('Nguyễn Văn An')
     const header = heading.closest('header')!
     expect(header).toHaveTextContent('Đang học')
     expect(header).toHaveTextContent('@nguyenvanan')
     expect(screen.queryByRole('tablist')).not.toBeInTheDocument()
+    // T-M3.5: the tab bar (router links, not an ARIA tablist); Profile is at /profile.
+    const tabs = within(screen.getByRole('navigation', { name: 'Các mục của học viên' }))
+    expect(tabs.getAllByRole('link').map((link) => link.textContent)).toEqual([
+      'Tổng quan',
+      'Buổi học',
+      'Ghi chú',
+      'Hồ sơ',
+    ])
+    expect(tabs.getByRole('link', { name: 'Hồ sơ' })).toHaveAttribute('aria-current', 'page')
     const personal = screen.getByRole('region', { name: 'Thông tin cá nhân' })
     expect(
       within(personal)
@@ -54,7 +63,7 @@ describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
 
   it('links phone (tel:), email (mailto:) and an https handle (new tab, no opener or referrer), in the header and the contacts', async () => {
     studentApi(() => HttpResponse.json(student()))
-    renderRoute(`/tutor/students/${SID}`)
+    renderRoute(`/tutor/students/${SID}/profile`)
     await h1('Nguyễn Văn An')
     const quick = screen.getByRole('navigation', { name: 'Liên hệ học viên' })
     expect(within(quick).getByRole('link', { name: 'Gọi 0901 234 567' })).toHaveAttribute('href', 'tel:0901234567')
@@ -96,7 +105,7 @@ describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
         }),
       ),
     )
-    const { container } = renderRoute(`/tutor/students/${SID}`)
+    const { container } = renderRoute(`/tutor/students/${SID}/profile`)
     await h1('Nguyễn Văn An')
     expect(container.querySelectorAll('main a[href]:not([href^="/"])')).toHaveLength(0)
     expect(screen.queryByRole('navigation', { name: 'Liên hệ học viên' })).not.toBeInTheDocument()
@@ -112,7 +121,7 @@ describe('/tutor/students/:studentId', { timeout: 20_000 }, () => {
 
   it('says "Not added" for empty values', async () => {
     studentApi(() => HttpResponse.json(student({ email: null, phone: null, contactHandles: [], note: null })))
-    renderRoute(`/tutor/students/${SID}`)
+    renderRoute(`/tutor/students/${SID}/profile`)
     await h1('Nguyễn Văn An')
     expect(within(screen.getByRole('region', { name: 'Liên hệ' })).getAllByText('Chưa có')).toHaveLength(3)
     expect(within(screen.getByRole('region', { name: 'Ghi chú' })).getByText('Chưa có')).toBeInTheDocument()

@@ -170,6 +170,7 @@
     "comboInvalidLabel": "Time zone (invalid)",
     "comboError": "Choose a time zone from the list.",
     "comboDisabledLabel": "Time zone (disabled)",
-    "comboAliasLabel": "Time zone (the current value, an option even when the browser does not list it)"
+    "comboAliasLabel": "Time zone (the current value, an option even when the browser does not list it)",
+    "navListTabsLabel": "Tab bar (scrolls sideways when narrow)"
   }
 }
