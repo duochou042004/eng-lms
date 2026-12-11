@@ -18,8 +18,8 @@ Rules:
 - Every data view: loading (skeleton), empty (first use and filtered), error (retry), populated. Every form: labels, inline and summary errors, unsaved guard, no double submit.
 - Every string goes in the vi **and** en catalogues. Dates and numbers go through `lib/time` and `Intl`.
 - Verify at `phone-small` (360×740), `tablet` (768×1024) and `laptop` (1280×800): no horizontal scroll, 44 px targets, the sticky footer doesn't cover inputs.
-- **vi AND en (PO, DEC-218, DEC-220):** each changed screen and state checked (axe, overflow, mid-word breaks) and captured in vi and en, `<screen>-<state>-vi.png` / `-en.png` (DEC-218). A spec with vi shots only is unfinished work.
   Save screenshots to `evidence/<task-id>/impl/` (git-ignored, never committed; DEC-131). Meet the packet's **UI rules** block.
+- **vi AND en (PO, DEC-218, DEC-220):** each changed screen and state checked (axe, overflow, mid-word breaks) and captured in vi and en, `<screen>-<state>-vi.png` / `-en.png` (DEC-218). A spec with vi shots only is unfinished work.
 - Accessibility checklist (accessibility.md §2): axe clean, keyboard-only pass, focus management.
 - Respect the step budgets of the affected critical flows (ux-flows.md) and prove them with the E2E step counter.
 
