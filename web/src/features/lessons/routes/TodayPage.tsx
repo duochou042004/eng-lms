@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, CalendarPlus, UserPlus } from 'lucide-react'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePageTitle } from '../../../lib/i18n/pageTitle'
 import { formatDayHeading, todayIn } from '../../../lib/time/zoned'
@@ -19,6 +19,8 @@ function TodayRow({ lesson, zone, now }: { lesson: TodayLesson; zone: string; no
   const { t } = useTranslation('lessons')
   const timeRange = useTimeRange()
   const time = timeRange(lesson.startsAt, lesson.durationMinutes, zone)
+  // A focused Join stays until it loses focus, so its window ending never drops focus to the page (UI rules; QA UX-2).
+  const [joinFocused, setJoinFocused] = useState(false)
   return (
     <div className={styles.todayRow}>
       <span className={styles.time}>{time}</span>
@@ -33,11 +35,13 @@ function TodayRow({ lesson, zone, now }: { lesson: TodayLesson; zone: string; no
         <LessonStatusBadge status={lesson.status} />
       </span>
       <span className={styles.rowActions}>
-        {joinOpen(lesson, now) ? (
-          <ButtonLink to={lesson.meetingUrl!} target="_blank" rel="noopener noreferrer">
-            {t('today.join')}
-            <span className={styles.visuallyHidden}> {t('today.joinName', { name: lesson.studentName })}</span>
-          </ButtonLink>
+        {joinOpen(lesson, now) || joinFocused ? (
+          <span className={styles.contents} onFocus={() => setJoinFocused(true)} onBlur={() => setJoinFocused(false)}>
+            <ButtonLink to={lesson.meetingUrl!} target="_blank" rel="noopener noreferrer">
+              {t('today.join')}
+              <span className={styles.visuallyHidden}> {t('today.joinName', { name: lesson.studentName })}</span>
+            </ButtonLink>
+          </span>
         ) : null}
         <ButtonLink variant="secondary" to={`/tutor/lessons/${lesson.id}`}>
           {t('today.open')}

@@ -134,13 +134,13 @@
 
 /*
  * ≥ 768 px: one line per lesson. The list is the grid and each row a subgrid, so the columns line up across rows:
- * the time, the status and the actions as wide as their content, the student and the topic share the rest (32:35, the
- * agenda's ratio).
+ * the time and the status as wide as their content, the actions as wide as their widest button (Join wraps above Open,
+ * so rows without Join keep no gap: QA UX-1), the student and the topic share the rest (32:35, the agenda's ratio).
  */
 @media (width >= 768px) {
   .todayRows {
     display: grid;
-    grid-template-columns: max-content minmax(0, 32fr) minmax(0, 35fr) max-content max-content;
+    grid-template-columns: max-content minmax(0, 32fr) minmax(0, 35fr) max-content min-content;
   }
 
   .todayRows > li,
@@ -158,7 +158,13 @@
   .rowActions {
     justify-content: flex-end;
     margin-block-start: 0;
+    white-space: nowrap;
   }
+}
+
+/* A wrapper that adds no box (Join's focus tracking). */
+.contents {
+  display: contents;
 }
 
 .time {

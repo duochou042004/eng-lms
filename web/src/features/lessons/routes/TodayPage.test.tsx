@@ -99,6 +99,25 @@ describe('/tutor/today', { timeout: 20_000 }, () => {
     expect(within(offline!).queryByRole('link', { name: /^Vào lớp/ })).toBeNull()
   })
 
+  it('AC11 (QA UX-2): a focused Join stays when its window ends and leaves once it loses focus', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true, toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    vi.setSystemTime(new Date('2026-12-15T02:59:00Z')) // 09:59 local: the 09:00 lesson's last minute
+    server.use(sessionAs('TUTOR'), todayAs(populated()))
+    renderRoute('/tutor/today')
+    await h1()
+    const today = await screen.findByRole('region', { name: 'Buổi học hôm nay' })
+    const [first] = within(today).getAllByRole('listitem')
+    const join = await within(first!).findByRole('link', { name: /^Vào lớp/ })
+    act(() => join.focus())
+    await act(() => vi.advanceTimersByTimeAsync(61_000)) // past 10:00: the window ended
+    await waitFor(() => expect(join).toHaveFocus())
+    expect(join).toBeInTheDocument()
+    const open = within(first!).getByRole('link', { name: /^Mở/ })
+    act(() => open.focus())
+    await waitFor(() => expect(within(first!).queryByRole('link', { name: /^Vào lớp/ })).toBeNull())
+    expect(open).toHaveFocus()
+  })
+
   it('AC5: Add student opens F2 and Schedule lesson opens the new-lesson form', async () => {
     server.use(sessionAs('TUTOR'), todayAs(populated()))
     renderRoute('/tutor/today')

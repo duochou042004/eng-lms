@@ -79,6 +79,13 @@ test('AC3–AC5: the greeting, the summary, Today and Upcoming; Join in its wind
     await expect
       .poll(() => row.locator(':scope > div > *').evaluateAll((els) => els.map((el) => el.scrollWidth - el.clientWidth)))
       .toEqual([0, 0, 0, 0, 0])
+  // QA UX-1: at ≥ 768 px the actions column is as wide as its widest button (Join wraps above Open), so it does not
+  // reserve Join beside Open on every row and squeeze the student and the topic.
+  if (wide(page)) {
+    const open = rows.nth(0).getByRole('link', { name: /^Mở/ })
+    const [actionsBox, joinBox, openBox] = [await box(cells.nth(4)), await box(join), await box(open)]
+    expect(actionsBox.width, 'Join and Open not side by side').toBeLessThan(joinBox.width + openBox.width)
+  }
   await expectSettledAccessible(page)
   await shot(page, testInfo, 'today-populated')
 
@@ -161,4 +168,64 @@ test('AC6: loading shows a skeleton; a failed load shows the error with Try agai
   await expect(page.locator('main header p').first()).toHaveText('0\u00a0học viên đang học · 0\u00a0buổi học hôm nay')
   await expectSettledAccessible(page)
   await shot(page, testInfo, 'today-empty')
+})
+
+// PO 2026-12-11 (DEC-218): each changed screen is checked and captured in en as well as vi.
+test.describe('English UI', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+  })
+
+  test('populated, error and empty in English: axe, overflow, mid-word breaks, no cell spill', async ({
+    page,
+    consoleGuard,
+  }, testInfo) => {
+    const t = token()
+    const long = longData(t)
+    const student = await lessonStudent(page, 'Today en', long.fullName)
+    const d = today()
+    const title = 'Speaking practice on travel and regional food culture, with a long reading passage about a festival'
+    const meetingUrl = `https://meet.example.com/en-${t}`
+    await apiLesson(page, { studentId: student.id, startsAt: at(d, '12:00'), title, meetingUrl })
+    await apiLesson(page, { studentId: student.id, startsAt: at(addDays(d, 1), '10:00'), title })
+    await page.clock.install({ time: new Date(at(d, '11:50')) }) // Join's window is open
+
+    await page.goto('/tutor/today')
+    await expect(page.locator('main h1')).toHaveText(/^Today, \w+day \d{1,2} \w{3}$/)
+    await expect(page.locator('main header p').first()).toHaveText(/^\d+\u00a0active students? · \d+\u00a0lessons? today$/)
+    await expect(page.getByRole('heading', { level: 2 })).toHaveText(["Today's lessons", 'Upcoming'])
+    const region = page.getByRole('region', { name: "Today's lessons" })
+    const row = region.getByRole('listitem').filter({ hasText: long.fullName })
+    await expect(row.getByRole('link', { name: `Join with ${long.fullName} (opens in a new tab)` })).toBeVisible()
+    await expect(row.getByRole('link', { name: `Open the 12:00–13:00 lesson with ${long.fullName}` })).toBeVisible()
+    const cells = row.locator(':scope > div > *')
+    expect(await lineCount(cells.nth(0))).toBe(1)
+    await expectNoMidWordBreak(cells.nth(1))
+    await expectNoMidWordBreak(cells.nth(2))
+    await expect
+      .poll(() => cells.evaluateAll((els) => els.map((el) => el.scrollWidth - el.clientWidth)))
+      .toEqual([0, 0, 0, 0, 0])
+    for (const name of ['Add student', 'Schedule lesson'])
+      expect((await box(page.getByRole('link', { name, exact: true }))).height, 'a 44 px target').toBeGreaterThanOrEqual(44)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'today-populated-en')
+
+    const stop = await failRequests(page, `**${TODAY_PATH}`)
+    await page.reload()
+    await expect(page.getByRole('alert')).toContainText("Couldn't load Today", { timeout: 15_000 })
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'today-error-en')
+    stop()
+    acceptStatus(consoleGuard, 503, TODAY_PATH)
+
+    const empty = { activeStudents: 0, lessonsToday: 0 }
+    await page.route(`**${TODAY_PATH}`, (route) =>
+      route.fulfill({ json: { date: d, timeZone: 'Asia/Ho_Chi_Minh', summary: empty, todayLessons: [], upcoming: [] } }),
+    )
+    await page.reload()
+    await expect(page.getByRole('heading', { level: 3, name: 'No lessons today' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Upcoming' })).toContainText('No lessons in the next 7 days.')
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'today-empty-en')
+  })
 })
