@@ -512,7 +512,12 @@ test.describe('Students list', () => {
     if (wide(page)) {
       await expect(page.getByRole('table', { name: 'Học viên' })).toBeVisible()
       // No Username column (AC12 (q)): `@username` is the name cell's second line.
-      await expect(page.getByRole('columnheader')).toHaveText(['Họ tên', 'Buổi học tới', 'Trạng thái', 'Email', 'Điện thoại'])
+      // T-M3.5: the Next lesson column from 1280 px (below, a line of the name cell).
+      await expect(page.getByRole('columnheader')).toHaveText(
+        page.viewportSize()!.width >= 1280
+          ? ['Họ tên', 'Buổi học tới', 'Trạng thái', 'Email', 'Điện thoại']
+          : ['Họ tên', 'Trạng thái', 'Email', 'Điện thoại'],
+      )
       // Phone and status stay on one line (AC12 (d)). A three-word name and a 20-character email take at most 2 lines,
       // a 20-character username one (AC12 (q)); a 40-character username is fully there.
       expect(await lineCount(page.getByRole('cell', { name: '+84 90 123 4567' }))).toBe(1)
@@ -837,7 +842,12 @@ test.describe('English UI (AC10)', () => {
     await page.goto(`/tutor/students?q=${encodeURIComponent(long.username)}`)
     const link = page.getByRole('link', { name: long.fullName })
     await expect(link).toBeVisible()
-    if (wide(page)) await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Next lesson', 'Status', 'Email', 'Phone'])
+    if (wide(page))
+      await expect(page.getByRole('columnheader')).toHaveText(
+        page.viewportSize()!.width >= 1280
+          ? ['Name', 'Next lesson', 'Status', 'Email', 'Phone']
+          : ['Name', 'Status', 'Email', 'Phone'],
+      )
     else await expect(page.getByRole('list', { name: 'Students' })).toBeVisible()
     await expectNoMidWordBreak(link)
     await expectNoHorizontalScroll(page)

@@ -47,7 +47,7 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
       within(table)
         .getAllByRole('columnheader')
         .map((h) => h.textContent),
-    ).toEqual(['Họ tên', 'Buổi học tới', 'Trạng thái', 'Email', 'Điện thoại'])
+    ).toEqual(['Họ tên', 'Trạng thái', 'Email', 'Điện thoại'])
     const first = within(table).getAllByRole('row')[1]!
     expect(within(first).getByRole('link', { name: 'Học viên 01' })).toHaveAttribute(
       'href',
@@ -71,26 +71,25 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
     renderRoute('/tutor/students')
     const table = await screen.findByRole('table', { name: 'Học viên' })
     expect(table).toHaveClass('fixed')
-    expect([...table.querySelectorAll('col')].map((c) => c.style.inlineSize)).toEqual([
-      '23.5%',
-      '20%',
-      '16.5%',
-      '22.5%',
-      '17.5%',
-    ])
+    expect([...table.querySelectorAll('col')].map((c) => c.style.inlineSize)).toEqual(['29%', '16.5%', '31%', '23.5%'])
   })
 
-  it('from 768 to 1023 px the next lesson takes 15.5 % so the name and the badge keep their room (T-M3.5)', async () => {
-    setViewportWidth(800)
+  it('at ≥ 1280 px the Next lesson column takes 20 %, the others scaled × 0.8 (T-M3.5)', async () => {
+    setViewportWidth(1280)
     listApi(() => HttpResponse.json(page([row(1)])))
     renderRoute('/tutor/students')
     const table = await screen.findByRole('table', { name: 'Học viên' })
+    expect(
+      within(table)
+        .getAllByRole('columnheader')
+        .map((h) => h.textContent),
+    ).toEqual(['Họ tên', 'Buổi học tới', 'Trạng thái', 'Email', 'Điện thoại'])
     expect([...table.querySelectorAll('col')].map((c) => c.style.inlineSize)).toEqual([
-      '25%',
-      '15.5%',
-      '16.5%',
-      '24.5%',
-      '18.5%',
+      '23.2%',
+      '20%',
+      '13.2%',
+      '24.8%',
+      '18.8%',
     ])
   })
 
@@ -143,6 +142,7 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
         ]),
       ),
     )
+    setViewportWidth(1280)
     const { router } = renderRoute('/tutor/students')
     const table = await screen.findByRole('table', { name: 'Học viên' })
     const [, first, second] = within(table).getAllByRole('row')
@@ -150,6 +150,14 @@ describe('/tutor/students', { timeout: 20_000 }, () => {
     expect(first!.children[1]).toHaveTextContent('09:00, 15/12/2026')
     expect(first!.children[1]!.querySelectorAll('.nowrap')).toHaveLength(2)
     expect(second!.children[1]).toHaveTextContent('—Chưa có buổi học tới')
+    // From 768 to 1279 px: a line of the name cell (only with a next lesson).
+    act(() => setViewportWidth(1024))
+    const rows = within(screen.getByRole('table', { name: 'Học viên' })).getAllByRole('row')
+    expect(within(rows[1]!).getByRole('rowheader')).toHaveTextContent('Buổi học tới: 09:00, 15/12/2026')
+    expect(within(rows[2]!).getByRole('rowheader')).not.toHaveTextContent('Buổi học tới')
+    // Below 768 px: a labelled line of the card.
+    act(() => setViewportWidth(360))
+    expect(screen.getAllByRole('listitem')[0]).toHaveTextContent('Buổi học tới: 09:00, 15/12/2026')
     expect(screen.getByRole('radio', { name: 'Buổi học tới' })).toHaveAttribute('aria-checked', 'true')
     await userEvent.click(screen.getByRole('radio', { name: 'Tên' }))
     await waitFor(() => expect(search(router)).toBe('?sort=name'))

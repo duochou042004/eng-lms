@@ -7,7 +7,7 @@ import {
   expectSettledAccessible,
 } from '../support/checks'
 import { evidenceRecord } from '../support/evidence'
-import { expect, test } from '../support/fixtures'
+import { acceptStatus, expect, test } from '../support/fixtures'
 import { addDays, apiLesson, at, dayHeading, dayHeadingEn, getLesson, slotDay, tabTo, today } from '../support/lessons'
 import { quietToday } from '../support/shell'
 import { StepCounter } from '../support/steps'
@@ -96,7 +96,7 @@ test.describe('the student workspace', () => {
     await expect(nextCard.getByRole('link', { name: /^Vào lớp/ })).toBeVisible()
     const last = region(page, 'Buổi học trước')
     await expect(last).toContainText(`09:00–10:00, ${dayHeading(pastDay, true)}`)
-    await expect(last.getByText('Hoàn thành')).toBeVisible()
+    await expect(last.getByText('Hoàn thành', { exact: true })).toBeVisible()
     await expect(last).toContainText('Ôn thì hiện tại hoàn thành')
     await expect(last.getByText('Ghi chú riêng')).toBeVisible()
     await expect(last).toContainText('Còn nhầm **have/has**')
@@ -199,7 +199,7 @@ test.describe('the student workspace', () => {
     await page.keyboard.press('Enter')
     const editField = page.getByRole('textbox', { name: 'Sửa ghi chú' })
     await expect(editField).toBeFocused()
-    await page.keyboard.press('End')
+    await page.keyboard.press('Control+End')
     await page.keyboard.insertText('\n- làm bài 4')
     await tabTo(page, page.getByRole('button', { name: 'Lưu ghi chú' }))
     await page.keyboard.press('Enter')
@@ -263,6 +263,38 @@ test.describe('the student workspace', () => {
     const lesson = await getLesson(page, past.id)
     expect(lesson.notes).toHaveLength(2)
   })
+
+  test('AC7: the empty and error states (a new student; the notes request failing)', async ({ page, consoleGuard }, testInfo) => {
+    await quietToday(page)
+    await page.goto('/tutor/today')
+    const t = token()
+    const { student } = await apiStudent(page, { fullName: `Trống ${t}`, username: `e2e-ws-empty-${t}` })
+    await page.goto(`/tutor/students/${student.id}`)
+    await expect(region(page, 'Buổi học tới')).toContainText('Chưa có buổi học nào trong 30 ngày tới.')
+    await expect(region(page, 'Buổi học trước')).toContainText('Chưa có buổi học nào đã diễn ra.')
+    await expect(page.getByRole('main').locator('header')).toContainText('Chưa có buổi học sắp tới')
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-overview-empty-vi')
+    await tabs(page).getByRole('link', { name: 'Buổi học' }).click()
+    await expect(page.getByRole('heading', { level: 3, name: 'Chưa có buổi học nào' })).toBeVisible()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-lessons-empty-vi')
+    await tabs(page).getByRole('link', { name: 'Ghi chú' }).click()
+    await expect(page.getByRole('heading', { level: 3, name: 'Chưa có ghi chú' })).toBeVisible()
+    await expectNoMidWordBreak(page.getByText(/^Ghi lại điều cần nhớ/))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-notes-empty-vi')
+    await page.route((url) => url.pathname === `/api/v1/tutor/students/${student.id}/notes`, (route) =>
+      route.fulfill({ status: 503, body: '' }),
+    )
+    await page.reload()
+    const alert = page.getByRole('alert').filter({ hasText: 'Không tải được ghi chú' })
+    await expect(alert).toBeVisible()
+    await target(alert.getByRole('button', { name: 'Thử lại' }))
+    acceptStatus(consoleGuard, 503, `/api/v1/tutor/students/${student.id}/notes`)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-notes-error-vi')
+  })
 })
 
 test.describe('the students list: next lesson', () => {
@@ -285,16 +317,17 @@ test.describe('the students list: next lesson', () => {
     const rowA = page.getByRole(wide(page) ? 'row' : 'listitem').filter({ hasText: `${prefix} A` })
     const date = `${d.slice(8)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
     await expect(rowB).toContainText(`19:30, ${date}`)
-    await expect(rowA).toContainText('—')
-    if (wide(page)) {
+    if (page.viewportSize()!.width >= 1280 || !wide(page)) await expect(rowA).toContainText('—')
+    if (page.viewportSize()!.width >= 1280) {
       await expect(page.getByRole('columnheader')).toHaveText(['Họ tên', 'Buổi học tới', 'Trạng thái', 'Email', 'Điện thoại'])
-      // UI rules: the column takes 20 % of the table at ≥ 1024 px (15.5 % from 768 px); the date never breaks.
+      // UI rules: the column takes 20 % of the table; the date never breaks.
       const table = (await page.getByRole('table').boundingBox())!.width
       const column = (await page.getByRole('columnheader', { name: 'Buổi học tới' }).boundingBox())!.width
-      const share = page.viewportSize()!.width >= 1024 ? 0.2 : 0.155
-      expect(Math.abs(column / table - share)).toBeLessThan(0.01)
+      expect(Math.abs(column / table - 0.2)).toBeLessThan(0.01)
     } else {
+      // A labelled line: of the card below 768 px, of the name cell from 768 to 1279 px (T-M2.5's columns keep their room).
       await expect(rowB.getByText('Buổi học tới:')).toBeVisible()
+      if (wide(page)) await expect(rowA).not.toContainText('Buổi học tới:')
     }
     await expectNoMidWordBreak(rowB.getByText(date))
     await expectSettledAccessible(page)
@@ -370,6 +403,38 @@ test.describe('English UI', () => {
     await shot(page, testInfo, 'workspace-notes-delete-en')
   })
 
+  test('the empty and error states in English (a new student; the notes request failing)', async ({ page, consoleGuard }, testInfo) => {
+    await quietToday(page)
+    await page.goto('/tutor/today')
+    const t = token()
+    const { student } = await apiStudent(page, { fullName: `Empty ${t}`, username: `e2e-ws-empty-en-${t}` })
+    await page.goto(`/tutor/students/${student.id}`)
+    await expect(region(page, 'Next lesson')).toContainText('No lessons in the next 30 days.')
+    await expect(region(page, 'Last lesson')).toContainText('No lesson has taken place yet.')
+    await expect(page.getByRole('main').locator('header')).toContainText('No upcoming lesson')
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-overview-empty-en')
+    await tabs(page).getByRole('link', { name: 'Lessons' }).click()
+    await expect(page.getByRole('heading', { level: 3, name: 'No lessons yet' })).toBeVisible()
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-lessons-empty-en')
+    await tabs(page).getByRole('link', { name: 'Notes' }).click()
+    await expect(page.getByRole('heading', { level: 3, name: 'No notes yet' })).toBeVisible()
+    await expectNoMidWordBreak(page.getByText(/^Keep what to remember/))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-notes-empty-en')
+    await page.route((url) => url.pathname === `/api/v1/tutor/students/${student.id}/notes`, (route) =>
+      route.fulfill({ status: 503, body: '' }),
+    )
+    await page.reload()
+    const alert = page.getByRole('alert').filter({ hasText: "Couldn't load the notes" })
+    await expect(alert).toBeVisible()
+    await target(alert.getByRole('button', { name: 'Try again' }))
+    acceptStatus(consoleGuard, 503, `/api/v1/tutor/students/${student.id}/notes`)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'workspace-notes-error-en')
+  })
+
   test('AC9: one date format on the English lesson detail, with its notes', async ({ page }, testInfo) => {
     const { past, pastDay } = await studentWithLessons(page, 'Detail en')
     await page.goto(`/tutor/lessons/${past.id}`)
@@ -393,7 +458,7 @@ test.describe('English UI', () => {
     await apiLesson(page, { studentId: b.student.id, startsAt: at(slotDay(testInfo, 13), '07:15') })
     await page.goto(`/tutor/students?q=${encodeURIComponent(prefix)}`)
     await expect(page.getByRole('radio', { name: 'Next lesson' })).toHaveAttribute('aria-checked', 'true')
-    if (wide(page))
+    if (page.viewportSize()!.width >= 1280)
       await expect(page.getByRole('columnheader')).toHaveText(['Name', 'Next lesson', 'Status', 'Email', 'Phone'])
     else await expect(page.getByText('Next lesson:').first()).toBeVisible()
     await expectSettledAccessible(page)

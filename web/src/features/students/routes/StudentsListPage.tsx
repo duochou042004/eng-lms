@@ -36,20 +36,23 @@ const SEARCH_DEBOUNCE_MS = 300
 const focusHeading = () => document.querySelector<HTMLElement>('main h1')?.focus()
 const SEARCH_ID = 'students-search'
 type Column = 'name' | 'nextLesson' | 'status' | 'email' | 'phone'
-/** The column shares at ≥ 1024 px (T-M3.5: the next lesson 20 %) and at 768–1023 px. */
-const SHARES_LARGE: Record<Column, string> = {
-  name: '23.5%',
+/**
+ * The column shares (AC12 (t)). T-M2.5's four columns need all of a 736–752 px table (768 and 1024 px: the 20-character
+ * username, a phone and the badge on one line, a long email domain whole), so the Next lesson column (20 %, the others
+ * × 0.8) starts where the table is wider (≥ 1280 px); below, the next lesson is a line of the name cell (T-M3.5, OQ).
+ */
+const SHARES_WIDE: Record<Column, string> = {
+  name: '23.2%',
   nextLesson: '20%',
-  status: '16.5%',
-  email: '22.5%',
-  phone: '17.5%',
+  status: '13.2%',
+  email: '24.8%',
+  phone: '18.8%',
 }
-const SHARES_MEDIUM: Record<Column, string> = {
-  name: '25%',
-  nextLesson: '15.5%',
+const SHARES: Record<Exclude<Column, 'nextLesson'>, string> = {
+  name: '29%',
   status: '16.5%',
-  email: '24.5%',
-  phone: '18.5%',
+  email: '31%',
+  phone: '23.5%',
 }
 
 /**
@@ -231,7 +234,8 @@ function ListBody({
 }: ListBodyProps) {
   const { t, i18n } = useTranslation('students')
   const timeZone = useSessionTimeZone()
-  const large = useMinWidth('lg')
+  const md = useMinWidth('md')
+  const xl = useMinWidth('xl')
   const listTop = useRef<HTMLDivElement>(null)
   if (loading) return <ListSkeleton />
   if (!data) return null
@@ -267,15 +271,23 @@ function ListBody({
     return null
   }
   // Fixed shares (AC12 (t)): the table never grows with its content; the badge (vi, en) and a phone fit their columns.
-  // T-M3.5 UI rules: the next lesson takes 20 % at ≥ 1024 px; from 768 px its date ("15/12/2026", never broken) needs less,
-  // so the 20-character username and the badge keep their room there.
-  const share = large ? SHARES_LARGE : SHARES_MEDIUM
+  // The Next lesson column: in the list (a labelled line, < 768 px) and the wide table (≥ 1280 px); else a name-cell line.
+  const nextColumn = xl || !md
   const columns: Array<DataListColumn<Column>> = [
-    { id: 'name', header: t('list.columns.name'), width: share.name },
-    { id: 'nextLesson', header: t('list.columns.nextLesson'), width: share.nextLesson, labelInList: true },
-    { id: 'status', header: t('list.columns.status'), width: share.status, inTitle: true },
-    { id: 'email', header: t('list.columns.email'), width: share.email },
-    { id: 'phone', header: t('list.columns.phone'), width: share.phone },
+    { id: 'name', header: t('list.columns.name'), width: xl ? SHARES_WIDE.name : SHARES.name },
+    ...(nextColumn
+      ? [
+          {
+            id: 'nextLesson' as const,
+            header: t('list.columns.nextLesson'),
+            width: SHARES_WIDE.nextLesson,
+            labelInList: true,
+          },
+        ]
+      : []),
+    { id: 'status', header: t('list.columns.status'), width: xl ? SHARES_WIDE.status : SHARES.status, inTitle: true },
+    { id: 'email', header: t('list.columns.email'), width: xl ? SHARES_WIDE.email : SHARES.email },
+    { id: 'phone', header: t('list.columns.phone'), width: xl ? SHARES_WIDE.phone : SHARES.phone },
   ]
   const rows: DataListRow<Column>[] = data.items.map((student: StudentRow) => ({
     id: student.id,
@@ -287,6 +299,12 @@ function ListBody({
             {student.fullName}
           </Link>{' '}
           <span className={styles.username}>@{student.username}</span>
+          {!nextColumn && student.nextLesson ? (
+            <span className={styles.username}>
+              {t('list.columns.nextLesson')}:{' '}
+              <NextLessonText row={student} locale={i18n.language} timeZone={timeZone} />
+            </span>
+          ) : null}
         </span>
       ),
       nextLesson: <NextLessonText row={student} locale={i18n.language} timeZone={timeZone} />,
