@@ -45,6 +45,23 @@ then the details (student link, time, duration, format, link with **Join** in a 
 attendance note, cancellation reason, the reschedule links both ways). Edit lesson and, at ≥ 768 px, Reschedule open in place;
 below 768 px Reschedule is a bottom `Sheet`. Cancel and Delete confirm in a `ConfirmDialog`.
 
+**Today as built (T-M3.4; FR-DASH-01 M3 part, m3-schedule-design §8):** `/tutor/today` (`features/lessons/routes/TodayPage.tsx`,
+its own lazy chunk, loaded like the shells since it is the tutor's start page; data `GET /tutor/dashboard/today`, key
+`['lessons','today']`, so every lessons write refreshes it). One column at every width: the `h1` greeting with the day in the account's
+zone ("Hôm nay, Thứ Hai 15/12", from the answer's `date`; the session zone's day while it loads; the document title stays "Hôm nay"),
+the summary line as the header's text ("{n} active students · {m} lessons today", non-breaking spaces in the counts; no tiles, no
+charts), the zone note when the account's zone is not the browser's, and the quick actions **Add student** (`/tutor/students/new`, F2)
+and **Schedule lesson** (primary, `/tutor/lessons/new`, F3) in the header (beside the greeting at ≥ 768 px, under the summary line
+below). Then **Today's lessons** (`h2`; every status but Rescheduled, by start) and **Upcoming** (`h2`; the next 7 days' scheduled
+lessons, an `h3` per day). A lesson row has the agenda's cells (time, never wrapping; student and topic breaking at spaces, the topic
+clamped to two lines; mode icon and status) and two links: **Join** (primary, only for a scheduled online lesson with a link, from 15
+minutes before the start to the end on the client clock, re-evaluated at each minute; a new tab, `rel="noopener noreferrer"`) and
+**Open** (`/tutor/lessons/:lid`); each link's name adds the lesson (time and student) for assistive technology. Below 768 px the
+cells stack and the links sit on the last line; at ≥ 768 px one line per lesson whose columns line up across the list (time, status
+and links as wide as their content, student and topic sharing the rest 32:35). States: a busy skeleton while loading, an
+`InlineAlert` with Try again on a failed load (focus to the `h1`), "No lessons today" (an `h3` empty state) and "No lessons in the
+next 7 days". Needs attention, Review queue, Recent work, Wrap up and New assignment are not rendered (M5/M7).
+
 **Settings as built (T-M2.6, T-M2.35; FR-SET-01, FR-SET-02):** `/tutor/settings` redirects to `/tutor/settings/workspace` (the first tab;
 tabs **Workspace**, **Account**). The layout (`app/routes/settings/SettingsLayout.tsx`) is the `h1` "Settings" over a tab list of the existing tabs: a
 horizontal `NavList` named "Settings sections" (router links, the current tab `aria-current="page"`), in a wrapper that scrolls sideways if it
