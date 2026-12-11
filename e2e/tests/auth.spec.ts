@@ -16,7 +16,7 @@ import {
 import { expectNoAxeViolations, expectNoHorizontalScroll } from '../support/checks'
 import { evidenceRecord, evidenceShot } from '../support/evidence'
 import { acceptStatus, expect, guardContext, test } from '../support/fixtures'
-import { openAccountSection } from '../support/shell'
+import { openAccountSection, quietToday } from '../support/shell'
 import { StepCounter } from '../support/steps'
 
 // T-M2.4 (auth UI) at the mandatory viewports. Destructive flows (forced change, voluntary change, logout, remember-me)
@@ -492,6 +492,7 @@ for (const [role, state, other, home, homeTitle] of [
     test('AC9: the shell header with the account controls; the password page in English is accessible', async ({
       page,
     }, testInfo) => {
+      await quietToday(page)
       await page.goto(home)
       await openAccountSection(page, role === 'TUTOR' ? 'tutor' : 'student')
       await expect(page.getByRole('button', { name: 'Đăng xuất' })).toBeVisible()

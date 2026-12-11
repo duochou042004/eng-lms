@@ -19,7 +19,7 @@ import {
 } from '../support/checks'
 import { evidenceRecord, evidenceShot } from '../support/evidence'
 import { accept, acceptStatus, answerPreferencesInPlace, expect, guardContext, test } from '../support/fixtures'
-import { accountOpener, accountPlace, openAccountSection, workspaceName, type ShellRole } from '../support/shell'
+import { accountOpener, accountPlace, openAccountSection, quietToday, workspaceName, type ShellRole } from '../support/shell'
 import { StepCounter } from '../support/steps'
 
 // T-M2.11 (app shells) at the mandatory viewports: nested routes and the 404 inside the shells (AC1), the tutor sidebar or
@@ -897,6 +897,7 @@ test.describe('T-M2.13: Log out gives feedback when it fails', () => {
       consoleGuard,
     )
     const other = await listeningTab(context)
+    await quietToday(page)
     await page.goto(HOME.tutor)
     await expect(h1(page, COPY.tutorHome)).toBeVisible()
     const dialog = await openAccountSection(page, 'tutor')
@@ -930,6 +931,7 @@ test.describe('T-M2.13: Log out gives feedback when it fails', () => {
       consoleGuard,
     )
     const other = await listeningTab(context)
+    await quietToday(page)
     await page.goto(HOME.tutor)
     await expect(h1(page, COPY.tutorHome)).toBeVisible()
     await page.route('**/api/v1/auth/logout', (route) =>
@@ -1522,6 +1524,7 @@ test.describe('T-M2.31: the account overlays scroll the logout alert into place'
       consoleGuard,
     )
     await failLogout(page)
+    await quietToday(page)
     await page.goto(HOME.tutor)
     await expect(h1(page, COPY.tutorHome)).toBeVisible()
     await scrollPageToEnd(page)

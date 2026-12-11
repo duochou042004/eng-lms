@@ -42,3 +42,15 @@ export async function workspaceName(page: Page): Promise<string> {
   expect(meta.status).toBe(200)
   return meta.body.displayName
 }
+
+/**
+ * A fixed, empty Today answer (T-M3.4): shell specs that land on `/tutor/today` check the shell, not Today, whose real day
+ * the parallel specs keep changing; a live answer there closed the tutor's account popover mid-test at 1280 px in full runs.
+ */
+export async function quietToday(page: Page) {
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date())
+  const summary = { activeStudents: 0, lessonsToday: 0 }
+  await page.route('**/api/v1/tutor/dashboard/today', (route) =>
+    route.fulfill({ json: { date, timeZone: 'Asia/Ho_Chi_Minh', summary, todayLessons: [], upcoming: [] } }),
+  )
+}
