@@ -1,4 +1,4 @@
-# T-M3.7: Student Lessons pages and Home "Next lesson" (T-M2.39 (b), (e))
+# T-M3.7: Student Lessons pages and Home "Next lesson" (T-M2.39 (b))
 
 | Field | Value |
 |---|---|
@@ -9,7 +9,7 @@
 | Depends on | T-M3.5 (merged; cluster order), hence T-M3.1 (student lessons API), T-M3.2 (note fixtures for the privacy check), T-M3.3 (`lib/time`, Join window) |
 | Estimate | 1 agent-day |
 | Risk tier | **M**: UI over existing student endpoints (no new endpoint; the API isolates private data, T-M3.1/T-M3.2) → one combined QA+UX reviewer whose brief includes "no note text, cancel reason or attendance note on any student page" |
-| Trace | SPEC §22, §41, §47; FR-LES-07, FR-DASH-03 (M3 part); IA §3; DEC-206 (T-M2.39 (b), (e)), DEC-211 |
+| Trace | SPEC §22, §41, §47; FR-LES-07, FR-DASH-03 (M3 part); IA §3; DEC-206 (T-M2.39 (b)), DEC-211; T-M2.39 (e) done in T-M3.4 (DEC-219) |
 
 ## Goal
 The student sees their upcoming lessons, their history and their next lesson on Home, with Join in the window.
@@ -22,8 +22,8 @@ The student sees their upcoming lessons, their history and their next lesson on 
      `/student/home` stays M5 (design §1).
   3. `web/src/test/server.ts` gains a default handler for `GET /student/lessons` (empty upcoming, empty history page), so unit tests that
      render `/student/home` under `onUnhandledRequest: 'error'` keep passing.
-  4. **T-M2.39 (b)** (QA-1): student Home content held to the 40 rem column at ≥ 768 px; **T-M2.39 (e)**: `student-home-account.spec.ts:256`
-     waits for the page to see itself offline before the click (L-05).
+  4. **T-M2.39 (b)** (QA-1): student Home content held to the 40 rem column at ≥ 768 px. (T-M2.39 (e) was done in T-M3.4, `b116f8c`,
+     DEC-219: the spec accepts only the stale `/meta` line; a recurrence is a new backlog row.)
 - Out of scope (explicit): any backend change (OQ to the LC); materials and homework on lessons (M4/M5); the Home composition endpoint (M5);
   the tutor workspace (T-M3.5).
 
@@ -55,7 +55,7 @@ opens a URL). 3. Mandatory setup? None. 4. Weekly use? Every lesson. 5. Hard-cod
 - AC2 (privacy): an E2E plants a note body, a cancel reason and an attendance note on the student's lessons and checks none appears on any
   student page.
 - AC3 (FR-DASH-03, T-M2.39 (b)): Home shows the Next lesson card (or its empty line), and its content stays within 40 rem at ≥ 768 px.
-- AC4 (T-M2.39 (e)): the offline test waits for the offline state before acting and passes ×20 locally (QA ×20, DEC-131 (7)).
+- AC4: done in T-M3.4 (`b116f8c`, DEC-219; T-M2.39 (e)); nothing to build here.
 - AC5: axe, overflow and mid-word-break checks at 360/768/1280 on every new view; keyboard-only reach of every action.
 - AC6: `./scripts/gate.sh` green once on the final head and CI green; existing assertions kept (the changes of Design notes listed).
 - A new check that finds a real defect outside this packet's allowed change: OQ at once; `test.fail` only until the LC rules (before G3; L-10).

@@ -29,9 +29,9 @@ horizontal scroll · raw colours or spacing · emoji as icons · modals for long
 - [ ] `expectFocusNotLost` after every action that removes or disables the focused element.
 - [ ] Async state is read through polling assertions (`expect.poll`, `toHave*`), never a single `evaluate`; each new check seen failing (coding-agent-rules §4).
 - [ ] vi buttons carry the verb ("Bỏ thay đổi", not "Bỏ"); heading levels never invert; counters use non-breaking spaces ("1 / 133").
-- [ ] Each changed screen and state is checked (axe, overflow, mid-word breaks) and captured in **vi and en**, named `<screen>-<state>-vi.png` / `-en.png` (PO, DEC-218).
+- [ ] Vi and en (PO): each changed screen and state checked (axe, overflow, mid-word breaks) and captured in vi and en, `<screen>-<state>-vi.png` / `-en.png` (DEC-218).
 - [ ] Docs named in the packet are in sync (responsive-standards, design-system, api-catalog).
 
 ## Before the PR
-Screenshots at 360×740, 768×1024 and 1280×800 (each changed screen × main states × vi and en, `-vi`/`-en` suffixes, DEC-218) → `evidence/<task>/impl/` (local, git-ignored) · axe clean · keyboard
+Screenshots at 360×740, 768×1024 and 1280×800 (each changed screen and state checked (axe, overflow, mid-word breaks) and captured in vi and en, `<screen>-<state>-vi.png` / `-en.png` (DEC-218)) → `evidence/<task>/impl/` (local, git-ignored) · axe clean · keyboard
 pass notes · step counter for the affected flows · `./scripts/gate.sh` green once on the final head.

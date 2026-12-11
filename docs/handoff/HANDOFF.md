@@ -11,7 +11,7 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
   (`web/src/features/lessons/routes/TodayPage.tsx`), with T-M3.8 as AC8–AC10 (DEC-217). G3 tier H: SEC APPROVED, QA+UX PASS WITH MINOR /
   APPROVED; UX-1, UX-2 (S3) fixed by the LC as AC11. Final gate PASS on `d416e28` (2195 s); CI 7/7 on `195ec34`.
 - **PO back in the chat (2026-12-11): the DEC-215 delegation has ended.** Rulings the LC would ask about go to the PO again.
-- **PO ruling DEC-218: every changed screen and state is checked and captured in vi AND en, named `<screen>-<state>-vi.png` / `-en.png`.**
+- **PO ruling DEC-218: each changed screen and state checked (axe, overflow, mid-word breaks) and captured in vi and en, `<screen>-<state>-vi.png` / `-en.png`.**
   T-M3.3's specs and T-M3.4's first specs captured vi only, unsuffixed: a slip by the LC (briefs, reviews). Today fixed (`today.spec.ts`
   "English UI"); the T-M3.3 screens are T-M3.9 (d); the rule is in the `frontend-standards` self-check and the packet template. **Put it in
   every FE brief and every QA/UX brief.**
@@ -65,8 +65,8 @@ Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo,
 - **A changed `e2e/support/*.ts` repeats every importing spec ×3** in the gate (21 specs, 1797 tests, ~25 min for `shell.ts`).
 - **Picker data in big E2E worlds** (T-M3.3): the full suite creates hundreds of students; a picker that reads one page misses new ones
   (the implementer's first gate failed on it; QA-1 S2 for real tutors). The lesson pickers read every page (`useStudentOptions`).
-- **The known E2E flake T-M2.39 (e)** (`student-home-account.spec.ts:256`, offline Home, `ERR_INTERNET_DISCONNECTED [/api/v1/meta]`) can fail a
-  local gate's `e2e` step (T-M3.2, tablet): resume with `./scripts/gate.sh --from e2e` on the same head; the fix lands with T-M3.7.
+- **The E2E flake T-M2.39 (e)** (`student-home-account.spec.ts:256`, offline Home, `ERR_INTERNET_DISCONNECTED [/api/v1/meta]`) is fixed
+  in `b116f8c` (T-M3.4; it failed CI twice on PR #284); if it recurs, file a new row.
 - **SEC verdict tokens are `APPROVED` / `CHANGES REQUESTED`**, not PASS (merge-gate `positive()`; L-14): copy tokens from `.claude/agents/<role>.md`.
 - **Reviewer records go on the records `docs/` branch** (`evidence/<task>/review/*`); `feature/` may not hold them and `qa/` takes only `qa/**`
   and `evidence/*/qa/**` (path ownership; T-M2.7 CI failed once on this).
