@@ -142,7 +142,9 @@ three properties → 422 `REQUIRED` on `displayName`. Every problem is reported 
 | links | the linked lesson or student activity belongs to the note's student |
 
 As built (T-M3.2, rules unchanged): `body` is trimmed, then 1–10,000 code points (also `ck_teacher_note__body`); missing, `null` or blank →
-`REQUIRED`, longer → `TOO_LONG`, a C0 control other than tab/LF/CR → `INVALID_FORMAT`; stored as plain text (the web renders the subset). On
+`REQUIRED`, longer → `TOO_LONG`, a C0 control other than tab/LF/CR → `INVALID_FORMAT`; stored as plain text (the web renders the subset).
+**Blank (T-M3.4 AC10):** a body with no code point left after removing whitespace, `\p{Z}` and `\p{Cf}` (e.g. only U+00A0, U+200B, U+3000,
+U+FEFF or U+200D) → `REQUIRED`, the stored body unchanged; tab, LF, CR and U+200D beside other text stay valid and are stored as sent. On
 `POST /tutor/lessons` the same rules apply to `note` (field `note`; blank or absent = no note). `PATCH /tutor/notes/{id}`: `version` per
 "Common"; `body` or `pinned` absent or `null` = unchanged (the body cannot be cleared); `pinned` defaults to `false` on create. The list's
 `link` is `all` (default), `lesson` or `none` (else `INVALID_VALUE`); `page` ≥ 0, `size` 1–100 (default 20). The lesson link is set only by

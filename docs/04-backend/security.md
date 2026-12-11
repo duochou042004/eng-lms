@@ -188,6 +188,12 @@ The **authz matrix test** enumerates `RequestMappingHandlerMapping`. For each ha
   exact request path a response echoes (a Problem's `instance` names the sample resource the caller sent) before matching. `{lid}` stays
   link-free (its delete sample is 204). Mutation shown in T-M3.2's summary: a `note` field on `StudentLessonResponse` turns the scan red on
   both `GET /student/lessons` entries (`SECRET-NOTE-A-HISTORY` / `-UPCOMING` and the note IDs).
+- **Dashboard (as built, T-M3.4; m3-schedule-design §8):** one tutor handler, `GET /tutor/dashboard/today`
+  (`dashboard.internal.web.tutor.TutorDashboardController`, `@Audience(TUTOR)`): anonymous 401, tutor 200, student A and must-change 403,
+  B-on-A n/a (no path variable: the tutor's own day, the user ID from the principal's name). No student handler; the response holds no private
+  field (the `LessonRow` fields: no `cancelReason`, `attendanceNote`, note or plan). T-M3.4 AC8 (`lessons`, tutor only): `addNote` reads the
+  lesson `FOR SHARE` and the lesson delete `FOR UPDATE` before its link checks, so a note racing a delete is either refused (404) or blocks
+  the delete (409 `IN_USE`), never a 500 or an unlinked note; AC9: `NotesApi.latestExcerpts` is student-scoped.
 - **Rule 3 and scan extensions (DEC-097 (4), T-M2.9):** ArchUnit rule 3 also checks `@RequestHeader`, `@CookieValue` and `@MatrixVariable` names and the
   fields of `@RequestBody`/`@RequestPart`/`@ModelAttribute` (and unannotated) parameter types, `@JsonProperty`/`@JsonAlias` names included, nested,
   through arrays, collections, `Optional`, `Map` values and type arguments, `@Valid` parameters included, and the name `sid` (test-strategy §4). Rule 4 stays non-transitive. The isolation scan also matches B's UUIDs
