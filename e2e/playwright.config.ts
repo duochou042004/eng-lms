@@ -1,4 +1,9 @@
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
+
+// Guard (B) (T-M3.11): where evidenceShot records the shot names of this run; set once in the runner, inherited by the workers.
+process.env.ENGLMS_SHOT_LOG ??= join(tmpdir(), `englms-shots-${process.pid}-${Date.now()}.tsv`)
 
 /** Reference viewports (responsive-standards §2, NFR-RESP-01). PRs run the mandatory three (`pnpm test:pr`). */
 export const VIEWPORTS = {
@@ -16,6 +21,8 @@ export default defineConfig({
   testDir: './tests',
   // Signs in as the E2E tutor and stores the tutor and student sessions (T-M2.4; support/auth.ts).
   globalSetup: './support/global-setup.ts',
+  // Guard (B), the -vi/-en pair check over the shot names of this run (T-M3.11, support/evidence.ts).
+  globalTeardown: './support/global-teardown.ts',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   // Flaky policy (test-strategy §3): never silently retried.

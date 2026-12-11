@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { apiCall, TUTOR_STATE } from '../support/auth'
 import {
   expectFocusNotLost,
@@ -13,6 +13,7 @@ import {
   apiLesson,
   at,
   dayHeading,
+  dayHeadingEn,
   getLesson,
   lessonStudent,
   pickStudent,
@@ -77,7 +78,7 @@ test.describe('F3: schedule a lesson', () => {
       await expect(page.getByRole('radio', { name: '45 phút' })).toBeChecked()
     })
     await expectSettledAccessible(page)
-    await shot(page, testInfo, 'new-defaults')
+    await shot(page, testInfo, 'new-defaults-vi')
     await steps.step('Schedule', async () => {
       await submit(page).click()
       await expect(page).toHaveURL(/\/tutor\/lessons\/[0-9a-f-]{36}$/)
@@ -110,7 +111,7 @@ test.describe('F3: schedule a lesson', () => {
       await steps.step('Time', () => field.time(page).fill('09:00'))
       await steps.step('Private note', () => field.note(page).fill('Ôn lại thì hiện tại hoàn thành.'))
       await expectSettledAccessible(page)
-      await shot(page, testInfo, 'new-filled')
+      await shot(page, testInfo, 'new-filled-vi')
       await steps.step('Schedule', async () => {
         await submit(page).click()
         await expect(page).toHaveURL(/\/tutor\/lessons\/[0-9a-f-]{36}$/)
@@ -141,7 +142,7 @@ test.describe('F3: schedule a lesson', () => {
       'Nhập link bắt đầu bằng http:// hoặc https://.',
     ])
     await expectSettledAccessible(page)
-    await shot(page, testInfo, 'new-errors')
+    await shot(page, testInfo, 'new-errors-vi')
     await summary.getByRole('link').first().click()
     await expect(field.student(page)).toBeFocused()
   })
@@ -167,7 +168,7 @@ test('AC4: an overlap shows the warning; Change time returns to the time; Schedu
   await page.keyboard.press('Tab')
   await expect(warning.getByRole('button', { name: 'Vẫn lên lịch' })).toBeFocused()
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'overlap-warning')
+  await shot(page, testInfo, 'overlap-warning-vi')
 
   await warning.getByRole('button', { name: 'Đổi giờ' }).click()
   await expect(field.time(page)).toBeFocused()
@@ -212,7 +213,7 @@ test('AC5, AC6: the detail; Join; complete, reopen, absent, cancel (confirmed), 
   await expect(action(page, 'Mở lại')).toHaveCount(0)
   await expectNoMidWordBreak(h1(page, title))
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'detail-scheduled')
+  await shot(page, testInfo, 'detail-scheduled-vi')
 
   // Complete: its pending state, then the heading keeps focus; Reopen is offered until the window ends.
   let release: () => void = () => undefined
@@ -231,7 +232,7 @@ test('AC5, AC6: the detail; Join; complete, reopen, absent, cancel (confirmed), 
   await expect(action(page, 'Mở lại')).toBeVisible()
   await expect(main).toContainText('Có thể mở lại đến')
   for (const name of ['Hoàn thành', 'Vắng mặt', 'Dời lịch', 'Hủy buổi', 'Xóa']) await expect(action(page, name)).toHaveCount(0)
-  await shot(page, testInfo, 'detail-completed')
+  await shot(page, testInfo, 'detail-completed-vi')
   await action(page, 'Mở lại').click()
   await expect(badge(page)).toHaveText('Đã lên lịch')
   await expect(h1(page, title)).toBeFocused()
@@ -246,7 +247,7 @@ test('AC5, AC6: the detail; Join; complete, reopen, absent, cancel (confirmed), 
   const dialog = page.getByRole('alertdialog', { name: `Hủy buổi học lúc 09:00, ${dayHeading(d)}?` })
   await expect(dialog.getByRole('button', { name: 'Giữ buổi học' })).toBeFocused()
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'detail-cancel-dialog')
+  await shot(page, testInfo, 'detail-cancel-dialog-vi')
   await dialog.getByRole('button', { name: 'Giữ buổi học' }).click()
   await expect(action(page, 'Hủy buổi')).toBeFocused()
   await action(page, 'Hủy buổi').click()
@@ -264,7 +265,7 @@ test('AC5, AC6: the detail; Join; complete, reopen, absent, cancel (confirmed), 
   const edit = page.getByRole('form', { name: 'Sửa buổi học' })
   await expect(edit).toBeVisible()
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'detail-edit')
+  await shot(page, testInfo, 'detail-edit-vi')
   await edit.getByRole('textbox', { name: 'Chủ đề' }).fill('Luyện nghe')
   await edit.getByRole('textbox', { name: 'Ghi chú điểm danh' }).fill('Đến muộn 5 phút')
   await edit.getByRole('button', { name: 'Lưu' }).click()
@@ -278,7 +279,7 @@ test('AC5, AC6: the detail; Join; complete, reopen, absent, cancel (confirmed), 
   const form = page.getByRole('form', { name: 'Dời lịch buổi học' })
   if (!wide(page)) await expect(page.getByRole('dialog', { name: 'Dời lịch buổi học' })).toBeVisible()
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'detail-reschedule')
+  await shot(page, testInfo, 'detail-reschedule-vi')
   // The same day, later (another run's lessons sit on the neighbouring days: support/lessons.ts `slotDay`).
   await form.getByLabel('Giờ bắt đầu (bắt buộc)').fill('15:00')
   await form.getByRole('button', { name: 'Dời lịch', exact: true }).click()
@@ -305,7 +306,7 @@ test('AC6: delete (only when deletable, confirmed) goes to the schedule; a stale
   await action(page, 'Xóa').click()
   const dialog = page.getByRole('alertdialog', { name: `Xóa buổi học lúc 08:00, ${dayHeading(d)}?` })
   await expect(dialog).toContainText('không thể khôi phục')
-  await shot(page, testInfo, 'detail-delete-dialog')
+  await shot(page, testInfo, 'detail-delete-dialog-vi')
   await dialog.getByRole('button', { name: 'Xóa buổi học' }).click()
   await expect(page).toHaveURL(new RegExp(`/tutor/schedule\\?date=${d}$`))
   await expect(h1(page, 'Lịch dạy')).toBeFocused()
@@ -325,7 +326,7 @@ test('AC6: delete (only when deletable, confirmed) goes to the schedule; a stale
   const conflict = page.getByRole('alertdialog', { name: 'Đã có thay đổi ở nơi khác' })
   await expect(conflict).toBeVisible()
   await expectSettledAccessible(page)
-  await shot(page, testInfo, 'detail-conflict')
+  await shot(page, testInfo, 'detail-conflict-vi')
   await conflict.getByRole('button', { name: 'Giữ thay đổi của tôi' }).click()
   await expect(conflict).toHaveCount(0)
   await expectFocusNotLost(page)
@@ -417,4 +418,158 @@ test('AC8 (T-M2.39 (d)): after the tutor shell chunk fails, the start-page link 
   await expect(page).toHaveURL(/\/tutor\/today$/)
   await expectNoHorizontalScroll(page)
   accept(consoleGuard, (e) => /ERR_FAILED|TutorShell/.test(e))
+})
+
+// T-M3.11 (DEC-218, DEC-220): each captured state again in English, with the same checks (today.spec.ts "English UI").
+test.describe('English UI', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+  })
+  const en = {
+    student: (page: Page) => page.getByRole('combobox', { name: 'Student (required)' }),
+    date: (page: Page) => page.getByLabel('Date (required)'),
+    time: (page: Page) => page.getByLabel('Start time (required)'),
+    duration: (page: Page) => page.getByRole('textbox', { name: 'Duration in minutes (required)' }),
+    link: (page: Page) => page.getByRole('textbox', { name: 'Meeting link' }),
+    note: (page: Page) => page.getByRole('textbox', { name: 'Private note' }),
+    submit: (page: Page) => page.getByRole('button', { name: 'Schedule', exact: true }),
+    badge: (page: Page) => page.getByRole('main').locator('header').getByText(/^(Scheduled|Completed|Absent|Cancelled|Rescheduled)$/),
+  }
+  const target = async (control: Locator) =>
+    expect((await control.boundingBox())!.height, 'a 44 px target').toBeGreaterThanOrEqual(44)
+
+  test('the new-lesson form in English: defaults, filled, errors', async ({ page }, testInfo) => {
+    const student = await lessonStudent(page, 'F3 en')
+    const d = slotDay(testInfo, 11)
+    await page.goto(`/tutor/lessons/new?student=${student.id}`)
+    await expect(h1(page, 'Schedule a lesson')).toBeVisible()
+    await expect(en.student(page)).toHaveValue(student.fullName)
+    await expect(page.getByRole('radiogroup', { name: 'Common durations' })).toBeVisible()
+    await expectNoMidWordBreak(page.getByText('Only you see it; the student never does.'))
+    await target(en.submit(page))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'new-defaults-en')
+    await en.date(page).fill(d)
+    await en.time(page).fill('09:00')
+    await en.note(page).fill('Review the present perfect.')
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'new-filled-en')
+
+    await page.goto('/tutor/lessons/new')
+    await expect(h1(page, 'Schedule a lesson')).toBeVisible()
+    await en.date(page).fill('')
+    await en.duration(page).fill('4')
+    await en.link(page).fill('javascript:alert(1)')
+    await en.submit(page).click()
+    const summary = page.getByRole('alert').filter({ hasText: "The lesson wasn't saved" })
+    await expect(summary).toBeFocused()
+    await expect(summary.getByRole('link')).toHaveText([
+      'This field is required.',
+      'This field is required.',
+      'Enter 5 to 600 minutes.',
+      'Enter a link that starts with http:// or https://.',
+    ])
+    for (const link of await summary.getByRole('link').all()) await expectNoMidWordBreak(link)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'new-errors-en')
+  })
+
+  test('the overlap warning in English', async ({ page, consoleGuard }, testInfo) => {
+    const other = await lessonStudent(page, 'Overlap other en')
+    const student = await lessonStudent(page, 'Overlap en')
+    const d = slotDay(testInfo, 12)
+    await apiLesson(page, { studentId: other.id, startsAt: at(d, '10:00') })
+    await page.goto(`/tutor/lessons/new?student=${student.id}`)
+    await expect(en.student(page)).toHaveValue(student.fullName)
+    await en.date(page).fill(d)
+    await en.time(page).fill('10:30')
+    await en.submit(page).click()
+    const warning = page.getByRole('alert').filter({ hasText: 'This time overlaps another lesson' })
+    await expect(warning).toContainText(`10:00–11:00, ${dayHeadingEn(d)} · ${other.fullName}`)
+    await expect(warning.locator('..')).toBeFocused()
+    for (const name of ['Schedule anyway', 'Change time']) await target(warning.getByRole('button', { name }))
+    await expectNoMidWordBreak(warning.getByText('This time overlaps another lesson'))
+    await expectNoMidWordBreak(warning.getByText('Lessons already scheduled at this time:'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'overlap-warning-en')
+    acceptStatus(consoleGuard, 409, '/api/v1/tutor/lessons')
+  })
+
+  test('the detail in English: scheduled, completed, the cancel dialog, edit, reschedule', async ({ page }, testInfo) => {
+    const student = await lessonStudent(page, 'Detail en')
+    const d = slotDay(testInfo, 13)
+    const title = 'Review the past perfect and write a paragraph about a memorable trip with the family'
+    const lesson = await apiLesson(page, { studentId: student.id, startsAt: at(d, '09:00'), title, meetingUrl: 'https://meet.example.com/en' })
+    await page.goto(`/tutor/lessons/${lesson.id}`)
+    await expect(h1(page, title)).toBeVisible()
+    const main = page.getByRole('main')
+    await expect(main).toContainText(`09:00–10:00, ${dayHeadingEn(d, true)}`)
+    await expect(main).toContainText('60 minutes')
+    await expect(main.getByRole('link', { name: 'Join (opens in a new tab)' })).toBeVisible()
+    for (const name of ['Complete', 'Mark absent', 'Reschedule', 'Edit lesson', 'Cancel lesson', 'Delete'])
+      await target(action(page, name))
+    await expectNoMidWordBreak(h1(page, title))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'detail-scheduled-en')
+
+    await action(page, 'Complete').click()
+    await expect(toastRegion(page).getByText('Marked as completed')).toBeVisible()
+    await expect(en.badge(page)).toHaveText('Completed')
+    await expect(main).toContainText('You can reopen it until')
+    await target(action(page, 'Reopen'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'detail-completed-en')
+    await action(page, 'Reopen').click()
+    await expect(en.badge(page)).toHaveText('Scheduled')
+
+    await action(page, 'Cancel lesson').click()
+    const dialog = page.getByRole('alertdialog', { name: `Cancel the lesson at 09:00, ${dayHeadingEn(d)}?` })
+    await expect(dialog.getByRole('button', { name: 'Keep the lesson' })).toBeFocused()
+    for (const name of ['Keep the lesson', 'Cancel lesson']) await target(dialog.getByRole('button', { name }))
+    await expectNoMidWordBreak(dialog.getByText('The student will see it as cancelled.', { exact: false }))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'detail-cancel-dialog-en')
+    await dialog.getByRole('button', { name: 'Keep the lesson' }).click()
+    await expect(action(page, 'Cancel lesson')).toBeFocused()
+
+    await action(page, 'Edit lesson').click()
+    const edit = page.getByRole('form', { name: 'Edit the lesson' })
+    await expect(edit.getByRole('textbox', { name: 'Attendance note' })).toBeVisible()
+    for (const name of ['Save', 'Cancel editing']) await target(edit.getByRole('button', { name }))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'detail-edit-en')
+    await edit.getByRole('button', { name: 'Cancel editing' }).click()
+    await expect(edit).toHaveCount(0)
+
+    await action(page, 'Reschedule').click()
+    const form = page.getByRole('form', { name: 'Reschedule the lesson' })
+    if (!wide(page)) await expect(page.getByRole('dialog', { name: 'Reschedule the lesson' })).toBeVisible()
+    await expect(form.getByLabel('Start time (required)')).toBeVisible()
+    await target(form.getByRole('button', { name: 'Reschedule', exact: true }))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'detail-reschedule-en')
+  })
+
+  test('the delete dialog and the stale-version dialog in English', async ({ page, consoleGuard }, testInfo) => {
+    const student = await lessonStudent(page, 'Delete en')
+    const d = slotDay(testInfo, 14)
+    const doomed = await apiLesson(page, { studentId: student.id, startsAt: at(d, '08:00') })
+    await page.goto(`/tutor/lessons/${doomed.id}`)
+    await action(page, 'Delete').click()
+    const dialog = page.getByRole('alertdialog', { name: `Delete the lesson at 08:00, ${dayHeadingEn(d)}?` })
+    await expect(dialog).toContainText("This can't be undone.")
+    for (const name of ['Keep the lesson', 'Delete lesson']) await target(dialog.getByRole('button', { name }))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'detail-delete-dialog-en')
+    await dialog.getByRole('button', { name: 'Keep the lesson' }).click()
+
+    expect((await apiCall(page, 'PATCH', `/api/v1/tutor/lessons/${doomed.id}`, { version: 0, title: 'Changed in another tab' })).status).toBe(200)
+    await action(page, 'Complete').click()
+    const conflict = page.getByRole('alertdialog', { name: 'Changed elsewhere' })
+    await expect(conflict).toContainText('This lesson was just changed in another tab or window.')
+    for (const name of ['Reload', 'Keep my changes']) await target(conflict.getByRole('button', { name }))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 'detail-conflict-en')
+    acceptStatus(consoleGuard, 409, `/api/v1/tutor/lessons/${doomed.id}/complete`)
+  })
 })

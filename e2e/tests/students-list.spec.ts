@@ -659,7 +659,7 @@ test.describe('Students table with realistic data (AC12 (t))', () => {
             await lineCount(page.getByRole('cell', { name: '+84 (90) 123-4567', exact: true })),
             `${label}: +84 (90) 123-4567`,
           ).toBe(1)
-        await shot(page, testInfo, `list-realistic-${lang}-${width}`)
+        await shot(page, testInfo, `list-realistic-${width}-${lang}`)
       }
     }
     await page.evaluate(() => localStorage.setItem('englms.locale', 'vi'))

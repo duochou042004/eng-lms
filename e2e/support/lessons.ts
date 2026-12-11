@@ -88,6 +88,13 @@ export function dayHeading(date: string, withYear = false) {
   return withYear ? `${head}/${date.slice(0, 4)}` : head
 }
 
+/** "Monday 15 Dec" (the en day heading of lib/time; T-M3.11). */
+export function dayHeadingEn(date: string, withYear = false) {
+  const at = new Date(`${date}T12:00:00Z`)
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat('en', { ...options, timeZone: 'UTC' }).format(at)
+  return `${part({ weekday: 'long' })} ${Number(date.slice(8))} ${part({ month: 'short' })}${withYear ? ` ${date.slice(0, 4)}` : ''}`
+}
+
 /** Presses Tab until `target` has focus (at most `max` presses): a keyboard-only path to it. */
 export async function tabTo(page: Page, target: Locator, max = 40) {
   for (let i = 0; i < max; i++) {
