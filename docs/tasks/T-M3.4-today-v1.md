@@ -77,6 +77,10 @@ session start. 5. Hard-coded semantics? None.
   test where a note row of another student on the same lesson ID set is not returned.
 - AC10 (T-M3.8 (c), QA-1): a note body that is empty after removing `\p{Z}` and `\p{Cf}` (e.g. only U+00A0 or U+200B) → 422 `REQUIRED`,
   the stored body unchanged; tab, LF, CR and U+200D inside text stay valid; the rule worded in `docs/04-backend/validation-rules.md` "notes".
+- AC11 (G3 fixes, DEC-088, DEC-218): (a) QA UX-1: at ≥ 768 px the actions column is as wide as its widest button (Join wraps
+  above Open), so rows without Join keep no gap and the student and topic keep their width; (b) QA UX-2: a focused Join stays until
+  it loses focus when its window ends (UI rules: focus never drops to the page); (c) PO 2026-12-11: the page is checked (axe,
+  overflow, mid-word breaks, no cell spill, 44 px targets) and captured in **en** as well as vi (`today.spec.ts` "English UI").
 - A new check that finds a real defect outside this packet's allowed change: OQ at once; `test.fail` only until the LC rules (before G3; L-10).
 
 ## Test plan
