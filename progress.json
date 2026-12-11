@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T13:38:31Z",
-  "updatedBy": "lead-coordinator (T-M3.11 G3 passed, LC fixes QA-1, QA-2)",
+  "updatedAt": "2026-12-11T14:05:28Z",
+  "updatedBy": "lead-coordinator (T-M3.11 records)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -30,25 +30,6 @@
     "exitCriteria": "FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted; Today v1 shows the schedule; a student sees only their own lessons (docs/01-product/roadmap.md)."
   },
   "currentTask": {
-    "id": "T-M3.11",
-    "title": "English UI checks for every screen, and a guard so vi-only evidence fails the run",
-    "status": "awaiting_approval",
-    "ownerRole": "FE",
-    "branch": "feature/T-M3.11-en-evidence",
-    "packet": "docs/tasks/T-M3.11-en-evidence-and-guard.md",
-    "pr": "287",
-    "lastCommit": "a10b6b6",
-    "startedAt": "2026-12-11T11:47:34Z",
-    "nextSteps": [
-      "FIRST in the next session (PO, DEC-220): FE implementer on feature/T-M3.11-en-evidence; brief it with the packet's inventory and the today.spec.ts English UI pattern",
-      "G3 tier M: one combined QA+UX reviewer reviewing in vi AND en; one gate on the final head; merge-gate; one records PR (DEC-213); then T-M3.5"
-    ],
-    "trace": [
-      "DEC-218",
-      "DEC-220"
-    ]
-  },
-  "nextTask": {
     "id": "T-M3.5",
     "title": "Workspace Overview, Lessons and Notes tabs, notes UI, students-list next lesson",
     "status": "ready",
@@ -59,11 +40,31 @@
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "After T-M3.11 merges (DEC-220): FE implementer, tier H (renderer); T-M3.9 (a)–(c) may batch in; vi + en evidence per DEC-218 (now enforced by the T-M3.11 guards)"
+      "FE implementer per the packet, tier H (the Markdown renderer → SEC + one combined QA+UX reviewer); T-M3.9 (c) is Scope 5 / AC9 (DEC-221)",
+      "Every changed screen checked and captured in vi and en (DEC-218; the T-M3.11 guards fail a run otherwise); gate once on the final head; merge-gate; one records PR (DEC-213)"
     ],
     "trace": [
       "DEC-211",
       "DEC-218",
+      "DEC-219",
+      "DEC-221"
+    ]
+  },
+  "nextTask": {
+    "id": "T-M3.7",
+    "title": "Student Lessons pages and the Home Next lesson card",
+    "status": "draft",
+    "ownerRole": "FE",
+    "branch": null,
+    "packet": "docs/tasks/T-M3.7-student-lessons.md",
+    "pr": null,
+    "lastCommit": null,
+    "startedAt": null,
+    "nextSteps": [
+      "Ready when T-M3.5 merges (DEC-211 (1))"
+    ],
+    "trace": [
+      "DEC-211",
       "DEC-219"
     ]
   },
@@ -539,6 +540,14 @@
       "mergeCommit": "c08e19b",
       "evidence": "evidence/T-M3.4/summary.md",
       "note": "PR #284 via merge-gate (head 195ec34, CI 7/7 (checks: 5 full, 0 fast-path)); final gate PASS on d416e28 (13 steps, 2195 s); G3 tier H: SEC APPROVED, combined QA+UX PASS WITH MINOR / APPROVED (UX-1, UX-2 S3 fixed by the LC, AC11); vi + en evidence (DEC-218); T-M2.39 (e) fix moved here; S4s to T-M3.10; DEC-219"
+    },
+    {
+      "id": "T-M3.11",
+      "title": "English UI checks for every screen, and a guard so vi-only evidence fails the run",
+      "completedAt": "2026-12-11T14:05:28Z",
+      "mergeCommit": "db80587",
+      "evidence": "evidence/T-M3.11/summary.md",
+      "note": "PR #287 via merge-gate (head 522d317, CI 7/7 (checks: 5 full, 0 fast-path)); gate PASS on 56c7f9c (13 steps, 2124 s); G3 tier M: combined QA+UX PASS WITH MINOR / APPROVED (QA-1 S3, QA-2, QA-5 fixed by the LC); guards (A) name suffix, (B) per-run pair check; 984 shots paired; no en-only defect; QA-3, QA-4 → T-M3.10; T-M3.9 (c) → T-M3.5; DEC-221"
     }
   ],
   "tests": {

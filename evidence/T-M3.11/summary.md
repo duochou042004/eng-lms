@@ -6,7 +6,8 @@ this packet instead of splitting it, because a split would have needed exemption
 Recorded by the LC from the agents' reports (L-07). PR #287.
 
 Commits: `1148fbb` (LC: start), `191b245` (guards, Part 1), `25e40d3`, `df87e0d`, `9809625`, `985c3b3` (Part 2 by spec), `94a0a49` (WIP log),
-`56c7f9c` (shells en states, `/dev/ui` exemptions, pair check green), `a10b6b6` (gate log), then the LC's status commit.
+`56c7f9c` (shells en states, `/dev/ui` exemptions, pair check green), `a10b6b6` (gate log), `df50901` (LC: in review, summary), `522d317` (LC: G3 fixes QA-1, QA-2; summary, status). Merged as `db80587` via merge-gate
+(PR #287, head `522d317`, CI 7/7, checks: 5 full, 0 fast-path); DEC-221.
 
 ## AC → proof
 
