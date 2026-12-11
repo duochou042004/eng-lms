@@ -302,3 +302,12 @@ test.describe('expectOneLanguage', () => {
     await expect(expectOneLanguage(page, 'vi')).rejects.toThrow(/document language/)
   })
 })
+
+test('expectOneLanguage: a number placeholder matches digits only (user data that starts like "Mục {{number}}" passes)', async ({
+  page,
+}) => {
+  await fixture(page, '<p>Mục tiêu điểm số cho kỳ kiểm tra</p>')
+  await expectOneLanguage(page, 'en')
+  await fixture(page, '<p>Mục 2</p>')
+  await expect(expectOneLanguage(page, 'en')).rejects.toThrow(/fieldLegend/)
+})

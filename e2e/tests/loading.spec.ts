@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { ANONYMOUS, STUDENT_STATE, TUTOR_STATE } from '../support/auth'
+import { expectSettledAccessible } from '../support/checks'
 import { evidenceRecord, evidenceShot } from '../support/evidence'
 import { expect, test } from '../support/fixtures'
 import { accountPlace } from '../support/shell'
@@ -168,17 +169,22 @@ for (const target of PAGES) {
   })
 }
 
-test.describe(() => {
-  test.use({ storageState: TUTOR_STATE })
-  test('the loading region in English', async ({ page }, testInfo) => {
-    await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
-    const release = await slowDown(page, PAGES[0].chunk, true)
-    await page.goto('/tutor', { waitUntil: 'commit' })
-    const region = page.getByRole('status', { name: LOADING_LABEL.en })
-    await expect(region).toHaveAttribute('aria-busy', 'true')
-    await expect(region.locator('[data-shown]')).toHaveCount(1)
-    await evidenceShot(page, testInfo, 'route-loading-tutor-en')
-    release()
-    await expect(page.getByRole('heading', { level: 1, name: 'Today' })).toBeVisible()
+// T-M3.11 (DEC-218, DEC-220): every page's loading region in English (the tutor's since T-M1.16), axe and overflow too.
+const EN_H1 = { tutor: 'Today', student: 'Home', login: 'Sign in' } as const
+for (const target of PAGES) {
+  test.describe(() => {
+    test.use({ storageState: target.state })
+    test(`${target.name}: the loading region in English`, async ({ page }, testInfo) => {
+      await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+      const release = await slowDown(page, target.chunk, true)
+      await page.goto(target.path, { waitUntil: 'commit' })
+      const region = page.getByRole('status', { name: LOADING_LABEL.en })
+      await expect(region).toHaveAttribute('aria-busy', 'true')
+      await expect(region.locator('[data-shown]')).toHaveCount(1)
+      await expectSettledAccessible(page)
+      await evidenceShot(page, testInfo, `route-loading-${target.name}-en`)
+      release()
+      await expect(page.getByRole('heading', { level: 1, name: EN_H1[target.name] })).toBeVisible()
+    })
   })
-})
+}

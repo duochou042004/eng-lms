@@ -1,8 +1,9 @@
 import type { Locator, Page } from '@playwright/test'
 import { ANONYMOUS, STUDENT_STATE, TUTOR_STATE } from '../support/auth'
+import { expectSettledAccessible } from '../support/checks'
 import { evidenceRecord, evidenceShot } from '../support/evidence'
 import { answerPreferencesInPlace, expect, guardContext, test } from '../support/fixtures'
-import { openAccountSection, workspaceName } from '../support/shell'
+import { openAccountSection, quietToday, workspaceName } from '../support/shell'
 import { StepCounter } from '../support/steps'
 
 // T-M1.9: route focus and titles (AC1), 44 px targets (AC6) and the UX step budgets (AC10) at the mandatory viewports.
@@ -291,4 +292,25 @@ test.describe('UX step budgets (T-M1.9 design notes)', () => {
     })
     await context.close()
   })
+})
+
+// T-M3.11 (DEC-218, DEC-220): the focus-after-navigation state again in English, axe and overflow too.
+test('focus on the h1 after a keyboard navigation in English', async ({ browser, consoleGuard }, testInfo) => {
+  const context = await browser.newContext({ storageState: TUTOR_STATE })
+  await guardContext(context, consoleGuard)
+  const page = await context.newPage()
+  await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+  await quietToday(page)
+  await page.goto('/does-not-exist')
+  await expect(h1(page, COPY.en.notFound)).toBeVisible()
+  const link = page.getByRole('link', { name: COPY.en.home })
+  expect((await link.boundingBox())!.height, 'a 44 px target').toBeGreaterThanOrEqual(44)
+  for (let i = 0; i < 5 && !(await link.evaluate((el) => el === document.activeElement)); i++)
+    await page.keyboard.press('Tab')
+  await expect(link).toBeFocused()
+  await page.keyboard.press('Enter')
+  await expect(h1(page, COPY.en.tutor)).toBeFocused()
+  await expectSettledAccessible(page)
+  await evidenceShot(page, testInfo, 'focus-h1-after-keyboard-navigation-en')
+  await context.close()
 })

@@ -1,4 +1,4 @@
-import type { Locator } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import { TUTOR_STATE } from '../support/auth'
 import { expectNoMidWordBreak, expectSettledAccessible } from '../support/checks'
 import { expect, test } from '../support/fixtures'
@@ -113,5 +113,51 @@ test.describe('M2 polish (T-M2.20)', () => {
     await expectNoMidWordBreak(error)
     await expectSettledAccessible(page)
     await shot(page, testInfo, 't-m2-20-tag-fill-save-vi')
+  })
+})
+
+// T-M3.11 (DEC-218, DEC-220): the AC8 and AC10 states again in English, with the same checks.
+test.describe('English UI', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('englms.locale', 'en'))
+  })
+  const both = "Already added. Tags can't contain control characters."
+  const summaryEn = (page: Page) => lpForm(page).getByRole('alert', { name: "The learning profile wasn't saved" })
+
+  test('AC8: two reasons on a pasted tag list, then in the summary (en)', async ({ page }, testInfo) => {
+    const created = await profileStudent(page, 'Two Reasons Tag')
+    await page.goto(`/tutor/students/${created.student.id}`)
+    await lpEdit(page).click()
+    const strengths = tagGroup(page, 'Strengths')
+    const input = strengths.getByRole('textbox')
+    await pasteInto(input, 'Listening, Reading\nWriting\tLISTENING,  ,Bad\u0007x')
+    await expect(strengths.getByRole('listitem')).toHaveText(['Listening', 'Reading', 'Writing'])
+    const error = strengths.getByText(both, { exact: true })
+    await expect(error).toBeVisible()
+    await expectNoMidWordBreak(error)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 't-m2-20-tag-two-reasons-en')
+    await lpSave(page).click()
+    await expect(summaryEn(page)).toBeFocused()
+    await expect(summaryEn(page).getByRole('link')).toHaveText([both])
+    await expectNoMidWordBreak(summaryEn(page).getByRole('link'))
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 't-m2-20-tag-two-reasons-summary-en')
+  })
+
+  test('AC10: text filled in one input event, then Save: both reasons (en)', async ({ page }, testInfo) => {
+    const created = await profileStudent(page, 'Fill Once Tag')
+    await apiProfile(page, created.student.id, { strengths: ['Listening'] })
+    await page.goto(`/tutor/students/${created.student.id}`)
+    await lpEdit(page).click()
+    const strengths = tagGroup(page, 'Strengths')
+    await strengths.getByRole('textbox').fill('LISTENING, Bad\u0007x')
+    await lpSave(page).click()
+    await expect(summaryEn(page)).toBeFocused()
+    await expect(summaryEn(page).getByRole('link')).toHaveText([both])
+    const error = strengths.getByText(both, { exact: true })
+    await expectNoMidWordBreak(error)
+    await expectSettledAccessible(page)
+    await shot(page, testInfo, 't-m2-20-tag-fill-save-en')
   })
 })

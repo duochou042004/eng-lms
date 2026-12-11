@@ -131,7 +131,7 @@ function catalogue(lang: Lang) {
 const foreignCache = new Map<Lang, Array<{ key: string; pattern: RegExp }>>()
 /**
  * The other language's strings that cannot appear in a `lang` screen: not also a `lang` string (`Email`, `Tiếng Việt`), with
- * a literal word of 3+ letters; `{{x}}` and `<1>` markup match any text.
+ * a literal word of 3+ letters; `{{x}}` and `<1>` markup match any text (a count or number placeholder: digits only).
  */
 function foreignStrings(lang: Lang) {
   let list = foreignCache.get(lang)
@@ -140,8 +140,16 @@ function foreignStrings(lang: Lang) {
   list = []
   for (const [key, value] of catalogue(lang === 'vi' ? 'en' : 'vi')) {
     if (own.has(value) || !/\p{L}{3}/u.test(value.replace(/{{[^}]*}}|<[^>]*>/g, ' '))) continue
-    const parts = value.split(/{{[^}]*}}|<\/?\d+>/).map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'))
-    list.push({ key, pattern: new RegExp(`^${parts.join('.+')}$`, 's') })
+    // A number placeholder matches digits only, so "Mục {{number}}" is not any user text that starts with "Mục".
+    const source = value
+      .split(/({{[^}]*}}|<\/?\d+>)/)
+      .map((part, i) =>
+        i % 2
+          ? /^{{\s*(count|number|max|pages)\b/.test(part) ? '[\\d.,\\s]+' : '.+'
+          : part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+'),
+      )
+      .join('')
+    list.push({ key, pattern: new RegExp(`^${source}$`, 's') })
   }
   foreignCache.set(lang, list)
   return list
