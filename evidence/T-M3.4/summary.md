@@ -8,7 +8,7 @@ Commits: `593bda4` (LC: start, T-M3.8 batched, DEC-217), `addf4b5` (`AccountApi.
 (dashboard endpoint, regenerated `api/openapi.json` and `schema.d.ts`), `a1bf99d` (AC8–AC10), `def894a` (backend docs), `43b3fc3` (Today
 page), `3272e9e` (IA docs), `716ab2b` (implementer gate log), `71be364` (LC: in review), `c6e8eb5` (LC: AC11 fixes and the English UI
 block), `0d7597c` (LC: AC11, DEC-218), `4ddd119` (LC: Today screenshots as `-vi`/`-en` pairs and the en loading state, PO 2026-12-11),
-`d416e28` (LC: the five shell specs on `/tutor/today` get a fixed Today answer), `5686b67` (LC: final gate log, this summary), `e2e/tests/student-home-account.spec.ts` (LC: T-M2.39 (e)), then the LC's final gate log and this summary.
+`d416e28` (LC: the five shell specs on `/tutor/today` get a fixed Today answer), `5686b67` (LC: final gate log, this summary), `b116f8c` (LC: T-M2.39 (e)), `195ec34` (LC: summary), then the LC's final gate log and this summary.
 
 ## AC → proof
 

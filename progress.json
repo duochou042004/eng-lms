@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T06:07:11Z",
-  "updatedBy": "lead-coordinator (T-M3.4 final gate)",
+  "updatedAt": "2026-12-11T07:11:34Z",
+  "updatedBy": "lead-coordinator (T-M3.4 records)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -30,42 +30,41 @@
     "exitCriteria": "FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted; Today v1 shows the schedule; a student sees only their own lessons (docs/01-product/roadmap.md)."
   },
   "currentTask": {
-    "id": "T-M3.4",
-    "title": "Today v1",
-    "status": "in_review",
-    "ownerRole": "BE+FE",
-    "branch": "feature/T-M3.4-today-v1",
-    "packet": "docs/tasks/T-M3.4-today-v1.md",
-    "pr": "284",
-    "lastCommit": "d416e28",
-    "startedAt": "2026-12-11T03:01:24Z",
-    "nextSteps": [
-      "CI green on PR #284; post SEC-REVIEW, QA-VERDICT, UX-REVIEW, LC-APPROVED as separate comments; merge-gate",
-      "Records PR (DEC-213): SEC/QA records, T-M3.9 (d), T-M3.10, the vi+en rule (DEC-218), handoff"
-    ],
-    "trace": [
-      "DEC-211",
-      "DEC-216",
-      "DEC-217",
-      "DEC-218"
-    ]
-  },
-  "nextTask": {
     "id": "T-M3.5",
     "title": "Workspace Overview, Lessons and Notes tabs, notes UI, students-list next lesson",
-    "status": "draft",
+    "status": "ready",
     "ownerRole": "FE",
-    "branch": null,
+    "branch": "feature/T-M3.5-workspace-lessons-notes",
     "packet": "docs/tasks/T-M3.5-workspace-lessons-notes.md",
     "pr": null,
     "lastCommit": null,
     "startedAt": null,
     "nextSteps": [
-      "Ready when T-M3.4 merges; then T-M3.7 (DEC-211 (1)); T-M3.9 (UI polish) may batch into T-M3.5 or T-M3.7"
+      "New session: FE implementer per the packet (tier H: the renderer → SEC + QA+UX); decide first whether T-M3.9 (incl. (d) the en pass for the T-M3.3 screens, DEC-218) batches in",
+      "Every changed screen checked and captured in vi and en with -vi/-en names (DEC-218); one records PR after the merge (DEC-213)"
     ],
     "trace": [
       "DEC-211",
-      "DEC-216"
+      "DEC-218",
+      "DEC-219"
+    ]
+  },
+  "nextTask": {
+    "id": "T-M3.7",
+    "title": "Student Lessons pages and the Home Next lesson card",
+    "status": "draft",
+    "ownerRole": "FE",
+    "branch": null,
+    "packet": "docs/tasks/T-M3.7-student-lessons.md",
+    "pr": null,
+    "lastCommit": null,
+    "startedAt": null,
+    "nextSteps": [
+      "Ready when T-M3.5 merges (DEC-211 (1)); T-M2.39 (e) already fixed in T-M3.4 (DEC-219)"
+    ],
+    "trace": [
+      "DEC-211",
+      "DEC-219"
     ]
   },
   "completed": [
@@ -532,6 +531,14 @@
       "mergeCommit": "f80f9da",
       "evidence": "evidence/T-M3.3/summary.md",
       "note": "PR #273 via merge-gate (head 1638909, CI 7/7 (checks: 5 full, 0 fast-path)); final gate PASS on de50632 (13 steps, 808 s); G3 tier M combined QA+UX: round 1 FAIL (QA-1 S2, QA-2 S3 fixed by the LC, AC11), delta QA PASS WITH MINOR, UX APPROVED; S4s to T-M3.9; DEC-216"
+    },
+    {
+      "id": "T-M3.4",
+      "title": "Today v1 (with T-M3.8)",
+      "completedAt": "2026-12-11T07:11:34Z",
+      "mergeCommit": "c08e19b",
+      "evidence": "evidence/T-M3.4/summary.md",
+      "note": "PR #284 via merge-gate (head 195ec34, CI 7/7 (checks: 5 full, 0 fast-path)); final gate PASS on d416e28 (13 steps, 2195 s); G3 tier H: SEC APPROVED, combined QA+UX PASS WITH MINOR / APPROVED (UX-1, UX-2 S3 fixed by the LC, AC11); vi + en evidence (DEC-218); T-M2.39 (e) fix moved here; S4s to T-M3.10; DEC-219"
     }
   ],
   "tests": {
@@ -2216,6 +2223,11 @@
       "at": "2026-12-10T15:35:21Z",
       "actor": "lead-coordinator",
       "event": "T-M3.3 merged as f80f9da (PR #273, merge-gate, head 1638909, CI 7/7: 5 full); DEC-216. S4s filed as T-M3.9. T-M3.4 ready; next session (subagent budget used)."
+    },
+    {
+      "at": "2026-12-11T07:11:34Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.4 merged (c08e19b, PR #284, DEC-219); T-M3.8 batched (DEC-217); PO back, DEC-215 delegation ended; vi + en evidence rule (DEC-218); T-M3.10 filed; T-M3.5 ready"
     }
   ]
 }
