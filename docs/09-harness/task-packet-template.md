@@ -57,7 +57,7 @@ Modules/packages/routes/components touched; API changes (link api-catalog rows);
 
 ## Evidence required
 - evidence/<task-id>/summary.md (with the self-check list and the G3 cost table), one gate log on the final head + green CI, local screenshots
-  (phone-small/tablet/laptop, not committed) for …, the G3 reviews of the risk tier
+  (phone-small/tablet/laptop, not committed; each changed screen and state checked (axe, overflow, mid-word breaks) and captured in vi and en, `<screen>-<state>-vi.png` / `-en.png` (DEC-218)) for …, the G3 reviews of the risk tier
 - The gate AC reads: "`./scripts/gate.sh` green once on the final head and CI green; existing assertions kept"
 
 ## Docs to update
