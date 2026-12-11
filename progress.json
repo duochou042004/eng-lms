@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T04:37:27Z",
-  "updatedBy": "lead-coordinator (T-M3.4 G3 fixes)",
+  "updatedAt": "2026-12-11T06:07:11Z",
+  "updatedBy": "lead-coordinator (T-M3.4 final gate)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -37,11 +37,11 @@
     "branch": "feature/T-M3.4-today-v1",
     "packet": "docs/tasks/T-M3.4-today-v1.md",
     "pr": "284",
-    "lastCommit": "716ab2b",
+    "lastCommit": "d416e28",
     "startedAt": "2026-12-11T03:01:24Z",
     "nextSteps": [
-      "Final gate on the final code head; CI green; post SEC-REVIEW, QA-VERDICT, UX-REVIEW, LC-APPROVED as separate comments; merge-gate",
-      "Records PR (DEC-213): SEC/QA records; S4s (SEC S4-1, S4-2; QA-1, UX-3..UX-5) to backlog; T-M3.9 (d) en pass for the T-M3.3 screens; vi+en rule in frontend-standards and the packet template (DEC-218); OQ-1 (session observers without queryFn) as an OQ row"
+      "CI green on PR #284; post SEC-REVIEW, QA-VERDICT, UX-REVIEW, LC-APPROVED as separate comments; merge-gate",
+      "Records PR (DEC-213): SEC/QA records, T-M3.9 (d), T-M3.10, the vi+en rule (DEC-218), handoff"
     ],
     "trace": [
       "DEC-211",

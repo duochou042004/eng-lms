@@ -1,0 +1,132 @@
+# final gate log on d416e28, trimmed (every gate: line, test totals and Playwright results kept; full log 9828 lines). Earlier LC runs on 4ddd119 (full) and its --from e2e resume each failed the same 5 laptop shell specs (summary.md).
+gate: logging to evidence/T-M3.4/gate-20261211T053012Z.log
+gate: d416e28 2026-12-11T05:30:12Z, steps: docs scripts backend web-install web-lint web-typecheck web-test web-build web-budget web-contrast contract-drift qa-typecheck e2e
+gate: ==> docs
+gate: <== docs OK (1s)
+gate: ==> scripts
+  -> 21 passed, 0 failed
+  -> 86 passed, 0 failed
+  -> 15 passed, 0 failed
+  -> 244 passed, 0 failed
+  -> 97 passed, 0 failed
+  -> 9 passed, 0 failed
+  -> 164 passed, 0 failed
+  -> 193 passed, 0 failed
+  -> 98 passed, 0 failed
+  -> 11 passed, 0 failed
+  -> 419 passed, 0 failed
+  -> 15 passed, 0 failed
+  -> 15 passed, 0 failed
+  -> 11 passed, 0 failed
+  -> 10 passed, 0 failed
+gate: <== scripts OK (205s)
+gate: ==> backend
+[INFO] Tests run: 42, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.302 s -- in com.englms.shared.NamesTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.022 s -- in com.englms.shared.IdsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.365 s -- in com.englms.shared.web.ProblemDetailsAdviceTest
+[INFO] Tests run: 36, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.051 s -- in com.englms.shared.web.AudienceVerifierTest
+[INFO] Tests run: 25, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 15.30 s -- in com.englms.shared.web.SpaServingTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.321 s -- in com.englms.shared.web.StrictJsonIntegersConfigurationTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 17.89 s -- in com.englms.shared.web.StrictJsonScalarsApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.683 s -- in com.englms.shared.web.MismatchedScalarLoggingTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.englms.shared.ProductionLoggingGuardTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.englms.shared.LikeTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.062 s -- in com.englms.dashboard.TodayApiIntegrationTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.367 s -- in com.englms.ModularityTests
+[INFO] Tests run: 38, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.434 s -- in com.englms.ApplicationIntegrationTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.334 s -- in com.englms.notes.NotesApiIntegrationTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.089 s -- in com.englms.architecture.ForbiddenIdentifiersTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.219 s -- in com.englms.architecture.ModularityViolationTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.950 s -- in com.englms.architecture.StudentIsolationRulesTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.530 s -- in com.englms.audit.internal.AuditIntegrationTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.909 s -- in com.englms.persistence.FlywayMigrationTest
+[INFO] Tests run: 18, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 8.532 s -- in com.englms.lessons.LessonsApiIntegrationTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.englms.lessons.internal.app.LessonFieldsTest
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.029 s -- in com.englms.lessons.internal.domain.LessonTransitionsTest
+[INFO] Tests run: 23, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 9.761 s -- in com.englms.security.HarnessDetectionTest
+[INFO] Tests run: 179, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 48.45 s -- in com.englms.security.AuthzMatrixTest
+[INFO] Tests run: 45, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 14.90 s -- in com.englms.security.IsolationTest
+[INFO] Tests run: 146, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.854 s -- in com.englms.settings.NameRuleApiTest
+[INFO] Tests run: 44, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.05 s -- in com.englms.settings.WorkspaceSettingsApiIntegrationTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.814 s -- in com.englms.settings.internal.web.MetaControllerTest
+[INFO] Tests run: 30, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 35.92 s -- in com.englms.students.StudentsApiIntegrationTest
+[INFO] Tests run: 48, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 30.09 s -- in com.englms.students.StrictJsonIntegersApiTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.21 s -- in com.englms.students.GuardiansAndLearningProfileApiTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.482 s -- in com.englms.students.StudentCreateRaceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 7.631 s -- in com.englms.students.StudentUsernameRaceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.738 s -- in com.englms.students.StudentAccountApiTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.938 s -- in com.englms.students.LearningProfileFirstPutRaceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.977 s -- in com.englms.students.GuardianCapRaceTest
+[INFO] Tests run: 7, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.003 s -- in com.englms.students.internal.app.StudentFieldsTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.734 s -- in com.englms.students.internal.app.StudentServiceVersionTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.065 s -- in com.englms.students.internal.domain.StudentDomainTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.162 s -- in com.englms.contract.OpenApiContractTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.930 s -- in com.englms.identity.LoginThrottleApiTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.005 s -- in com.englms.identity.CurrentUserTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.192 s -- in com.englms.identity.LoginBindingThrottleApiTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 16.76 s -- in com.englms.identity.StartupScenariosTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.58 s -- in com.englms.identity.PreferencesApiIntegrationTest
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.010 s -- in com.englms.identity.UsernamesTest
+[INFO] Tests run: 59, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 48.25 s -- in com.englms.identity.AuthApiIntegrationTest
+[INFO] Tests run: 8, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.240 s -- in com.englms.identity.CredentialStampTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.381 s -- in com.englms.identity.internal.app.AuthenticationServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.127 s -- in com.englms.identity.internal.app.AccountServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.021 s -- in com.englms.identity.internal.domain.TemporaryPasswordGeneratorTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.002 s -- in com.englms.identity.internal.domain.UserAccountTest
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.013 s -- in com.englms.identity.internal.domain.PasswordPolicyTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 3.233 s -- in com.englms.identity.internal.security.TruncatingBCryptPasswordEncoderTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.009 s -- in com.englms.identity.internal.security.LoginThrottleTest
+[INFO] Tests run: 4, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 5.725 s -- in com.englms.identity.internal.cli.ResetTutorPasswordCliTest
+[INFO] Tests run: 6, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.848 s -- in com.englms.architecture.ArchitectureRulesTest
+[INFO] Tests run: 1074, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+gate: <== backend OK (402s)
+gate: ==> web-install
+gate: <== web-install OK (0s)
+gate: ==> web-lint
+gate: <== web-lint OK (5s)
+gate: ==> web-typecheck
+gate: <== web-typecheck OK (7s)
+gate: ==> web-test
+ Test Files  88 passed (88)
+      Tests  1124 passed (1124)
+gate: <== web-test OK (55s)
+gate: ==> web-build
+gate: <== web-build OK (7s)
+gate: ==> web-budget
+gate: <== web-budget OK (0s)
+gate: ==> web-contrast
+gate: <== web-contrast OK (0s)
+gate: ==> contract-drift
+gate: <== contract-drift OK (54s)
+gate: ==> qa-typecheck
+gate: <== qa-typecheck OK (1s)
+gate: ==> e2e
+  68 skipped
+  685 passed (5.8m)
+gate: e2e repeat: tests/auth.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/loading.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/navigation.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/polish.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/route-focus.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/settings-account.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/shells.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/smoke.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/student-home-account.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/students-list.spec.ts imports e2e/support/shell.ts
+gate: e2e repeat: tests/lessons.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/schedule.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/settings-workspace.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/students-account.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/students-focus.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/students-guardians.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/students-learning-profile.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/students-polish.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/students-profile.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/students-ui-checks.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat: tests/today.spec.ts imports e2e/support/shell.ts through e2e/support/students.ts
+gate: e2e repeat x3: tests/auth.spec.ts tests/lessons.spec.ts tests/loading.spec.ts tests/navigation.spec.ts tests/polish.spec.ts tests/route-focus.spec.ts tests/schedule.spec.ts tests/settings-account.spec.ts tests/settings-workspace.spec.ts tests/shells.spec.ts tests/smoke.spec.ts tests/student-home-account.spec.ts tests/students-account.spec.ts tests/students-focus.spec.ts tests/students-guardians.spec.ts tests/students-learning-profile.spec.ts tests/students-list.spec.ts tests/students-polish.spec.ts tests/students-profile.spec.ts tests/students-ui-checks.spec.ts tests/today.spec.ts
+  156 skipped
+  1797 passed (16.8m)
+gate: <== e2e OK (1458s)
+gate: PASS (13 steps, 2195s)
