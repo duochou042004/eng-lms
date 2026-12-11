@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T03:01:24Z",
-  "updatedBy": "lead-coordinator (T-M3.4 start)",
+  "updatedAt": "2026-12-11T04:10:44Z",
+  "updatedBy": "lead-coordinator (T-M3.4 in review)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,16 +32,16 @@
   "currentTask": {
     "id": "T-M3.4",
     "title": "Today v1",
-    "status": "in_progress",
+    "status": "in_review",
     "ownerRole": "BE+FE",
     "branch": "feature/T-M3.4-today-v1",
     "packet": "docs/tasks/T-M3.4-today-v1.md",
-    "pr": null,
-    "lastCommit": null,
+    "pr": "284",
+    "lastCommit": "716ab2b",
     "startedAt": "2026-12-11T03:01:24Z",
     "nextSteps": [
-      "BE implementer (AC1, AC2, AC8–AC10 + docs), then FE implementer (AC3–AC7), one at a time",
-      "G3 tier H: SEC then QA+UX; LC fixes; final gate; merge-gate; one records PR (DEC-213)"
+      "G3 tier H on PR #284: SEC then QA+UX (one at a time); LC fixes findings; final gate on the final code head; verdicts after CI green; merge-gate",
+      "Records PR (DEC-213): FE OQ-1 (session observers without queryFn) to T-M3.9 if QA reproduces it"
     ],
     "trace": [
       "DEC-211",

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | in_progress (G0 PASS with the cluster, DEC-211; T-M3.3 merged, DEC-216; T-M3.8 batched as AC8–AC10, DEC-217) |
+| Status | in_review (PR #284; G0 PASS with the cluster, DEC-211; T-M3.3 merged, DEC-216; T-M3.8 batched as AC8–AC10, DEC-217) |
 | Owner role | BE+FE (one implementer per role, in turn: BE first, then FE on the same branch) |
 | Branch | `feature/T-M3.4-today-v1` (from `develop`) |
 | Depends on | T-M3.3 (merged; it reuses T-M3.3's lesson row and links to `/tutor/lessons/new` and `/tutor/lessons/:lid`), hence T-M3.1 and T-M3.2 (`LessonsApi.inRange`) |
