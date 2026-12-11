@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-10T15:35:21Z",
-  "updatedBy": "lead-coordinator (T-M3.3 records)",
+  "updatedAt": "2026-12-11T03:01:24Z",
+  "updatedBy": "lead-coordinator (T-M3.4 start)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,20 +32,21 @@
   "currentTask": {
     "id": "T-M3.4",
     "title": "Today v1",
-    "status": "ready",
+    "status": "in_progress",
     "ownerRole": "BE+FE",
     "branch": "feature/T-M3.4-today-v1",
     "packet": "docs/tasks/T-M3.4-today-v1.md",
     "pr": null,
     "lastCommit": null,
-    "startedAt": null,
+    "startedAt": "2026-12-11T03:01:24Z",
     "nextSteps": [
-      "T-M3.4 in a NEW session (this session used 6 of 6 subagents): implementer(s) per the packet's owner role BE+FE, tier H G3 (SEC + QA, one at a time); consider batching T-M3.8 as ACs (DEC-214)",
-      "After merge: one records PR (DEC-213)"
+      "BE implementer (AC1, AC2, AC8–AC10 + docs), then FE implementer (AC3–AC7), one at a time",
+      "G3 tier H: SEC then QA+UX; LC fixes; final gate; merge-gate; one records PR (DEC-213)"
     ],
     "trace": [
       "DEC-211",
-      "DEC-216"
+      "DEC-216",
+      "DEC-217"
     ]
   },
   "nextTask": {

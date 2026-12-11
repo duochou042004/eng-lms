@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | ready (G0 PASS with the cluster, DEC-211; T-M3.3 merged, DEC-216) |
+| Status | in_progress (G0 PASS with the cluster, DEC-211; T-M3.3 merged, DEC-216; T-M3.8 batched as AC8–AC10, DEC-217) |
 | Owner role | BE+FE (one implementer per role, in turn: BE first, then FE on the same branch) |
 | Branch | `feature/T-M3.4-today-v1` (from `develop`) |
 | Depends on | T-M3.3 (merged; it reuses T-M3.3's lesson row and links to `/tutor/lessons/new` and `/tutor/lessons/:lid`), hence T-M3.1 and T-M3.2 (`LessonsApi.inRange`) |
@@ -27,6 +27,7 @@ days, and the two quick actions that exist in M3.
   3. A query-count test as design §8 defines it: the statements the handler issues are the same number with 1 and with 50 lessons, ≤ 6.
   4. Web test defaults: `web/src/test/server.ts` gains a default handler for `GET /tutor/dashboard/today` (an empty day), so the ~22 unit-test
      files that render `/tutor/today` under `onUnhandledRequest: 'error'` keep passing unchanged.
+  5. T-M3.8 batched (DEC-217): the three M3 backend S4s of the T-M3.2 G3, as AC8–AC10 (lessons and notes modules, no migration).
 - Out of scope (explicit): Needs attention, Review queue, Recent student work, Wrap up, New assignment (M5/M7: not rendered); charts or
   KPI tiles (never); student Home (T-M3.7); the NFR-PERF-01 load run (M8).
 
@@ -69,12 +70,19 @@ session start. 5. Hard-coded semantics? None.
 - AC5: Add student opens the existing F2 flow; Schedule lesson opens `/tutor/lessons/new`.
 - AC6: loading, empty and error states; axe, overflow and mid-word-break checks at 360/768/1280; keyboard-only reach of every action.
 - AC7: `./scripts/gate.sh` green once on the final head and CI green; existing assertions kept (the changes of Design notes listed).
+- AC8 (T-M3.8 (a), SEC S4-1 of T-M3.2): a note added to a lesson that is deleted concurrently never gives a 500 and is never left unlinked
+  past the T-M3.2 AC5 rule: `LessonService.addNote` loads the lesson `FOR SHARE` (or maps SQLState 23503 there to 404 `NOT_FOUND`), with a
+  test that forces the interleaving.
+- AC9 (T-M3.8 (b), SEC S4-2): the `NoteRepository` excerpt query is student-scoped (`AND n.student_id = :studentId`; no migration), with a
+  test where a note row of another student on the same lesson ID set is not returned.
+- AC10 (T-M3.8 (c), QA-1): a note body that is empty after removing `\p{Z}` and `\p{Cf}` (e.g. only U+00A0 or U+200B) → 422 `REQUIRED`,
+  the stored body unchanged; tab, LF, CR and U+200D inside text stay valid; the rule worded in `docs/04-backend/validation-rules.md` "notes".
 - A new check that finds a real defect outside this packet's allowed change: OQ at once; `test.fail` only until the LC rules (before G3; L-10).
 
 ## Test plan
-- Implementation: backend controller + zone tests, `AccountApi.timeZoneOf` and `countActive` tests, the query-count test, the authz matrix;
+- Implementation: AC8–AC10 tests in the lessons/notes test classes; backend controller + zone tests, `AccountApi.timeZoneOf` and `countActive` tests, the query-count test, the authz matrix;
   web component tests per state, an E2E for the page with seeded lessons today and tomorrow at the 6 viewports.
-- Independent review (tier H): **SEC**: the endpoint's audience and registry entry, no private field in the DTO; **QA+UX**: the page at 360/768/1280, the account zone ≠ browser zone near midnight, Join window by changing the clock.
+- Independent review (tier H): **SEC**: the endpoint's audience and registry entry, no private field in the DTO, AC8–AC10; **QA+UX**: the page at 360/768/1280, the account zone ≠ browser zone near midnight, Join window by changing the clock.
 
 ## Evidence required
 - `evidence/T-M3.4/summary.md` (self-check list, the assertion list, the G3 cost table), one gate log on the final head + green CI, local
@@ -84,7 +92,7 @@ session start. 5. Hard-coded semantics? None.
 ## Docs to update
 - `docs/04-backend/api-catalog.md` (Today row **Live**, M3 shape), `docs/03-architecture/module-boundaries.md` (dashboard as built, the
   `dashboard → identity` edge, `AccountApi.timeZoneOf`, `StudentDirectory.countActive`),
-  `docs/04-backend/security.md` §4 (registry entry), `docs/05-frontend/information-architecture.md` (Today as built); backlog; `progress.json`.
+  `docs/04-backend/security.md` §4 (registry entry), `docs/04-backend/validation-rules.md` "notes" (AC10), `docs/05-frontend/information-architecture.md` (Today as built); backlog; `progress.json`.
 
 ## Risks & assumptions
 - Two implementers on one branch run in turn, never together (DEC-094); the LC switches roles between them.
