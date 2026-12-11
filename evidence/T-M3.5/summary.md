@@ -6,7 +6,7 @@ DEC-221 (T-M3.9 (c) as Scope 5 / AC9), DEC-222 (OQ rulings). Implemented by the 
 
 Commits: `d53cb4f` (LC: start), `8156f1c` (tabs, notes UI, renderer, list next lesson), `7110c13` (unit tests), `dd5f193` (workspace E2E,
 Profile spec moves, docs as built), `9add0a9` (next-lesson column from 1280 px, empty/error E2E), `26382ac` (current tab scrolled into view,
-rendered excerpts, shorter vi filter labels in the new `notes` catalogue), `e5ef015` (gate log), then the LC's status commit.
+rendered excerpts, shorter vi filter labels in the new `notes` catalogue), `e5ef015` (gate log), `0797adb` (LC: in review, DEC-222), `2593d4d` (LC: SEC S4s), `26320b0` (LC: G3 fixes), `8e0f01e` (LC: the list spec for UX-4), then the gate logs.
 
 ## AC → proof
 
@@ -68,10 +68,22 @@ rescheduled lesson's detail.
 |---|---|---|
 | frontend-implementer | 459,545 | 94.7 min |
 | security-reviewer | 56,759 | 1.5 min |
-| QA+UX reviewer (combined) | (pending) | (pending) |
+| QA+UX reviewer (combined) | 160,601 | 12.0 min |
 
 ## G3
 - SEC: `SEC-REVIEW T-M3.5: APPROVED` on `0797adb` (no S1–S3). Its two S4s fixed by the LC before the QA+UX review: S4-1 the raw-HTML grep
   also covers `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, and oxlint `react/no-danger` is on (a computed prop name
   escapes a text search; the rule failed on a fixture and passed without it); S4-2 the hostile-input list gains a leading U+0001, the
   `&#58;` and `&colon;` entity forms and `%6Aavascript:` (26 renderer tests pass).
+- QA+UX (combined, logged `BUDGET-OVERRIDE`: the session's 7th fresh agent): `QA-VERDICT T-M3.5: PASS WITH MINOR`, `UX-REVIEW T-M3.5:
+  APPROVED` on `2593d4d` (no S1/S2/SCOPE). LC after the verdict (no new round): QA-1, QA-2 (S3, a break between the time and the date) ruled
+  allowed, each staying whole (UI rules amended, DEC-222); fixed in `26320b0`: UX-1 (S3) note action names and the delete title carry the
+  note's opening words (four notes in one minute had identical names), UX-2 (S3) the header copy "No lesson in the next 30 days" / "Không
+  có buổi học trong 30 ngày tới", UX-3 (S3) 44 px targets for "Open the lesson" and the header next-lesson link, UX-4 (S4) "—" on the
+  768–1279 px name-cell line, QA-4 (S4) an exact no-link check on the Profile contacts again, DOC-1 (S4) the IA line; `8e0f01e`: the
+  workspace spec's old no-line assertion (UX-4). QA-5, UX-5 and the mailto `target` nit → T-M3.10 (l)–(n).
+- Final verification: the gate on `26320b0` passed its 12 steps before `e2e` and failed `e2e` on the UX-4 assertion
+  (`gate-final-26320b0.log`); after `8e0f01e` (spec only), `./scripts/gate.sh --from e2e` PASS (1210 s; 843 passed; "1050 shots requested,
+  every one paired in vi and en"; `gate-final-8e0f01e-from-e2e.log`); web unit tests of the touched features 421/421; CI on the final head.
+
+Agents: 3 (FE, SEC, QA+UX).

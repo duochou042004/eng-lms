@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T15:49:12Z",
-  "updatedBy": "lead-coordinator (T-M3.5 in review, PR #289, DEC-222)",
+  "updatedAt": "2026-12-11T16:43:26Z",
+  "updatedBy": "lead-coordinator (T-M3.5 G3 passed, LC fixes, final gate)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,12 +32,12 @@
   "currentTask": {
     "id": "T-M3.5",
     "title": "Workspace Overview, Lessons and Notes tabs, notes UI, students-list next lesson",
-    "status": "in_review",
+    "status": "awaiting_approval",
     "ownerRole": "FE",
     "branch": "feature/T-M3.5-workspace-lessons-notes",
     "packet": "docs/tasks/T-M3.5-workspace-lessons-notes.md",
     "pr": "289",
-    "lastCommit": "e5ef015",
+    "lastCommit": "8e0f01e",
     "startedAt": "2026-12-11T14:13:13Z",
     "nextSteps": [
       "FE implementer per the packet, tier H (the Markdown renderer → SEC + one combined QA+UX reviewer); T-M3.9 (c) is Scope 5 / AC9 (DEC-221)",
