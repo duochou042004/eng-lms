@@ -3,7 +3,7 @@ import { ANONYMOUS, TUTOR_STATE } from '../support/auth'
 import { expectNoAxeViolations, expectNoHorizontalScroll } from '../support/checks'
 import { evidenceRecord, evidenceShot } from '../support/evidence'
 import { expect, test } from '../support/fixtures'
-import { openAccountSection } from '../support/shell'
+import { openAccountSection, quietToday } from '../support/shell'
 import { StepCounter } from '../support/steps'
 
 // T-M1.13 (web polish): stable SegmentedControl widths (AC2), the landing loading skeleton (AC3) and the route error
@@ -119,6 +119,7 @@ for (const path of ['/login', '/tutor']) {
       page,
     }, testInfo) => {
       const slug = path === '/login' ? 'login' : 'tutor'
+      await quietToday(page)
       await page.goto(path)
       if (path === '/tutor') await openAccountSection(page, 'tutor')
       const group = () => page.getByRole('radiogroup', { name: /^(Ngôn ngữ|Language)$/ })

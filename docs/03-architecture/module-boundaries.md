@@ -44,6 +44,8 @@
 - **As built (T-M2.35):** `AccountService.createStudentAccount` reads `SettingsApi.accountDefaults()` in its transaction and
   `UserAccount.newStudent(…, locale, timeZone, now)` takes the two values: a new student account starts with the workspace's default language and
   time zone; existing accounts and the tutor's are never changed by a workspace change. `allowedDependencies = {"shared", "settings"}` (Modulith-verified).
+- **As built (T-M3.4):** `AccountApi.timeZoneOf(userId) → ZoneId` (the stored zone, one primary-key read; unknown account → 404), for
+  `dashboard`'s day boundaries (m3-schedule-design §3).
 
 ## students
 - **Owns:** `student`, `student_guardian`, `student_learning_profile`.
@@ -67,6 +69,7 @@
   (one query; unknown IDs absent) for lessons' rows. The list query moves from a JPA `Specification` to the repository fragment
   `internal.persistence.StudentListQuery` (native SQL, one statement per page) that reads **lessons' view `lesson_scheduled_v`** for each row's
   `nextLesson` and the `nextLesson` sort (the DEC-211 (6) exception; an SQL view, no Java dependency on `lessons`, so no module cycle).
+  **T-M3.4:** `StudentDirectory.countActive()` (the number of ACTIVE students, one count query; Today's summary line).
 
 ## goals
 - **Owns:** `metric_definition`, `learning_goal`, `metric_observation`.
@@ -112,6 +115,9 @@
   the lesson create passes `note` to `NotesApi.create` in its transaction; `LessonView.notes` = `NotesApi.forLesson`, `deletable` is false
   while a note links to it, the delete refuses with 409 `IN_USE` through `NotesApi.countForLesson`; the per-student lists fill
   `StudentLessonRow.noteExcerpt` with one `NotesApi.latestExcerpts` call per page. The student endpoints never call `NotesApi`.
+  **T-M3.4 (AC8):** `addNote` reads the lesson with `LessonRepository.findForShareById` (`FOR SHARE`) and the delete with
+  `findForUpdateById` (`FOR UPDATE`) before its link checks: a note racing a delete is a 404 or blocks the delete (409 `IN_USE`). A blank
+  `note` at create is no note by `NotesApi.isBlank` (AC10).
 
 ## notes
 - **Owns:** `teacher_note`.
@@ -128,6 +134,8 @@
   size)`; record `NotesApi.NoteView` (`@TutorPrivate`). `internal.domain` (`Note`), `internal.persistence` (`NoteRepository`),
   `internal.app` (`NoteService`, which implements `NotesApi`), `internal.web.tutor` (`TutorNoteController`). The `lessonId` filter matches
   only this student's notes, so an unknown or another student's lesson is an empty page (no call to `lessons`). No events, no audit.
+  **T-M3.4:** `latestExcerpts(studentId, lessonIds)` is student-scoped (`AND n.student_id = :studentId`, AC9); the static
+  `NotesApi.isBlank(body)` is the blank rule (whitespace, `\p{Z}`, `\p{Cf}`; validation-rules "notes", AC10).
 
 ## questions
 - **Owns:** `question`, `question_attachment`.
@@ -153,6 +161,11 @@
 - **Owns:** nothing persistent (attention thresholds are read from settings).
 - **API/web:** Today (tutor), Home (student). `AttentionRules` are pure functions over data fetched through the APIs.
 - **Depends on:** progress, lessons, activities, goals, students, settings, shared.
+- **As built (T-M3.4):** `@ApplicationModule(allowedDependencies = {"shared", "lessons", "students", "identity"})` (Modulith-verified; the
+  `dashboard → identity` edge is new, DEC-211 (6); progress, activities, goals and settings join with M5/M7). No public API, no event, no
+  table, no SQL. `internal.app` (`TodayService`: one `LessonsApi.inRange` call over the local day and the next 7 local days, split in
+  memory; `StudentDirectory.countActive`; `AccountApi.timeZoneOf`; the response record `Today` with `Summary` and the dashboard's own
+  `TodayLesson` copy of `LessonRow`), `internal.web.tutor` (`TutorDashboardController`: `GET /tutor/dashboard/today`). Home (student): M5.
 
 ## settings
 - **Owns:** `workspace_setting` (typed key/value), `extension_state`.
@@ -198,6 +211,7 @@
 
 ```text
 dashboard → progress, lessons, activities, goals, students, settings
+dashboard → lessons, students, identity   (as built in T-M3.4; identity for AccountApi.timeZoneOf, DEC-211 (6))
 progress  → students, goals, plans, lessons, activities
 plans     → students, goals, lessons, activities, library
 lessons   → students, library, activities, notes, files

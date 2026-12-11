@@ -156,6 +156,23 @@ export interface paths {
     patch?: never
     trace?: never
   }
+  '/api/v1/tutor/dashboard/today': {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    /** Today v1: the local date in the account's time zone, the summary line, today's lessons (all but RESCHEDULED) and the SCHEDULED lessons of the next 7 local days, by startsAt */
+    get: operations['today']
+    put?: never
+    post?: never
+    delete?: never
+    options?: never
+    head?: never
+    patch?: never
+    trace?: never
+  }
   '/api/v1/tutor/guardians/{gid}': {
     parameters: {
       query?: never
@@ -956,6 +973,38 @@ export interface components {
       status: 'ACTIVE' | 'PAUSED' | 'ARCHIVED'
       username: string
     }
+    TodayLesson: {
+      /** Format: int32 */
+      durationMinutes: number
+      /** Format: uuid */
+      id: string
+      location: string | null
+      meetingUrl: string | null
+      /** @enum {string} */
+      mode: 'ONLINE' | 'OFFLINE'
+      /** Format: date-time */
+      startsAt: string
+      /** @enum {string} */
+      status: 'SCHEDULED' | 'COMPLETED' | 'STUDENT_ABSENT' | 'CANCELLED' | 'RESCHEDULED'
+      /** Format: uuid */
+      studentId: string
+      studentName: string
+      title: string | null
+    }
+    TodayResponse: {
+      /** Format: date */
+      date: string
+      summary: components['schemas']['TodaySummary']
+      timeZone: string
+      todayLessons: components['schemas']['TodayLesson'][]
+      upcoming: components['schemas']['TodayLesson'][]
+    }
+    TodaySummary: {
+      /** Format: int64 */
+      activeStudents: number
+      /** Format: int64 */
+      lessonsToday: number
+    }
     UpdateGuardianRequest: {
       email?: string | null
       name?: string
@@ -1336,6 +1385,26 @@ export interface operations {
         }
         content: {
           'application/problem+json': components['schemas']['Problem']
+        }
+      }
+    }
+  }
+  today: {
+    parameters: {
+      query?: never
+      header?: never
+      path?: never
+      cookie?: never
+    }
+    requestBody?: never
+    responses: {
+      /** @description Today */
+      200: {
+        headers: {
+          [name: string]: unknown
+        }
+        content: {
+          'application/json': components['schemas']['TodayResponse']
         }
       }
     }

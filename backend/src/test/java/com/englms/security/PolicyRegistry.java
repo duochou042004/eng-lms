@@ -142,6 +142,8 @@ public final class PolicyRegistry {
 			Policy.of("PATCH", "/api/v1/tutor/notes/{nid}", account -> "{\"version\":0,\"pinned\":false}", 401, 200,
 					403, NA, 403),
 			Policy.of("DELETE", "/api/v1/tutor/notes/{nid}?version=0", null, 401, 204, 403, NA, 403),
+			// T-M3.4, tutor: dashboard (read-only; the tutor's own day, no path variable). Tutor-only.
+			Policy.of("GET", "/api/v1/tutor/dashboard/today", null, 401, 200, 403, NA, 403),
 			// T-M3.1, student: lessons. Own lessons only (CurrentStudent); history holds A's COMPLETED and CANCELLED
 			// lessons, whose private columns carry SECRET-* markers; {lid} of A is 404 for B.
 			Policy.of("GET", "/api/v1/student/lessons?scope=history", null, 401, 403, 200, NA, 403),

@@ -185,5 +185,29 @@
     "failed": "That didn't work. Check your connection and try again.",
     "invalidState": "The lesson's status changed, so this isn't possible any more. The latest details are shown.",
     "inUse": "Can't delete: the lesson has notes, or another lesson was moved to it."
+  },
+  "today": {
+    "title": "Today",
+    "heading": "Today, {{date}}",
+    "students_one": "{{count}}\u00a0active student",
+    "students_other": "{{count}}\u00a0active students",
+    "lessons_one": "{{count}}\u00a0lesson today",
+    "lessons_other": "{{count}}\u00a0lessons today",
+    "summary": "{{students}} · {{lessons}}",
+    "addStudent": "Add student",
+    "schedule": "Schedule lesson",
+    "todayHeading": "Today's lessons",
+    "upcomingHeading": "Upcoming",
+    "emptyTitle": "No lessons today",
+    "emptyDescription": "Your lessons of the day show here, by start time.",
+    "upcomingEmpty": "No lessons in the next 7 days.",
+    "join": "Join",
+    "joinName": "with {{name}} (opens in a new tab)",
+    "open": "Open",
+    "openName": "the {{time}} lesson with {{name}}",
+    "loading": "Loading Today",
+    "errorTitle": "Couldn't load Today",
+    "errorDescription": "Check your connection and try again.",
+    "retry": "Try again"
   }
 }

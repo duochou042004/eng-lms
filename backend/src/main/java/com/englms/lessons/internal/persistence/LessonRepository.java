@@ -22,6 +22,17 @@ public interface LessonRepository extends JpaRepository<Lesson, UUID> {
 	/** Owner-scoped lookup (ADR-0016): a lesson of another student is absent. */
 	Optional<Lesson> findByIdAndStudentId(UUID id, UUID studentId);
 
+	/**
+	 * {@code FOR SHARE}: a note added to the lesson waits for a concurrent delete, then finds no row (404), and a
+	 * delete waits for the note's commit (T-M3.4 AC8).
+	 */
+	@Query(nativeQuery = true, value = "SELECT * FROM app.lesson_session WHERE id = :id FOR SHARE")
+	Optional<Lesson> findForShareById(UUID id);
+
+	/** {@code FOR UPDATE}: the delete's link checks see every note committed before it (T-M3.4 AC8). */
+	@Query(nativeQuery = true, value = "SELECT * FROM app.lesson_session WHERE id = :id FOR UPDATE")
+	Optional<Lesson> findForUpdateById(UUID id);
+
 	/** The schedule range {@code [from, to)} by {@code startsAt}, optionally of one student. */
 	@Query("""
 			select l from Lesson l

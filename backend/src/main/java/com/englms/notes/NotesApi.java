@@ -30,8 +30,11 @@ public interface NotesApi {
 
 	long countForLesson(UUID lessonId);
 
-	/** Per lesson that has a linked note: the newest one's first 140 characters, in one query. */
-	Map<UUID, String> latestExcerpts(Collection<UUID> lessonIds);
+	/**
+	 * Per lesson that has a linked note of {@code studentId}: the newest one's first 140 characters, in one query (a
+	 * note of another student is never an excerpt, T-M3.4 AC9).
+	 */
+	Map<UUID, String> latestExcerpts(UUID studentId, Collection<UUID> lessonIds);
 
 	/**
 	 * A page of the student's notes, pinned first, then newest; {@code link} {@code all} (null), {@code lesson} or
@@ -39,6 +42,16 @@ public interface NotesApi {
 	 * @throws com.englms.shared.ProblemException 404 for an unknown student, 422 for {@code link}, {@code page} or {@code size}
 	 */
 	Page<NoteView> notesFor(UUID studentId, String link, UUID lessonId, int page, int size);
+
+	/**
+	 * A blank body (validation-rules "notes", T-M3.4 AC10): only whitespace, {@code \p{Z}} and {@code \p{Cf}} code
+	 * points (e.g. U+00A0, U+200B), or empty. Tab, LF, CR and U+200D beside other text keep a body non-blank.
+	 */
+	static boolean isBlank(String body) {
+		return body.codePoints()
+			.allMatch(cp -> Character.isWhitespace(cp) || Character.isSpaceChar(cp)
+					|| Character.getType(cp) == Character.FORMAT);
+	}
 
 	/** A note (m3-schedule-design §5 {@code NoteView}); {@link #toString()} omits the body. */
 	@TutorPrivate

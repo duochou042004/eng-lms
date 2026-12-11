@@ -1,9 +1,6 @@
 {
   "tutor": {
-    "title": "Hôm nay",
-    "navLabel": "Điều hướng gia sư",
-    "emptyTitle": "Chưa có gì ở đây",
-    "emptyDescription": "Các công cụ dạy học của bạn sẽ xuất hiện ở đây."
+    "navLabel": "Điều hướng gia sư"
   },
   "student": {
     "title": "Trang chủ",

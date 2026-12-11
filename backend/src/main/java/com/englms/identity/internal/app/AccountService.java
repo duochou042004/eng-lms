@@ -179,6 +179,14 @@ public class AccountService implements AccountApi {
 
 	@Override
 	@Transactional(readOnly = true)
+	public ZoneId timeZoneOf(UUID userId) {
+		return accounts.findTimeZoneById(userId)
+			.map(ZoneId::of)
+			.orElseThrow(() -> new ProblemException(HttpStatus.NOT_FOUND, ProblemCodes.NOT_FOUND));
+	}
+
+	@Override
+	@Transactional(readOnly = true)
 	public Set<UUID> studentUserIdsWithUsernameContaining(String fragment) {
 		return accounts.findStudentIdsByUsernameNormalizedLike(Like.contains(fragment));
 	}

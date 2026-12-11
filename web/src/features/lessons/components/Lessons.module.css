@@ -114,6 +114,59 @@
   }
 }
 
+/* Today (T-M3.4): the agenda row as a box (not a link) with its own Join and Open links at the end. */
+.todayRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: var(--space-1);
+}
+
+/*
+ * ≥ 768 px: one line per lesson. The list is the grid and each row a subgrid, so the columns line up across rows:
+ * the time and the status as wide as their content, the actions as wide as their widest button (Join wraps above Open,
+ * so rows without Join keep no gap: QA UX-1), the student and the topic share the rest (32:35, the agenda's ratio).
+ */
+@media (width >= 768px) {
+  .todayRows {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 32fr) minmax(0, 35fr) max-content min-content;
+  }
+
+  .todayRows > li,
+  .todayRow {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+    align-items: center;
+  }
+
+  .todayRow {
+    column-gap: var(--space-3);
+  }
+
+  .rowActions {
+    justify-content: flex-end;
+    margin-block-start: 0;
+    white-space: nowrap;
+  }
+}
+
+/* A wrapper that adds no box (Join's focus tracking). */
+.contents {
+  display: contents;
+}
+
 .time {
   font-variant-numeric: tabular-nums;
   font-weight: var(--font-weight-semibold);

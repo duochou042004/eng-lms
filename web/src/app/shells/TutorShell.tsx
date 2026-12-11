@@ -1,19 +1,8 @@
-import { CalendarCheck, CalendarDays, Menu, NotebookPen, Settings, Users } from 'lucide-react'
+import { CalendarCheck, CalendarDays, Menu, Settings, Users } from 'lucide-react'
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Outlet } from 'react-router'
-import {
-  EmptyState,
-  IconButton,
-  NavList,
-  PageHeader,
-  Sheet,
-  Stack,
-  ToastRegion,
-  useMinWidth,
-  type NavItem,
-} from '../../ui'
-import { usePageTitle } from '../routeAnnouncement'
+import { IconButton, NavList, Sheet, ToastRegion, useMinWidth, type NavItem } from '../../ui'
 import styles from './Shell.module.css'
 import { AccountMenu, AccountSection, ShellHomeLink, SkipLink } from './ShellParts'
 import { useFrameFocus } from './useFrameFocus'
@@ -86,17 +75,5 @@ export function TutorShell() {
       )}
       <ToastRegion label={t('toast.region')} dismissLabel={t('toast.dismiss')} />
     </div>
-  )
-}
-
-/** `/tutor/today`: placeholder content until the Today page (M3). */
-export function TutorToday() {
-  const { t } = useTranslation('shell')
-  usePageTitle(t('tutor.title'))
-  return (
-    <Stack gap={6}>
-      <PageHeader title={t('tutor.title')} />
-      <EmptyState icon={<NotebookPen />} title={t('tutor.emptyTitle')} description={t('tutor.emptyDescription')} />
-    </Stack>
   )
 }

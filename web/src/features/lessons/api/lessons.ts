@@ -10,6 +10,8 @@ export type CreateLessonRequest = components['schemas']['CreateLessonRequest']
 export type UpdateLessonRequest = components['schemas']['UpdateLessonRequest']
 export type RescheduleLessonRequest = components['schemas']['RescheduleLessonRequest']
 export type StudentLessonRow = components['schemas']['StudentLessonRow']
+export type TodayResponse = components['schemas']['TodayResponse']
+export type TodayLesson = components['schemas']['TodayLesson']
 
 /** Query keys (packet design notes): the range and detail families; every lessons write invalidates both. */
 export const lessonKeys = {
@@ -18,6 +20,16 @@ export const lessonKeys = {
   detail: (id: string) => ['lessons', id] as const,
   history: (studentId: string) => ['lessons', 'history', studentId] as const,
   studentOptions: ['lessons', 'student-options'] as const,
+  /** Today (T-M3.4): in the lessons family, so every lessons write refreshes it. */
+  today: ['lessons', 'today'] as const,
+}
+
+/** `GET /tutor/dashboard/today` (design §8): the local day, the summary, today's lessons and the next 7 days. */
+export function useToday() {
+  return useQuery({
+    queryKey: lessonKeys.today,
+    queryFn: async (): Promise<TodayResponse> => (await api.GET('/api/v1/tutor/dashboard/today')).data!,
+  })
 }
 
 /** `GET /tutor/lessons?from=&to=&studentId=` (design §3: the visible range, half-open); the previous range stays while the next loads. */

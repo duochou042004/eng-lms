@@ -24,7 +24,7 @@ describe('route focus and document titles', () => {
   it('moves focus to the h1 of a lazy route after a link navigation (tutor → change password)', async () => {
     server.use(sessionAs('TUTOR'))
     renderRoute('/tutor')
-    await h1('Hôm nay')
+    await h1('Hôm nay, Thứ Năm 10/12')
     await openAccountMenu()
     await userEvent.click(screen.getByRole('link', { name: 'Đổi mật khẩu' }))
     const heading = await h1('Đổi mật khẩu')
@@ -57,7 +57,7 @@ describe('route focus and document titles', () => {
     // A reload starts a fresh app with the history stack kept (the current entry is /tutor, reached from /login).
     server.use(sessionAs('TUTOR'))
     renderRoute(['/login', '/tutor'], 1)
-    await h1('Hôm nay')
+    await h1('Hôm nay, Thứ Năm 10/12')
     await waitFor(() => expect(document.title).toBe('Hôm nay · Eng-LMS'))
     expect(document.activeElement).toBe(document.body)
     await userEvent.tab()
@@ -67,7 +67,7 @@ describe('route focus and document titles', () => {
   it('does not move focus on a hash-only change (the skip link target)', async () => {
     server.use(sessionAs('TUTOR'))
     const { router } = renderRoute('/tutor')
-    await h1('Hôm nay')
+    await h1('Hôm nay, Thứ Năm 10/12')
     await act(() => router.navigate('/tutor/today#main')) // T-M2.11: /tutor is /tutor/today
     expect(document.activeElement).toBe(document.body)
   })
@@ -75,7 +75,7 @@ describe('route focus and document titles', () => {
   it('does not move focus when only the search params change (an in-page view change, T-M2.5)', async () => {
     server.use(sessionAs('TUTOR'))
     const { router } = renderRoute('/tutor')
-    await h1('Hôm nay')
+    await h1('Hôm nay, Thứ Năm 10/12')
     await act(() => router.navigate('/tutor/today?view=week'))
     expect(document.activeElement).toBe(document.body)
     await act(() => router.navigate(-1))
@@ -88,7 +88,7 @@ describe('route focus and document titles', () => {
   it('updates the title on a language change without a navigation, and titles English pages', async () => {
     server.use(sessionAs('TUTOR'))
     renderRoute('/tutor')
-    await h1('Hôm nay')
+    await h1('Hôm nay, Thứ Năm 10/12')
     await act(() => changeLocale('en'))
     await waitFor(() => expect(document.title).toBe('Today · Eng-LMS'))
     expect(document.activeElement).toBe(document.body)

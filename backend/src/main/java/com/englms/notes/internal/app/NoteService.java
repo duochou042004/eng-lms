@@ -130,10 +130,10 @@ public class NoteService implements NotesApi {
 
 	@Override
 	@Transactional(readOnly = true)
-	public Map<UUID, String> latestExcerpts(Collection<UUID> lessonIds) {
+	public Map<UUID, String> latestExcerpts(UUID studentId, Collection<UUID> lessonIds) {
 		Map<UUID, String> excerpts = new HashMap<>();
 		if (!lessonIds.isEmpty()) {
-			notes.findLatestExcerpts(lessonIds, EXCERPT_LENGTH).forEach(row -> excerpts.put((UUID) row[0], (String) row[1]));
+			notes.findLatestExcerpts(studentId, lessonIds, EXCERPT_LENGTH).forEach(row -> excerpts.put((UUID) row[0], (String) row[1]));
 		}
 		return excerpts;
 	}
@@ -146,14 +146,17 @@ public class NoteService implements NotesApi {
 		return note;
 	}
 
-	/** validation-rules "notes" body: required, 1–10,000 code points after the trim, no C0 control but tab/LF/CR. */
+	/**
+	 * validation-rules "notes" body: required, 1–10,000 code points after the trim, no C0 control but tab/LF/CR; blank
+	 * (only whitespace, {@code \p{Z}} and {@code \p{Cf}}, e.g. U+00A0 or U+200B) → {@code REQUIRED} (T-M3.4 AC10).
+	 */
 	static String body(String raw, String field, List<FieldProblem> problems) {
 		if (raw != null && CONTROL.matcher(raw).find()) {
 			problems.add(new FieldProblem(field, ProblemCodes.INVALID_FORMAT, "Control characters are not allowed"));
 			return null;
 		}
 		String value = (raw == null) ? "" : raw.strip();
-		if (value.isEmpty()) {
+		if (NotesApi.isBlank(value)) {
 			problems.add(new FieldProblem(field, ProblemCodes.REQUIRED, "Required"));
 			return null;
 		}
