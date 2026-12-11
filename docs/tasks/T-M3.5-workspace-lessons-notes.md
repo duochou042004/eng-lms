@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | in_progress (G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219; T-M3.11 merged, DEC-221; T-M3.9 (c) batched in as Scope 5 / AC9, DEC-221) |
+| Status | in_review (PR #289; OQ-1..3 ruled by DEC-222; G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219; T-M3.11 merged, DEC-221; T-M3.9 (c) batched in as Scope 5 / AC9, DEC-221) |
 | Owner role | FE |
 | Branch | `feature/T-M3.5-workspace-lessons-notes` (from `develop`) |
 | Depends on | T-M3.2 (merged: notes API), T-M3.3 (merged: lesson detail, `lib/time` helpers, the lesson row); after T-M3.4 in the cluster order |
@@ -68,8 +68,9 @@ by the next lesson.
   tutor-only style (a distinct background and the label "Ghi chú riêng" / "Private note").
 - Notes list: one column; a note shows the rendered body, the date, a pin marker, and Edit / Pin / Delete actions (an `IconButton` group with
   labels). Pinned notes first, a separator before the rest.
-- Students list: the Next lesson column takes 20 % at ≥ 1024 px (the others scaled from T-M2.5's shares), is a line in the card below 768 px;
-  the date never breaks.
+- Students list (amended by DEC-222, OQ-1: 20 % at ≥ 1024 px broke the kept T-M2.5 AC12 (t) checks at 768–1024 px): the Next lesson
+  column takes 20 % at ≥ 1280 px (the others × 0.8); at 768–1279 px it is a labelled line in the name cell (T-M2.5's shares unchanged); below
+  768 px a labelled line in the card; the date never breaks.
 - Focus: after a note is deleted, focus moves to the next note's Edit button, else the previous one's, else the "Add note" button; after
   saving an edit, to the note's Edit button; after a tab switch, the tab panel heading.
 - Layering: delete confirms with `ui/ConfirmDialog`; toasts only for success.
