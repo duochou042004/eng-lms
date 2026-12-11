@@ -4,6 +4,8 @@ import static com.englms.identity.Browser.quote;
 import static com.englms.identity.IdentityFixtures.PASSWORD;
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.sql.Connection;
+import java.sql.Statement;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -13,6 +15,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+
+import javax.sql.DataSource;
 
 import jakarta.persistence.EntityManagerFactory;
 
@@ -39,8 +44,8 @@ import tools.jackson.databind.JsonNode;
 
 /**
  * T-M3.2 AC1–AC5 over HTTP on the real port (m3-schedule-design §4, §5): notes CRUD, the list's order and filters,
- * lesson-linked notes (on the lesson, at scheduling, on the detail, the excerpts) and the delete rule. Same context as
- * LessonsApiIntegrationTest.
+ * lesson-linked notes (on the lesson, at scheduling, on the detail, the excerpts) and the delete rule; T-M3.4 AC8–AC10
+ * (T-M3.8: the concurrent delete, the student-scoped excerpt, blank bodies). Same context as LessonsApiIntegrationTest.
  */
 @Tag("container")
 @SpringBootTest(webEnvironment = WebEnvironment.RANDOM_PORT,
@@ -66,6 +71,9 @@ class NotesApiIntegrationTest {
 
 	@Autowired
 	EntityManagerFactory entityManagerFactory;
+
+	@Autowired
+	DataSource dataSource;
 
 	Browser tutor;
 
@@ -404,6 +412,128 @@ class NotesApiIntegrationTest {
 		assertThat(delete(NOTES + "/" + note.path("id").asString() + "?version=0").status()).isEqualTo(204);
 		assertThat(tutor.get(LESSONS + "/" + lid).json().path("deletable").asBoolean()).isTrue();
 		assertThat(delete(LESSONS + "/" + lid + "?version=0").status()).isEqualTo(204);
+	}
+
+	// ---- T-M3.4 AC8: a note against a concurrent lesson delete -----------------------------------------------
+
+	/** Polls PostgreSQL until a backend of this database waits on a row lock (the request under test). */
+	void waitUntilARequestWaitsOnALock() throws InterruptedException {
+		for (int i = 0; i < 3000; i++) {
+			Integer waiting = jdbc.queryForObject("SELECT count(*) FROM pg_stat_activity WHERE datname = current_database() "
+					+ "AND wait_event_type = 'Lock'", Integer.class);
+			if (waiting > 0) {
+				return;
+			}
+			Thread.sleep(20);
+		}
+		throw new AssertionError("the request never waited on the open transaction");
+	}
+
+	/** Runs {@code request} while {@code sql} holds its locks in an open transaction, then commits it. */
+	Response whileOpen(java.util.function.Supplier<Response> request, String... sql) throws Exception {
+		ExecutorService pool = Executors.newSingleThreadExecutor();
+		try (Connection connection = dataSource.getConnection()) {
+			connection.setAutoCommit(false);
+			try (Statement statement = connection.createStatement()) {
+				for (String each : sql) {
+					statement.execute(each);
+				}
+			}
+			CompletableFuture<Response> pending = CompletableFuture.supplyAsync(request, pool);
+			waitUntilARequestWaitsOnALock();
+			connection.commit();
+			return pending.get(60, TimeUnit.SECONDS);
+		}
+		finally {
+			pool.shutdownNow();
+		}
+	}
+
+	@Test
+	void aNoteAddedWhileItsLessonIsBeingDeletedIs404AndLeavesNoNote() throws Exception {
+		String lid = lesson(student("Mai"), "2026-12-10T02:00:00Z");
+
+		Response added = whileOpen(() -> tutor.post(LESSONS + "/" + lid + "/notes", "{\"body\":\"Late note\"}"),
+				"DELETE FROM lesson_session WHERE id = '" + lid + "'");
+
+		assertThat(added.status()).as(added.body()).isEqualTo(404);
+		assertThat(added.code()).isEqualTo("NOT_FOUND");
+		assertThat(jdbc.queryForObject("SELECT count(*) FROM teacher_note", Integer.class)).isZero();
+	}
+
+	@Test
+	void aDeleteWhileANoteIsBeingAddedIs409AndTheNoteStaysLinked() throws Exception {
+		String mai = student("Mai");
+		String lid = lesson(mai, "2026-12-10T02:00:00Z");
+		String nid = UUID.randomUUID().toString();
+
+		// The open transaction is an addNote between its share lock and its commit.
+		Response deleted = whileOpen(() -> delete(LESSONS + "/" + lid + "?version=0"),
+				"SELECT id FROM lesson_session WHERE id = '" + lid + "' FOR SHARE",
+				"INSERT INTO teacher_note (id, student_id, lesson_session_id, body, created_at, updated_at) VALUES ('"
+						+ nid + "', '" + mai + "', '" + lid + "', 'Linked', now(), now())");
+
+		assertThat(deleted.status()).as(deleted.body()).isEqualTo(409);
+		assertThat(deleted.code()).isEqualTo("IN_USE");
+		assertThat(jdbc.queryForObject("SELECT lesson_session_id::text FROM teacher_note WHERE id = ?::uuid",
+				String.class, nid)).isEqualTo(lid);
+	}
+
+	// ---- T-M3.4 AC9: the excerpt is the student's own ------------------------------------------------------
+
+	@Test
+	void anotherStudentsNoteOnTheSameLessonIdIsNeverAnExcerpt() {
+		String mai = student("Mai");
+		String binh = student("Binh");
+		String linked = lesson(mai, "2026-12-10T02:00:00Z");
+		String foreignOnly = lesson(mai, "2026-12-11T02:00:00Z");
+		note(LESSONS + "/" + linked + "/notes", "Mai's note", false);
+		// Rows no API writes (a lesson's note is always of the lesson's student): Binh's, newer, on Mai's lessons.
+		for (String lid : List.of(linked, foreignOnly)) {
+			jdbc.update("""
+					INSERT INTO teacher_note (id, student_id, lesson_session_id, body, created_at, updated_at)
+					VALUES (?::uuid, ?::uuid, ?::uuid, 'Binh secret', now() + interval '1 day', now())""",
+					UUID.randomUUID().toString(), binh, lid);
+		}
+
+		JsonNode upcoming = tutor.get("/api/v1/tutor/students/" + mai + "/lessons?scope=upcoming").json();
+		assertThat(upcoming.get(0).path("noteExcerpt").asString()).isEqualTo("Mai's note");
+		assertThat(upcoming.get(1).path("noteExcerpt").isNull()).isTrue();
+		clock.set(Instant.parse("2026-12-12T00:00:00Z"));
+		JsonNode history = tutor.get("/api/v1/tutor/students/" + mai + "/lessons?scope=history").json().path("items");
+		assertThat(history.get(1).path("noteExcerpt").asString()).isEqualTo("Mai's note");
+		assertThat(history.get(0).path("noteExcerpt").isNull()).isTrue();
+	}
+
+	// ---- T-M3.4 AC10: a body of only space separators and format characters is blank --------------------------
+
+	@Test
+	void aBodyBlankAfterSpaceSeparatorsAndFormatCharactersIsRequired() {
+		String mai = student("Mai");
+		String url = notesOf(mai);
+		String lid = lesson(mai, "2026-12-10T02:00:00Z");
+		// NBSP, ZWSP, ideographic space, line separator, BOM, ZWJ alone, and a mix with a tab.
+		for (String blank : List.of("\u00A0", "\u200B", "\u3000", "\u2028", "\uFEFF", "\u200D",
+				"\t\u00A0\u200B \n")) {
+			String json = "{\"body\":" + quote(blank) + "}";
+			assertThat(fieldCodes(tutor.post(url, json))).as(json).containsExactly("body:REQUIRED");
+			assertThat(fieldCodes(tutor.post(LESSONS + "/" + lid + "/notes", json))).as(json)
+				.containsExactly("body:REQUIRED");
+		}
+		JsonNode note = note(url, "Keep me", false);
+		String id = note.path("id").asString();
+		assertThat(fieldCodes(patch(id, "{\"version\":0,\"body\":" + quote("\u00A0\u200B") + "}")))
+			.containsExactly("body:REQUIRED");
+		assertThat(jdbc.queryForObject("SELECT body FROM teacher_note WHERE id = ?::uuid", String.class, id))
+			.isEqualTo("Keep me");
+
+		// Tab, LF, CR and ZWJ inside text stay valid and are stored as sent.
+		String inside = "a\tb\nc\rd e\u200Df";
+		assertThat(note(url, inside, false).path("body").asString()).isEqualTo(inside);
+		// At scheduling, a blank note is no note (validation-rules "notes").
+		Response scheduled = createLesson(mai, "2026-12-11T02:00:00Z", ",\"note\":" + quote("\u00A0\u200B"));
+		assertThat(scheduled.status()).as(scheduled.body()).isEqualTo(201);
+		assertThat(scheduled.json().path("notes").isEmpty()).isTrue();
 	}
 
 }

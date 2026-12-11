@@ -30,12 +30,12 @@ public interface NoteRepository extends JpaRepository<Note, UUID> {
 
 	long countByLessonId(UUID lessonId);
 
-	/** {@code [lessonId, excerpt]}: per lesson, the newest linked note's first {@code length} characters. */
+	/** {@code [lessonId, excerpt]}: per lesson, the newest linked note of the student, its first {@code length} characters. */
 	@Query(nativeQuery = true, value = """
 			SELECT DISTINCT ON (n.lesson_session_id) n.lesson_session_id, left(n.body, :length)
 			FROM app.teacher_note n
-			WHERE n.lesson_session_id IN (:lessonIds)
+			WHERE n.lesson_session_id IN (:lessonIds) AND n.student_id = :studentId
 			ORDER BY n.lesson_session_id, n.created_at DESC, n.id DESC""")
-	List<Object[]> findLatestExcerpts(Collection<UUID> lessonIds, int length);
+	List<Object[]> findLatestExcerpts(UUID studentId, Collection<UUID> lessonIds, int length);
 
 }

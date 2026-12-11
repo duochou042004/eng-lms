@@ -99,7 +99,7 @@ public class LessonService implements LessonsApi {
 		UUID id = ids.newId();
 		checkOverlap(schedule, List.of(id), body.allowOverlap());
 		Lesson lesson = lessons.saveAndFlush(new Lesson(id, body.studentId(), schedule, title, actor, now));
-		if (body.note() != null && !body.note().isBlank()) {
+		if (body.note() != null && !NotesApi.isBlank(body.note())) {
 			notes.create(lesson.studentId(), id, body.note(), false, actor, "note");
 		}
 		return view(lesson, now);
@@ -158,7 +158,8 @@ public class LessonService implements LessonsApi {
 		List<FieldProblem> problems = new ArrayList<>();
 		LessonFields.version(version, problems);
 		throwIfAny(problems);
-		Lesson lesson = load(id);
+		// Locked before the link checks: a note added concurrently is either seen (409) or refused (404), never unlinked.
+		Lesson lesson = lessons.findForUpdateById(id).orElseThrow(LessonService::notFound);
 		checkVersion(lesson, version);
 		lesson.requireDeletable();
 		if (lessons.findRescheduledFromId(id).isPresent()) {
@@ -247,10 +248,13 @@ public class LessonService implements LessonsApi {
 		return view(copy, now);
 	}
 
-	/** FR-NOTE-01: a note linked to the lesson, of the lesson's student; an unknown lesson → 404. */
+	/**
+	 * FR-NOTE-01: a note linked to the lesson, of the lesson's student; an unknown lesson → 404, also when a concurrent
+	 * delete commits first (the share lock waits for it; T-M3.4 AC8).
+	 */
 	@Transactional
 	public NoteView addNote(UUID id, String body, Boolean pinned, UUID actor) {
-		Lesson lesson = load(id);
+		Lesson lesson = lessons.findForShareById(id).orElseThrow(LessonService::notFound);
 		return notes.create(lesson.studentId(), lesson.id(), body, pinned, actor, "body");
 	}
 
@@ -298,7 +302,7 @@ public class LessonService implements LessonsApi {
 		String name = students.require(studentId).fullName();
 		Instant now = now();
 		List<Lesson> found = lessons.findUpcoming(studentId, now, now.plus(UPCOMING_SPAN));
-		Map<UUID, String> excerpts = notes.latestExcerpts(found.stream().map(Lesson::id).toList());
+		Map<UUID, String> excerpts = notes.latestExcerpts(studentId, found.stream().map(Lesson::id).toList());
 		return found.stream().map(lesson -> studentRow(lesson, name, excerpts)).toList();
 	}
 
@@ -308,7 +312,7 @@ public class LessonService implements LessonsApi {
 		checkPage(page, size);
 		String name = students.require(studentId).fullName();
 		Page<Lesson> found = lessons.findHistory(studentId, now(), PageRequest.of(page, size));
-		Map<UUID, String> excerpts = notes.latestExcerpts(found.getContent().stream().map(Lesson::id).toList());
+		Map<UUID, String> excerpts = notes.latestExcerpts(studentId, found.getContent().stream().map(Lesson::id).toList());
 		return found.map(lesson -> studentRow(lesson, name, excerpts));
 	}
 
