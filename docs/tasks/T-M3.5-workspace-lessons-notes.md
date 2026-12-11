@@ -96,7 +96,7 @@ by the next lesson.
 - A new check that finds a real defect outside this packet's allowed change: OQ at once; `test.fail` only until the LC rules (before G3; L-10).
 
 ## Test plan
-- Implementation: unit (renderer, focus rules, list params, list column), component tests per state, E2E (workspace tabs, notes CRUD, list
+- Implementation: unit (renderer, focus rules, list params, list column), component tests per state, E2E (workspace tabs, notes CRUD, the lesson-detail date format (AC9), list
   sort and URL, the header F3 path) at the 6 viewports; changed specs ×3 by the gate.
 - Independent review (tier H): **SEC**: the renderer (hostile inputs, schemes, `rel`), every private-note surface stays tutor-only;
   **QA+UX**: "what did we do last time?" in one click; notes keyboard-only; a hostile note body; 360/768/1280.

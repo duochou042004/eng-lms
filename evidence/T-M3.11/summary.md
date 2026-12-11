@@ -53,4 +53,4 @@ QA-2 (S4) the pair check's option parser reads `--tsconfig`, `--update-source-me
 `-u`/`--update-snapshots` mode (new `checks.spec.ts` lines red on the old parser, green on the new); QA-5 (S4) the AC6 line above. QA-3,
 QA-4 → T-M3.10 (i), (j); QA-6 accepted (known limits of `expectOneLanguage`: `<1>` markup strings, words under 3 letters, `Intl` output).
 The two changed specs ×3 at 3 viewports: 41 passed, 1 failed (a 403 at sign-in in `freshSession`, before the changed line; T-M3.10 (k)),
-then 42/42 on a rerun. The gate is not rerun for this test-only diff (DEC-131 (6)); CI on the final head is the second run.
+then 42/42 on a rerun. The final head `522d317` was verified by those changed specs ×3 and CI 7/7, not by a second gate run (the T-M3.4 precedent, DEC-219, `b116f8c`; coding-agent-rules §11.6).
