@@ -1,42 +1,38 @@
-# Handoff — 2026-12-11 (T-M3.4 merged; **T-M3.11 first** (PO, DEC-220), then T-M3.5)
+# Handoff — 2026-12-11 (T-M3.11 merged; **T-M3.5 next**)
 
-Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.11** (ready, English UI checks + guards; PO: first) · Last merge on `develop`: `c08e19b` (T-M3.4, PR #284)
-· Next: **T-M3.11 in a new session, before anything else**; then T-M3.5 (FE, tier H)
+Phase/Milestone: P1 / **M3 in_progress** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: **T-M3.5** (ready, FE, tier H) · Last merge on `develop`: `db80587` (T-M3.11, PR #287)
+· Next: T-M3.5, then T-M3.7
 
-## READ FIRST: the English UI gap (PO, DEC-220)
-- Found 2026-12-11 by the PO: since T-M2.6 (21 Nov) five specs captured vi only (34 unsuffixed shots: Settings Account and Workspace,
-  student Home/Account, Schedule, lesson pages) and ~67 older vi states have no en partner. The en catalogues are complete (equal keys, no
-  hard-coded vi), but **nobody has checked those screens' English layout**. Packet `docs/tasks/T-M3.11-en-evidence-and-guard.md` holds the
-  inventory and two guards that make vi-only evidence fail the E2E run. Do it first; brief the implementer and the QA+UX reviewer with
-  "vi AND en, every screen and state" (now also in their agent definitions). Lesson L-15.
+## The English UI gap is closed (DEC-220 → DEC-221)
+- T-M3.11 merged: every screen is checked and captured in vi **and** en. Two E2E guards now enforce it: `evidenceShot` refuses a shot
+  name without `-vi`/`-en` (every run), and the Playwright global teardown fails a **full** run where a project requested `X-vi` without
+  `X-en` or the reverse (filtered/partial runs and the gate's ×3 repeat skip with a logged line). Exemptions: `PAIR_EXEMPTIONS` in
+  `e2e/support/evidence.ts` (only the four dev-server-only `/dev/ui` shots); `expectOneLanguage` runs in every shot. Docs:
+  `docs/09-harness/evidence-protocol.md`. No en-only defect was found; no `web/src` change.
+- Still brief every FE and QA/UX agent with "vi AND en, every screen and state" (DEC-218); a vi-only spec now fails the gate.
 
 ## Where we are
 - **M3 cluster G0 PASS** (PR #267 → `c61a5f9`, DEC-211): design `docs/03-architecture/m3-schedule-design.md`, linear order
-  T-M3.1 → T-M3.2 → T-M3.3 → T-M3.4 → T-M3.5 → T-M3.7.
-- **Done:** T-M3.1 (`a9ffa7f`, DEC-212), T-M3.2 (`13d6bfe`, DEC-214), T-M3.3 (`f80f9da`, DEC-216), **T-M3.4** (`c08e19b`, PR #284, DEC-219):
-  `GET /tutor/dashboard/today` (new read-only `dashboard` module, `AccountApi.timeZoneOf`, `StudentDirectory.countActive`) and `/tutor/today`
-  (`web/src/features/lessons/routes/TodayPage.tsx`), with T-M3.8 as AC8–AC10 (DEC-217). G3 tier H: SEC APPROVED, QA+UX PASS WITH MINOR /
-  APPROVED; UX-1, UX-2 (S3) fixed by the LC as AC11. Final gate PASS on `d416e28` (2195 s); CI 7/7 on `195ec34`.
+  T-M3.1 → T-M3.2 → T-M3.3 → T-M3.4 → (T-M3.11, PO) → T-M3.5 → T-M3.7.
+- **Done:** T-M3.1 (`a9ffa7f`, DEC-212), T-M3.2 (`13d6bfe`, DEC-214), T-M3.3 (`f80f9da`, DEC-216), T-M3.4 (`c08e19b`, DEC-219),
+  **T-M3.11** (`db80587`, PR #287, DEC-221): gate PASS on `56c7f9c` (2124 s); combined QA+UX PASS WITH MINOR / APPROVED; QA-1 (S3), QA-2,
+  QA-5 fixed by the LC; QA-3, QA-4 and a one-off sign-in 403 → T-M3.10 (i)–(k).
+- **T-M3.5 decision (DEC-221):** T-M3.9 (c) (mixed en date formats on the lesson detail) batches into T-M3.5 as Scope 5 / AC9; T-M3.9 (a),
+  (b) (`/tutor/schedule`) stay in T-M3.9 until a packet touches that page. The packet's "changes allowed by AC9" now reads AC8 (a slip).
 - **PO back in the chat (2026-12-11): the DEC-215 delegation has ended.** Rulings the LC would ask about go to the PO again.
-- **PO ruling DEC-218: each changed screen and state checked (axe, overflow, mid-word breaks) and captured in vi and en, `<screen>-<state>-vi.png` / `-en.png`.**
-  T-M3.3's specs and T-M3.4's first specs captured vi only, unsuffixed: a slip by the LC (briefs, reviews). Today fixed (`today.spec.ts`
-  "English UI"); the T-M3.3 screens are T-M3.9 (d); the rule is in the `frontend-standards` self-check and the packet template. **Put it in
-  every FE brief and every QA/UX brief.**
-- **Polish rows:** T-M3.9 (schedule UI S4s + (d) the en pass; batch into T-M3.5 or T-M3.7), **T-M3.10** (Today/notes S4s, FE OQ-1 session
-  observers without `queryFn`, and (h) the account popover closing on a changing Today in full E2E runs: trigger not found).
-- T-M2.39 (e) (the offline Home flake) is **fixed** in T-M3.4 (`b116f8c`), no longer T-M3.7's.
+- **Polish rows:** T-M3.9 (a), (b); **T-M3.10** (Today/notes S4s, FE OQ-1, (h) the popover closing on a changing Today, (i)–(k) from T-M3.11).
 
 ## In flight / uncommitted
-- The T-M3.4 records PR (`docs/T-M3.4-records`): if still open, CI green, `DOCS-REVIEW T-M3.4: PASS` from its docs-reviewer, `LC-APPROVED`,
-  merge-gate. Untracked `evidence/T-M3.{1,2,3,4}/records/` are gate E2E output (leave them).
-- Subagents this session: 5 of 6 (T-M3.4 BE, FE, SEC, QA+UX; records docs-reviewer). A new session starts fresh.
+- The T-M3.11 records PR (`docs/T-M3.11-records`): if still open, CI green, `DOCS-REVIEW T-M3.11: PASS` from its docs-reviewer,
+  `LC-APPROVED`, merge-gate. Untracked `evidence/T-M3.*/records/` are gate E2E output (leave them).
+- Subagents this session: FE ×2, QA+UX, records docs-reviewer.
 
 ## Next steps (in this order)
-1. If the T-M3.4 records PR is still open: merge it (DOCS-REVIEW + LC-APPROVED after CI green, merge-gate).
-2. **T-M3.11 first** (PO, DEC-220): FE implementer, one combined QA+UX reviewer reviewing in vi and en, one gate, merge, records.
-   Then **T-M3.5**: decide first whether T-M3.9 (a)–(c) batches in ((d) moved to T-M3.11); FE implementer, tier H
-   (the Markdown renderer: SEC + QA+UX); vi + en evidence (DEC-218) in the briefs. Then T-M3.7; one records PR per task (DEC-213).
-3. T-M2.39 (c) (UX-1 copy, the PO's call); T-M2.40 and T-M3.10 in the backlog.
+1. If the T-M3.11 records PR is still open: merge it (DOCS-REVIEW + LC-APPROVED after CI green, merge-gate).
+2. **T-M3.5** (ready, FE, tier H): FE implementer on `feature/T-M3.5-workspace-lessons-notes`; SEC (the Markdown renderer, private-note
+   surfaces) and one combined QA+UX reviewer (vi and en); gate once on the final head; merge-gate; one records PR (DEC-213). The Profile
+   move touches ~10 specs; specs landing on `/tutor/today` for another purpose call `quietToday(page)`. Then **T-M3.7**.
+3. T-M2.39 (c) (UX-1 copy, the PO's call); T-M2.40, T-M3.9 (a)–(b) and T-M3.10 in the backlog.
 4. **M2 demo deferred (PO, chat 2026-11-26):** do **not** ask for it before M3's G5; one joint M2 + M3 review after M3.
 
 ## Pending PO decisions / actions

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 |
-| Status | ready (G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219); starts after T-M3.11 (PO, DEC-220) |
+| Status | ready (G0 with the cluster, DEC-211; T-M3.4 merged, DEC-219; T-M3.11 merged, DEC-221; T-M3.9 (c) batched in as Scope 5 / AC9, DEC-221) |
 | Owner role | FE |
 | Branch | `feature/T-M3.5-workspace-lessons-notes` (from `develop`) |
 | Depends on | T-M3.2 (merged: notes API), T-M3.3 (merged: lesson detail, `lib/time` helpers, the lesson row); after T-M3.4 in the cluster order |
@@ -27,6 +27,9 @@ by the next lesson.
   4. Students list (FR-STU-02): a "Next lesson" column (date and time in the account zone, or "—"); the sort control gains "Next lesson" as
      the default; URL values per design §7: no `sort` = next lesson (sends `nextLesson`), `sort=name` (sends `fullName,asc`), `sort=newest`
      (sends `createdAt,desc`), unknown → default.
+  5. (T-M3.9 (c), batched in by DEC-221: this packet changes the lesson detail) one date format per locale on the lesson detail: the en
+     page shows "14:34, 17/12/2026" beside "Tuesday 8 Dec 2026"; every date on it goes through the same `lib/time` format for the locale
+     (vi unchanged unless it mixes formats too).
 - Out of scope (explicit): any backend change (a missing behaviour → OQ to the LC); the student pages and Home (T-M3.7); Plan, Work,
   Materials, Progress tabs (later milestones; no dead tabs); notes on activities (M5); materials and homework on lessons (M4/M5); "recently
   active" sort (T-M5.1/T-M7.7).
@@ -36,7 +39,7 @@ by the next lesson.
 3. Mandatory setup? None. 4. Weekly use? Every lesson. 5. Hard-coded semantics? None.
 
 ## Design notes
-- **Contradiction scan (L-03; changes allowed by AC9, DEC-211 (12)); list each file with its resolution in the summary:**
+- **Contradiction scan (L-03; changes allowed by AC8, DEC-211 (12)); list each file with its resolution in the summary:**
   - (a) Profile at the index (DEC-120 (8); IA §2 moves it to `/profile` when a second tab ships): the specs that open `/tutor/students/:sid`
     and expect Profile content there navigate to `/profile` and keep their assertions: `students-profile.spec.ts`, `students-guardians.spec.ts`,
     `students-learning-profile.spec.ts`, `students-account.spec.ts`, `students-focus.spec.ts`, `students-polish.spec.ts:50,71,100`,
@@ -88,10 +91,12 @@ by the next lesson.
   values of Scope 4 round-trip (back/forward, shared link).
 - AC7: axe, overflow and mid-word-break checks at 360/768/1280 on every new view; keyboard-only completion of the notes actions.
 - AC8: `./scripts/gate.sh` green once on the final head and CI green; existing assertions kept (the changes of Design notes listed).
+- AC9 (T-M3.9 (c)): every date on the lesson detail uses one format per locale, in vi and en (a unit or E2E assertion seen red on the
+  mixed en page), with `-vi`/`-en` shots of the detail.
 - A new check that finds a real defect outside this packet's allowed change: OQ at once; `test.fail` only until the LC rules (before G3; L-10).
 
 ## Test plan
-- Implementation: unit (renderer, focus rules, list params, list column), component tests per state, E2E (workspace tabs, notes CRUD, list
+- Implementation: unit (renderer, focus rules, list params, list column), component tests per state, E2E (workspace tabs, notes CRUD, the lesson-detail date format (AC9), list
   sort and URL, the header F3 path) at the 6 viewports; changed specs ×3 by the gate.
 - Independent review (tier H): **SEC**: the renderer (hostile inputs, schemes, `rel`), every private-note surface stays tutor-only;
   **QA+UX**: "what did we do last time?" in one click; notes keyboard-only; a hostile note body; 360/768/1280.
