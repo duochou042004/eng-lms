@@ -377,6 +377,25 @@
         "tags" : [ "student: lessons" ]
       }
     },
+    "/api/v1/tutor/dashboard/today" : {
+      "get" : {
+        "operationId" : "today",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/TodayResponse"
+                }
+              }
+            },
+            "description" : "Today"
+          }
+        },
+        "summary" : "Today v1: the local date in the account's time zone, the summary line, today's lessons (all but RESCHEDULED) and the SCHEDULED lessons of the next 7 local days, by startsAt",
+        "tags" : [ "tutor: dashboard" ]
+      }
+    },
     "/api/v1/tutor/guardians/{gid}" : {
       "delete" : {
         "operationId" : "delete_2",
@@ -3094,6 +3113,90 @@
           }
         },
         "required" : [ "createdAt", "email", "fullName", "id", "nextLesson", "phone", "status", "username" ]
+      },
+      "TodayLesson" : {
+        "type" : "object",
+        "properties" : {
+          "durationMinutes" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "location" : {
+            "type" : [ "string", "null" ]
+          },
+          "meetingUrl" : {
+            "type" : [ "string", "null" ]
+          },
+          "mode" : {
+            "type" : "string",
+            "enum" : [ "ONLINE", "OFFLINE" ]
+          },
+          "startsAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "status" : {
+            "type" : "string",
+            "enum" : [ "SCHEDULED", "COMPLETED", "STUDENT_ABSENT", "CANCELLED", "RESCHEDULED" ]
+          },
+          "studentId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "studentName" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : [ "string", "null" ]
+          }
+        },
+        "required" : [ "durationMinutes", "id", "location", "meetingUrl", "mode", "startsAt", "status", "studentId", "studentName", "title" ]
+      },
+      "TodayResponse" : {
+        "type" : "object",
+        "properties" : {
+          "date" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/TodaySummary"
+          },
+          "timeZone" : {
+            "type" : "string"
+          },
+          "todayLessons" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TodayLesson"
+            }
+          },
+          "upcoming" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/TodayLesson"
+            }
+          }
+        },
+        "required" : [ "date", "summary", "timeZone", "todayLessons", "upcoming" ]
+      },
+      "TodaySummary" : {
+        "type" : "object",
+        "properties" : {
+          "activeStudents" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "lessonsToday" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "activeStudents", "lessonsToday" ]
       },
       "UpdateGuardianRequest" : {
         "type" : "object",
