@@ -1,9 +1,6 @@
 {
   "tutor": {
-    "title": "Today",
-    "navLabel": "Tutor navigation",
-    "emptyTitle": "Nothing here yet",
-    "emptyDescription": "Your teaching tools will appear here."
+    "navLabel": "Tutor navigation"
   },
   "student": {
     "title": "Home",

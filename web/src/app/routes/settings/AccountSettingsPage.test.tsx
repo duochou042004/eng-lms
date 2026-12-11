@@ -75,7 +75,7 @@ describe('T-M2.6 AC5: Settings in the tutor shell', () => {
     setViewportWidth(360)
     tutorAccount()
     renderRoute('/tutor/today')
-    await h1('Hôm nay')
+    await h1('Hôm nay, Thứ Năm 10/12')
     await userEvent.click(screen.getByRole('button', { name: 'Mở điều hướng' }))
     const drawer = await screen.findByRole('dialog', { name: 'Điều hướng' })
     await userEvent.click(within(drawer).getByRole('link', { name: 'Cài đặt' }))
@@ -354,7 +354,7 @@ describe('T-M2.6 AC6: the Account page', () => {
   it('a failed read of the session keeps the cached values under a warning with Try again', async () => {
     tutorAccount({ displayName: 'Cô Lan' })
     const { router } = renderRoute('/tutor/today')
-    await h1('Hôm nay')
+    await h1('Hôm nay, Thứ Năm 10/12')
     server.use(http.get('*/api/v1/auth/session', () => problem(500, 'INTERNAL_ERROR'), { once: true }))
     await router.navigate('/tutor/settings/account')
     expect(await screen.findByText(/Chưa tải được cài đặt tài khoản mới nhất/)).toBeInTheDocument()

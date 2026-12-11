@@ -18,7 +18,7 @@ import { setViewportWidth } from '../../test/viewport'
 const path = (router: ReturnType<typeof renderRoute>['router']) =>
   router.state.location.pathname + router.state.location.search
 const h1 = (name: string) => screen.findByRole('heading', { level: 1, name })
-const TUTOR_HOME = 'Hôm nay'
+const TUTOR_HOME = 'Hôm nay, Thứ Năm 10/12' // T-M3.4: the greeting with the default Today's date
 const STUDENT_HOME = 'Trang chủ'
 const NOT_FOUND = 'Không tìm thấy trang'
 /** The shell's top bar. (jsdom's role mapping makes PageHeader's `header` inside `main` a banner too; browsers do not.) */
@@ -339,7 +339,7 @@ describe('AC4: the account section (popover, drawer footer, More sheet)', () => 
     expect(await within(menu).findByText('Signed in as co-lan')).toBeInTheDocument()
     expect(screen.getByRole('dialog', { name: 'Account' })).toBe(menu)
     await userEvent.keyboard('{Escape}')
-    expect(await h1('Today')).toBeInTheDocument()
+    expect(await h1('Today, Thursday 10 Dec')).toBeInTheDocument()
     expect(screen.getByRole('navigation', { name: 'Tutor navigation' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Today' })).toBeInTheDocument()
   })

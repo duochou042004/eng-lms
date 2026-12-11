@@ -19,7 +19,7 @@ describe('routes and shells', () => {
   })
 
   it.each([
-    ['TUTOR', '/tutor/today', 'Hôm nay'],
+    ['TUTOR', '/tutor/today', 'Hôm nay, Thứ Năm 10/12'],
     ['STUDENT', '/student/home', 'Trang chủ'],
   ] as const)('/ sends a signed-in %s to the role home %s', async (role, home, title) => {
     server.use(sessionAs(role))
@@ -29,7 +29,8 @@ describe('routes and shells', () => {
   })
 
   it.each([
-    ['/tutor', 'TUTOR', 'Hôm nay'],
+    // T-M3.4: the greeting shows at once (the session zone's date), before Today's data and /meta arrive.
+    ['/tutor', 'TUTOR', /^Hôm nay, /],
     ['/student', 'STUDENT', 'Trang chủ'],
   ] as const)('%s renders its shell with the workspace name from /api/v1/meta', async (path, role, title) => {
     server.use(sessionAs(role))
@@ -88,8 +89,8 @@ describe('routes and shells', () => {
     expect(within(groupEn).getByRole('radio', { name: 'English' })).toHaveAttribute('aria-checked', 'true')
     expect(within(groupEn).getByRole('radio', { name: 'Tiếng Việt' })).toHaveAttribute('aria-checked', 'false')
     await userEvent.keyboard('{Escape}')
-    expect(await screen.findByRole('heading', { level: 1, name: 'Today' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { level: 2, name: 'Nothing here yet' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'Today, Thursday 10 Dec' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 3, name: 'No lessons today' })).toBeInTheDocument() // T-M3.4: Today's empty day
     expect(screen.getByRole('link', { name: 'Skip to main content' })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
     expect(localStorage.getItem(LOCALE_STORAGE_KEY)).toBe('en')

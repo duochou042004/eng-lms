@@ -369,7 +369,7 @@ describe('Add student: the unsaved changes guard (AC6)', { timeout: 20_000 }, ()
     expect(fullName()).toHaveValue('Nguyễn')
     await userEvent.click(nav('Hôm nay'))
     await userEvent.click(within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Bỏ' }))
-    await screen.findByRole('heading', { level: 1, name: 'Hôm nay' })
+    await screen.findByRole('heading', { level: 1, name: 'Hôm nay, Thứ Năm 10/12' })
     expect(path(router)).toBe('/tutor/today')
   })
 

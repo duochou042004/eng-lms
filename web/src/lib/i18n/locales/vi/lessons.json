@@ -185,5 +185,29 @@
     "failed": "Không thực hiện được. Kiểm tra kết nối rồi thử lại.",
     "invalidState": "Trạng thái buổi học đã thay đổi nên không thể làm việc này. Thông tin mới nhất đang hiện ở đây.",
     "inUse": "Không thể xóa: buổi học có ghi chú, hoặc một buổi học khác được dời sang buổi này."
+  },
+  "today": {
+    "title": "Hôm nay",
+    "heading": "Hôm nay, {{date}}",
+    "students_one": "{{count}}\u00a0học viên đang học",
+    "students_other": "{{count}}\u00a0học viên đang học",
+    "lessons_one": "{{count}}\u00a0buổi học hôm nay",
+    "lessons_other": "{{count}}\u00a0buổi học hôm nay",
+    "summary": "{{students}} · {{lessons}}",
+    "addStudent": "Thêm học viên",
+    "schedule": "Lên lịch",
+    "todayHeading": "Buổi học hôm nay",
+    "upcomingHeading": "Sắp tới",
+    "emptyTitle": "Hôm nay không có buổi học",
+    "emptyDescription": "Các buổi học của bạn trong ngày sẽ hiện ở đây, theo giờ bắt đầu.",
+    "upcomingEmpty": "Không có buổi học nào trong 7 ngày tới.",
+    "join": "Vào lớp",
+    "joinName": "với {{name}} (mở trong tab mới)",
+    "open": "Mở",
+    "openName": "buổi học {{time}} với {{name}}",
+    "loading": "Đang tải trang Hôm nay",
+    "errorTitle": "Không tải được trang Hôm nay",
+    "errorDescription": "Kiểm tra kết nối rồi thử lại.",
+    "retry": "Thử lại"
   }
 }

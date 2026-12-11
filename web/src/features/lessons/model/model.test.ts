@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { LessonView, StudentLessonRow } from '../api/lessons'
 import { lessonActions } from './actions'
 import { lastLesson, scheduleDefaults } from './defaults'
+import { joinOpen } from './display'
 import {
   EMPTY_VALUES,
   lessonSchema,
@@ -257,5 +258,25 @@ describe('the schedule URL (IA §5)', () => {
     const month = visibleRange('month', '2027-02-10', 'Europe/London')
     expect(month.days).toHaveLength(28)
     expect(month).toMatchObject({ from: '2027-02-01T00:00:00.000Z', to: '2027-03-01T00:00:00.000Z' })
+  })
+})
+
+describe('the Join window (T-M3.4 UI rules)', () => {
+  const lesson = row({ status: 'SCHEDULED', startsAt: '2026-12-08T03:30:00Z', durationMinutes: 45 })
+  const at = (iso: string) => new Date(iso).getTime()
+
+  it('opens 15 minutes before the start and closes at the end', () => {
+    expect(joinOpen(lesson, at('2026-12-08T03:14:59Z'))).toBe(false)
+    expect(joinOpen(lesson, at('2026-12-08T03:15:00Z'))).toBe(true)
+    expect(joinOpen(lesson, at('2026-12-08T04:14:59Z'))).toBe(true) // in progress
+    expect(joinOpen(lesson, at('2026-12-08T04:15:00Z'))).toBe(false)
+  })
+
+  it('only for a scheduled online lesson with a link', () => {
+    const now = at('2026-12-08T03:30:00Z')
+    expect(joinOpen({ ...lesson, mode: 'OFFLINE', meetingUrl: null }, now)).toBe(false)
+    expect(joinOpen({ ...lesson, meetingUrl: null }, now)).toBe(false)
+    for (const status of ['CANCELLED', 'COMPLETED', 'STUDENT_ABSENT', 'RESCHEDULED'] as const)
+      expect(joinOpen({ ...lesson, status }, now)).toBe(false)
   })
 })

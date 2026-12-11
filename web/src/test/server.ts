@@ -62,12 +62,30 @@ export function studentAccountAs(body: { fullName: string; username: string } = 
   return http.get('*/api/v1/student/account', () => HttpResponse.json(body))
 }
 
-// Default: anonymous visitor; public metadata; a preferences save answered as the tutor's (the language switcher's best-effort call); the student's account (T-M2.7).
+/** A `GET /tutor/dashboard/today` body (TodayResponse, T-M3.4): by default an empty day with no students. */
+export function todayBody(overrides: Record<string, unknown> = {}) {
+  return {
+    date: '2026-12-10',
+    timeZone: 'Asia/Ho_Chi_Minh',
+    summary: { activeStudents: 0, lessonsToday: 0 },
+    todayLessons: [],
+    upcoming: [],
+    ...overrides,
+  }
+}
+
+/** `GET /tutor/dashboard/today` answering `body` (the tutor's start page reads it). */
+export function todayAs(body: Record<string, unknown> = todayBody()) {
+  return http.get('*/api/v1/tutor/dashboard/today', () => HttpResponse.json(body))
+}
+
+// Default: anonymous visitor; public metadata; a preferences save answered as the tutor's (the language switcher's best-effort call); the student's account (T-M2.7); an empty Today (T-M3.4).
 export const handlers = [
   sessionAs(null),
   http.get('*/api/v1/meta', () => HttpResponse.json(META)),
   preferencesAs('TUTOR'),
   studentAccountAs(),
+  todayAs(),
 ]
 
 /** Mock API for component tests (MSW). */

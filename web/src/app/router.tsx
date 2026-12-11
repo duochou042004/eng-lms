@@ -67,7 +67,10 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                 { index: true, loader: indexOf('TUTOR', '/tutor/today') },
                 {
                   path: 'today',
-                  lazy: async () => ({ Component: (await loadShell(() => import('./shells/TutorShell'))).TutorToday }),
+                  // T-M3.4: the start page, a chunk of the lessons feature; loaded like a shell (its failure needs a full load).
+                  lazy: async () => ({
+                    Component: (await loadShell(() => import('../features/lessons/routes/TodayPage'))).TodayPage,
+                  }),
                 },
                 // T-M2.5: each Students page is its own chunk, imported from the feature (not through the shell), so
                 // its form libraries stay out of the tutor's first visit and never reach a student (NFR-PERF-03).

@@ -128,7 +128,7 @@ describe('Log out (FR-AUTH-04, scope 7)', () => {
     expect(path(router)).toBe('/tutor/today')
     expect(queryClient.getQueryData(SESSION_KEY)).toEqual(sessionBody('TUTOR'))
     // The page stays under the open (modal) account popover.
-    expect(screen.getByRole('heading', { level: 1, name: 'Hôm nay', hidden: true })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'Hôm nay, Thứ Năm 10/12', hidden: true })).toBeInTheDocument()
     expect(within(dialog).getByRole('button', { name: 'Đăng xuất' })).toHaveFocus()
     await expectNoAxeViolations(document.body)
   })
@@ -217,7 +217,7 @@ describe('Log out (FR-AUTH-04, scope 7)', () => {
     server.use(sessionAs('TUTOR'))
     queryClient.setQueryData(SESSION_KEY, sessionBody('TUTOR'))
     await router.navigate('/tutor/today')
-    await screen.findByRole('heading', { level: 1, name: 'Hôm nay' })
+    await screen.findByRole('heading', { level: 1, name: 'Hôm nay, Thứ Năm 10/12' })
     server.use(
       sessionAs(null),
       http.get('*/api/v1/meta', () => problem(401, 'SESSION_EXPIRED')),

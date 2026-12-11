@@ -23,3 +23,11 @@ export function useAccountZone(): string {
     }).data ?? DEFAULT_ZONE
   )
 }
+
+/**
+ * The account's zone read once from the cached session, without an observer (T-M3.4: an observer without a `queryFn`
+ * logs "No queryFn" when the session is refetched while it is the session query's only observer).
+ */
+export function cachedAccountZone(queryClient: QueryClient): string {
+  return queryClient.getQueryData<{ timeZone?: string } | null>(SESSION_KEY)?.timeZone ?? DEFAULT_ZONE
+}

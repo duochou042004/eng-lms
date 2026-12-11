@@ -131,7 +131,7 @@ describe('T-M2.7 AC5: the Account link in the account section', () => {
   it('the tutor has no Account link in the account section', async () => {
     server.use(sessionAs('TUTOR'))
     renderRoute('/tutor/today')
-    await h1('Hôm nay')
+    await h1('Hôm nay, Thứ Năm 10/12')
     const popover = await openAccountMenu('TUTOR')
     expect(
       within(popover)

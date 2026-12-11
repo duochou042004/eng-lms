@@ -40,7 +40,7 @@ function otherTab() {
 async function tutorTab(at = '/tutor/today') {
   server.use(sessionAs('TUTOR'))
   const result = renderRoute(at)
-  await screen.findByRole('heading', { level: 1, name: 'Hôm nay' })
+  await screen.findByRole('heading', { level: 1, name: 'Hôm nay, Thứ Năm 10/12' })
   await screen.findByText(META.displayName) // the shell's own GET /meta has settled
   result.queryClient.setQueryData(TUTOR_DATA, [{ name: 'An' }])
   return result
@@ -345,7 +345,7 @@ describe('cross-tab sign-out: the /login notice (T-M2.13 AC2)', () => {
   it("no notice after this tab's own logout", async () => {
     server.use(sessionAs('TUTOR'))
     const { router } = renderRoute('/tutor/today')
-    await screen.findByRole('heading', { level: 1, name: 'Hôm nay' })
+    await screen.findByRole('heading', { level: 1, name: 'Hôm nay, Thứ Năm 10/12' })
     setXsrfCookie()
     server.use(
       http.post('*/api/v1/auth/logout', () => new HttpResponse(null, { status: 204 })),
@@ -385,7 +385,7 @@ describe('cross-tab sign-in/out: the posting tab (T-M2.12 AC7)', () => {
     await userEvent.type(screen.getByLabelText('Tên đăng nhập (bắt buộc)'), 'co-lan')
     await userEvent.type(screen.getByLabelText('Mật khẩu (bắt buộc)'), 'mat-khau-dung')
     await userEvent.click(screen.getByRole('button', { name: 'Đăng nhập' }))
-    await screen.findByRole('heading', { level: 1, name: 'Hôm nay' })
+    await screen.findByRole('heading', { level: 1, name: 'Hôm nay, Thứ Năm 10/12' })
     await waitFor(() => expect(tab.received).toEqual([{ type: 'signed-in' }]))
   })
 
@@ -408,7 +408,7 @@ describe('cross-tab sign-in/out: the posting tab (T-M2.12 AC7)', () => {
       const tab = otherTab()
       server.use(sessionAs('TUTOR'))
       renderRoute('/tutor/today')
-      await screen.findByRole('heading', { level: 1, name: 'Hôm nay' })
+      await screen.findByRole('heading', { level: 1, name: 'Hôm nay, Thứ Năm 10/12' })
       setXsrfCookie()
       server.use(http.post('*/api/v1/auth/logout', answer), sessionAs(null))
       await openAccountMenu()
@@ -426,7 +426,7 @@ describe('cross-tab sign-in/out: the posting tab (T-M2.12 AC7)', () => {
     const tab = otherTab()
     server.use(sessionAs('TUTOR'))
     const { router } = renderRoute('/tutor/today')
-    await screen.findByRole('heading', { level: 1, name: 'Hôm nay' })
+    await screen.findByRole('heading', { level: 1, name: 'Hôm nay, Thứ Năm 10/12' })
     setXsrfCookie()
     server.use(http.post('*/api/v1/auth/logout', answer))
     await openAccountMenu()

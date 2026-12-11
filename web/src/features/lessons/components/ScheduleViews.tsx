@@ -2,21 +2,11 @@ import { MapPin, Video } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router'
-import { formatDayHeading, instantToZonedParts, weekdayOf } from '../../../lib/time/zoned'
+import { formatDayHeading, weekdayOf } from '../../../lib/time/zoned'
 import { LESSON_STATUS, StatusBadge, useMinWidth } from '../../../ui'
 import type { LessonRow } from '../api/lessons'
-import { useTimeRange } from '../model/display'
+import { byDay, useTimeRange } from '../model/display'
 import styles from './Lessons.module.css'
-
-/** The lessons of each visible day (in the account's zone). */
-function byDay(lessons: readonly LessonRow[], zone: string) {
-  const days = new Map<string, LessonRow[]>()
-  for (const lesson of lessons) {
-    const { date } = instantToZonedParts(lesson.startsAt, zone)
-    days.set(date, [...(days.get(date) ?? []), lesson])
-  }
-  return days
-}
 
 /** A mode as an icon with its name for assistive technology. */
 export function ModeIcon({ mode }: { mode: LessonRow['mode'] }) {
