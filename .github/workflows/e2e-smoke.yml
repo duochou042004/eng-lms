@@ -20,7 +20,7 @@ concurrency:
 jobs:
   e2e-smoke:
     runs-on: ubuntu-26.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     services:
       postgres:
         # Same image as the dev stack (tech-stack §7), pinned by index digest.

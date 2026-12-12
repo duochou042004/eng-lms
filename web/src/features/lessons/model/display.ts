@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { hasClientNavigated } from '../../../lib/navigation'
 import { formatDayHeading, formatTime, instantToZonedParts, sameZone } from '../../../lib/time/zoned'
 import type { LessonRow } from '../api/lessons'
 
@@ -30,6 +31,15 @@ export function useLessonWhen() {
     time: timeRange(lesson.startsAt, lesson.durationMinutes, zone),
     day: formatDayHeading(instantToZonedParts(lesson.startsAt, zone).date, i18n.language, withYear),
   })
+}
+
+/** "09:00–10:00, Thứ Ba, 15/12/2026": Join's and the row's accessible names. */
+export function useLessonName() {
+  const when = useLessonWhen()
+  return (lesson: Pick<LessonRow, 'startsAt' | 'durationMinutes'>, zone: string) => {
+    const { time, day } = when(lesson, zone)
+    return `${time}, ${day}`
+  }
 }
 
 /** The lessons of each visible day (in the account's zone), in their order. */
@@ -82,4 +92,18 @@ export function useMinuteClock() {
     return () => clearTimeout(timer)
   }, [now])
   return now
+}
+
+/**
+ * Route focus moves to `main h1` right after a navigation, but a detail page's `h1` arrives with its data: when it arrives
+ * after a client-side navigation and focus was lost to the body meanwhile, it moves there (as the student workspace).
+ */
+export function useFocusWhenLoaded(loaded: boolean) {
+  const done = useRef(false)
+  useEffect(() => {
+    if (!loaded || done.current) return
+    done.current = true
+    if (hasClientNavigated() && document.activeElement === document.body)
+      document.querySelector<HTMLElement>('main h1')?.focus()
+  }, [loaded])
 }

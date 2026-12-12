@@ -235,5 +235,14 @@
     "errorDescription": "Check your connection and try again.",
     "retry": "Try again",
     "lessonsLabel": "Lesson {{when}}"
+  },
+  "student": {
+    "title": "Lessons",
+    "upcomingHeading": "Upcoming",
+    "historyHeading": "History",
+    "historyEmptyDescription": "Lessons that have taken place show here, newest first.",
+    "back": "Back to lessons",
+    "summary": "Lesson summary",
+    "joinLater": "Join appears 15 minutes before the start."
   }
 }

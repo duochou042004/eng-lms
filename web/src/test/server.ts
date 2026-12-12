@@ -100,6 +100,26 @@ export function studentLessonsAs(upcoming: unknown[] = [], history: unknown[] = 
   })
 }
 
+/**
+ * The signed-in student's own lessons (T-M3.7: `/student/lessons`, the lesson page and Home's Next lesson): none upcoming
+ * and an empty history page by default; `history` is cut into pages of the request's `size`.
+ */
+export function myLessonsAs(upcoming: unknown[] = [], history: unknown[] = []) {
+  return http.get('*/api/v1/student/lessons', ({ request }) => {
+    const query = new URL(request.url).searchParams
+    if (query.get('scope') === 'upcoming') return HttpResponse.json(upcoming)
+    const size = Number(query.get('size') ?? 20)
+    const page = Number(query.get('page') ?? 0)
+    return HttpResponse.json({
+      items: history.slice(page * size, (page + 1) * size),
+      page,
+      size,
+      totalItems: history.length,
+      totalPages: Math.ceil(history.length / size),
+    })
+  })
+}
+
 /** A student's notes (T-M3.5): an empty page by default. */
 export function studentNotesAs(items: unknown[] = []) {
   return http.get('*/api/v1/tutor/students/:sid/notes', () =>
@@ -107,7 +127,7 @@ export function studentNotesAs(items: unknown[] = []) {
   )
 }
 
-// Default: anonymous visitor; public metadata; a preferences save answered as the tutor's (the language switcher's best-effort call); the student's account (T-M2.7); an empty Today (T-M3.4); a student's lessons and notes, none (T-M3.5).
+// Default: anonymous visitor; public metadata; a preferences save answered as the tutor's (the language switcher's best-effort call); the student's account (T-M2.7); an empty Today (T-M3.4); a student's lessons and notes, none (T-M3.5); the signed-in student's own lessons, none (T-M3.7).
 export const handlers = [
   sessionAs(null),
   http.get('*/api/v1/meta', () => HttpResponse.json(META)),
@@ -116,6 +136,7 @@ export const handlers = [
   todayAs(),
   studentLessonsAs(),
   studentNotesAs(),
+  myLessonsAs(),
 ]
 
 /** Mock API for component tests (MSW). */

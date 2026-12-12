@@ -467,3 +467,12 @@
   align-items: center;
   gap: var(--space-1) var(--space-3);
 }
+
+/* The student's lessons pages (T-M3.7): one column at every width, within 40rem (UI rules). */
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-inline-size: 0;
+  max-inline-size: var(--size-reading-max);
+}

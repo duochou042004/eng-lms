@@ -11,16 +11,18 @@ import '../i18n'
 import styles from './Lessons.module.css'
 import { LessonStatusBadge } from './ScheduleViews'
 
-/** The date and time, each never broken inside (UI rules); a link to the lesson's detail when `link`. */
-export function LessonWhen({ lesson, zone, link }: { lesson: StudentLessonRow; zone: string; link?: boolean }) {
+type When = Pick<StudentLessonRow, 'startsAt' | 'durationMinutes'>
+
+/** The date and time, each never broken inside (UI rules); a link to `to` (the lesson's detail) when given. */
+export function LessonWhen({ lesson, zone, to }: { lesson: When; zone: string; to?: string }) {
   const when = useLessonWhen()(lesson, zone)
   const text = (
     <>
       <span className={styles.nowrap}>{when.time},</span> <span className={styles.nowrap}>{when.day}</span>
     </>
   )
-  return link ? (
-    <Link to={`/tutor/lessons/${lesson.id}`} className={styles.whenLink}>
+  return to ? (
+    <Link to={to} className={styles.whenLink}>
       <span>{text}</span>
     </Link>
   ) : (
@@ -29,7 +31,7 @@ export function LessonWhen({ lesson, zone, link }: { lesson: StudentLessonRow; z
 }
 
 /** Join (inside its window, T-M3.4 rules; kept while focused) for an online lesson; `name` completes its accessible name. */
-export function JoinLink({ lesson, now, name }: { lesson: StudentLessonRow; now: number; name: string }) {
+export function JoinLink({ lesson, now, name }: { lesson: Parameters<typeof joinOpen>[0]; now: number; name: string }) {
   const { t } = useTranslation('lessons')
   const [focused, setFocused] = useState(false)
   if (!joinOpen(lesson, now) && !focused) return null
@@ -80,7 +82,7 @@ export function TimelineRow({ lesson, zone }: { lesson: StudentLessonRow; zone: 
   return (
     <li className={styles.card}>
       <span className={styles.when}>
-        <LessonWhen lesson={lesson} zone={zone} link />
+        <LessonWhen lesson={lesson} zone={zone} to={`/tutor/lessons/${lesson.id}`} />
         <LessonStatusBadge status={lesson.status} />
       </span>
       <LessonContent lesson={lesson} />

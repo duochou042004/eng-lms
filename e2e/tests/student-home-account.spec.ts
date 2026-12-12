@@ -273,6 +273,9 @@ test.describe("the shared student", () => {
     // Home once (its code and fonts load), then another shell page, so going back to Home needs no download offline.
     await page.goto("/student/home");
     await expect(greeting(page)).toHaveText(/^Chào buổi (sáng|chiều|tối), .+/);
+    // T-M3.7: the Next lesson card has loaded before leaving (no request of it in flight when going offline).
+    const nextLesson = page.getByRole("region", { name: "Buổi học tới" });
+    await expect(nextLesson.locator("ul, p")).toBeVisible();
     await page.goto("/student/nope");
     await expect(h1(page, "Không tìm thấy trang")).toBeVisible();
     reads = 0;
@@ -281,9 +284,14 @@ test.describe("the shared student", () => {
     await expect(h1(page, "Trang chủ")).toBeVisible();
     await expect(greeting(page)).toHaveText(/^Chào buổi (sáng|chiều|tối)!$/);
     await expect(page.getByRole("alert")).toHaveCount(0);
+    // T-M3.7: the card shows its loading line (its chunk and data wait for the network), never an alert.
+    await expect(
+      page.getByRole("status", { name: "Đang tải buổi học tới" }),
+    ).toHaveAttribute("aria-busy", "true");
     expect(reads).toBe(0);
     await context.setOffline(false);
     await expect(greeting(page)).toHaveText(/^Chào buổi (sáng|chiều|tối), .+/);
+    await expect(nextLesson.locator("ul, p")).toBeVisible();
     expect(reads).toBe(1);
     // Only a font the page asked for while offline, or a stale `/meta` refetch that started as the context went offline
     // (T-M2.39 (e), moved into T-M3.4): the browser's own log, not the product's; `reads` above still proves no account read.
@@ -317,9 +325,9 @@ test.describe("the shared student", () => {
       steps.expectAtMost(2);
       log[from] = steps.steps;
     }
-    // The student nav stays Home (and More).
+    // The student nav: Home and Lessons (T-M3.7, IA §3), and More.
     const nav = page.getByRole("navigation", { name: "Điều hướng học viên" });
-    await expect(nav.getByRole("link")).toHaveText(["Trang chủ"]);
+    await expect(nav.getByRole("link")).toHaveText(["Trang chủ", "Buổi học"]);
     await evidenceRecord(testInfo, "ac9a-account-steps", log);
   });
 

@@ -177,3 +177,8 @@
   border-block-start: var(--border-width) solid var(--color-border);
   background: var(--color-surface);
 }
+
+/* The student's Home: one column within 40rem at every width (T-M2.39 (b), T-M3.7). */
+.column {
+  max-inline-size: var(--size-reading-max);
+}
