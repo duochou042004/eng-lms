@@ -179,6 +179,27 @@ while it loads or when it fails, no alert), then the empty state (Goals, To do, 
 alert with Retry in that block only), the Language switcher, Time zone with Save (the tutor's Account form without Display name), and Change
 password. The account section (More sheet below 768 px, account menu at ≥ 768 px) shows an **Account** link above Change password for a student
 only; the nav items stay Home (and More). The student shell now holds the toast region, above the bottom tabs below 768 px.
+**Lessons as built (T-M3.7; FR-LES-07, FR-DASH-03 M3 part, m3-schedule-design §5.1, §6, §9):** the nav item **Lessons** ("Buổi học",
+icon `CalendarDays`, `/student/lessons`, after Home; the bottom tabs are Home, Lessons, More). `/student/lessons`
+(`features/lessons/routes/StudentLessonsPage.tsx`, its own chunk; read-only, no booking): one column within 40rem at every width, the `h1`
+Lessons (the zone note when the account's zone is not the browser's), then **Upcoming** ("Sắp tới", `h2`; `GET /student/lessons?scope=upcoming`:
+the next 30 days, a lesson in progress until its end) and **History** ("Đã học", `h2`; `scope=history`, newest first, pages of 20 with
+**Load more** "Xem thêm": focus stays on it while pages remain, then moves to the first new lesson's link). A row: the date and time
+(the link to the lesson, a 44 px target, each part never wrapping), the status, the topic (breaking at spaces; "No topic" when empty),
+the format, and **Join** ("Vào lớp", a new tab, `rel="noopener noreferrer"`) only for a scheduled online lesson with a link from 15 minutes
+before the start to its end on the client clock, re-evaluated each minute (the T-M3.4 helper; a focused Join stays until it loses focus).
+States: a skeleton per section, an `InlineAlert` with Try again per section (focus to the section heading), "No lessons in the next 30
+days" and the History first-use empty state. `/student/lessons/:lid` (`StudentLessonPage.tsx`): the `h1` (the topic, else "Lesson
+{day}"), the status and Join (header action, in its window only), then Time, Format (with "Join appears 15 minutes before the start" for an
+online lesson before its window; the meeting link itself is not shown), Place (in person) and **Lesson summary** (COMPLETED only). Another
+student's, a rescheduled, an unknown or a malformed id: the not-found view with "Back to lessons". Only `StudentLessonResponse` fields
+are shown: never a cancel reason, an attendance note or a private note (ADR-0016; E2E-checked on every student page). **Home:** the
+**Next lesson** card ("Buổi học tới", `h2`; the first `scope=upcoming` lesson as a row with Join, or "No lessons in the next 30 days")
+between the greeting and the empty state (now "Your tasks and results will appear here"). Home itself stays in the student shell's chunk;
+the card is the lessons feature's own chunk, which the router hands to Home as a loader and Home loads only while online (the shell's
+first visit loads no lessons code, and Home still renders offline after any student page). Offline the card shows its loading line
+(or its last answer) and never an alert; nothing is requested until the network is back. Home's content is one column within 40rem
+(T-M2.39 (b)).
 **During an attempt** the navigation is hidden: a focused header shows the title, timer, save status and Exit (autosaved).
 
 ## 4. Public routes

@@ -26,6 +26,9 @@ import { RouteLoading } from './routes/RouteLoading'
  * visitor. Every child imports its shell's module, so each shell stays one lazy chunk; the Students pages (T-M2.5) are
  * their own chunks.
  */
+/** Home's Next lesson card (T-M3.7), from the lessons feature (the router composes features into the shells). */
+const loadNextLesson = async () => (await import('../features/lessons/components/StudentLessons')).StudentNextLesson
+
 export function createRoutes(queryClient: QueryClient): RouteObject[] {
   const guard = createGuards(queryClient)
   // React Router runs the parent's and the child's loaders in parallel: the index redirect waits for the role guard, so
@@ -187,8 +190,24 @@ export function createRoutes(queryClient: QueryClient): RouteObject[] {
                 { index: true, loader: indexOf('STUDENT', '/student/home') },
                 {
                   path: 'home',
+                  // T-M3.7: Home stays in the shell chunk (it renders offline after any student page); the lessons
+                  // feature's Next lesson card is a chunk of its own that Home loads while online.
+                  lazy: async () => {
+                    const { StudentHome } = await loadShell(() => import('./shells/StudentShell'))
+                    return { Component: () => <StudentHome loadNextLesson={loadNextLesson} /> }
+                  },
+                },
+                // T-M3.7: the student's lessons, each its own chunk of the lessons feature.
+                {
+                  path: 'lessons',
                   lazy: async () => ({
-                    Component: (await loadShell(() => import('./shells/StudentShell'))).StudentHome,
+                    Component: (await import('../features/lessons/routes/StudentLessonsPage')).StudentLessonsPage,
+                  }),
+                },
+                {
+                  path: 'lessons/:lessonId',
+                  lazy: async () => ({
+                    Component: (await import('../features/lessons/routes/StudentLessonPage')).StudentLessonPage,
                   }),
                 },
                 // T-M2.7: its own chunk (the shared account form and the ComboBox stay out of the first visit); it

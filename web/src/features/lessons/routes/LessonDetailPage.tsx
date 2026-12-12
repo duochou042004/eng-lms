@@ -1,10 +1,9 @@
-import { useEffect, useRef, useState, type ComponentType } from 'react'
+import { useEffect, useState, type ComponentType } from 'react'
 import { flushSync } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate, useParams } from 'react-router'
 import { ApiError, type LessonOverlap } from '../../../lib/api'
 import { usePageTitle } from '../../../lib/i18n/pageTitle'
-import { hasClientNavigated } from '../../../lib/navigation'
 import { formatDayHeading, formatZonedDateTime, instantToZonedParts } from '../../../lib/time/zoned'
 import {
   Button,
@@ -36,7 +35,7 @@ import { LessonForm } from '../components/LessonForm'
 import styles from '../components/Lessons.module.css'
 import { OverlapWarning } from '../components/OverlapWarning'
 import { LessonStatusBadge, ModeIcon } from '../components/ScheduleViews'
-import { useTimeRange, useZoneNote } from '../model/display'
+import { useFocusWhenLoaded, useTimeRange, useZoneNote } from '../model/display'
 import '../i18n'
 import { lessonActions } from '../model/actions'
 import { LIMITS, toFormValues, toPatchRequest, toRescheduleRequest } from '../model/lessonForm'
@@ -583,18 +582,4 @@ function LessonDetail({ lesson, refetch, Notes }: LessonDetailProps) {
       />
     </Stack>
   )
-}
-
-/**
- * Route focus moves to `main h1` right after a navigation, but this page's `h1` arrives with its data: when it arrives
- * after a client-side navigation and focus was lost to the body meanwhile, it moves there (as the student workspace).
- */
-function useFocusWhenLoaded(loaded: boolean) {
-  const done = useRef(false)
-  useEffect(() => {
-    if (!loaded || done.current) return
-    done.current = true
-    if (hasClientNavigated() && document.activeElement === document.body)
-      document.querySelector<HTMLElement>('main h1')?.focus()
-  }, [loaded])
 }

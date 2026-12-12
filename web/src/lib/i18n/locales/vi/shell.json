@@ -6,7 +6,8 @@
     "title": "Trang chủ",
     "navLabel": "Điều hướng học viên",
     "emptyTitle": "Chưa có gì ở đây",
-    "emptyDescription": "Bài học và nhiệm vụ của bạn sẽ xuất hiện ở đây.",
+    "emptyDescription": "Bài tập và kết quả của bạn sẽ xuất hiện ở đây.",
+    "nextLoading": "Đang tải buổi học tới",
     "greeting": {
       "morning": "Chào buổi sáng, {{name}}",
       "afternoon": "Chào buổi chiều, {{name}}",
@@ -24,6 +25,7 @@
     "schedule": "Lịch dạy",
     "settings": "Cài đặt",
     "home": "Trang chủ",
+    "lessons": "Buổi học",
     "more": "Thêm",
     "open": "Mở điều hướng",
     "drawerTitle": "Điều hướng",

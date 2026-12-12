@@ -108,13 +108,13 @@ describe('T-M2.7 AC5: the Account link in the account section', () => {
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     await waitFor(() => expect(router.state.location.pathname).toBe('/student/account'))
     await waitFor(() => expect(screen.getByRole('heading', { level: 1, name: 'Tài khoản' })).toHaveFocus())
-    // The nav items stay Home (and More).
+    // The nav items: Home and Lessons (T-M3.7, IA §3), and More.
     const tabs = screen.getByRole('navigation', { name: 'Điều hướng học viên' })
     expect(
       within(tabs)
         .getAllByRole('link')
         .map((l) => l.textContent),
-    ).toEqual(['Trang chủ'])
+    ).toEqual(['Trang chủ', 'Buổi học'])
   })
 
   it('a student, account popover at ≥ 768 px: the link closes the popover and opens the page', async () => {

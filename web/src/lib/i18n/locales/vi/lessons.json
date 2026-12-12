@@ -235,5 +235,14 @@
     "errorDescription": "Kiểm tra kết nối rồi thử lại.",
     "retry": "Thử lại",
     "lessonsLabel": "Buổi học {{when}}"
+  },
+  "student": {
+    "title": "Buổi học",
+    "upcomingHeading": "Sắp tới",
+    "historyHeading": "Đã học",
+    "historyEmptyDescription": "Các buổi học đã diễn ra sẽ hiện ở đây, mới nhất trước.",
+    "back": "Về danh sách buổi học",
+    "summary": "Tóm tắt buổi học",
+    "joinLater": "Nút Vào lớp hiện từ 15 phút trước giờ học."
   }
 }

@@ -6,7 +6,8 @@
     "title": "Home",
     "navLabel": "Student navigation",
     "emptyTitle": "Nothing here yet",
-    "emptyDescription": "Your lessons and tasks will appear here.",
+    "emptyDescription": "Your tasks and results will appear here.",
+    "nextLoading": "Loading the next lesson",
     "greeting": {
       "morning": "Good morning, {{name}}",
       "afternoon": "Good afternoon, {{name}}",
@@ -24,6 +25,7 @@
     "schedule": "Schedule",
     "settings": "Settings",
     "home": "Home",
+    "lessons": "Lessons",
     "more": "More",
     "open": "Open navigation",
     "drawerTitle": "Navigation",
