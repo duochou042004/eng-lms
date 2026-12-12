@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-11T17:08:50Z",
-  "updatedBy": "lead-coordinator (T-M3.5 records)",
+  "updatedAt": "2026-12-12T01:46:57Z",
+  "updatedBy": "lead-coordinator (T-M3.7 start)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,13 +32,13 @@
   "currentTask": {
     "id": "T-M3.7",
     "title": "Student Lessons pages and the Home Next lesson card",
-    "status": "ready",
+    "status": "in_progress",
     "ownerRole": "FE",
     "branch": "feature/T-M3.7-student-lessons",
     "packet": "docs/tasks/T-M3.7-student-lessons.md",
     "pr": null,
     "lastCommit": null,
-    "startedAt": null,
+    "startedAt": "2026-12-12T01:46:57Z",
     "nextSteps": [
       "New session: FE implementer per the packet; reviewers per its risk tier; vi + en evidence for every screen and state (DEC-218; the T-M3.11 guards fail a run otherwise); gate once on the final head; merge-gate; one records PR (DEC-213)",
       "Specs that land on /tutor/today for another purpose call quietToday(page)"
@@ -2232,6 +2232,11 @@
       "at": "2026-12-11T08:57:07Z",
       "actor": "lead-coordinator",
       "event": "PO ruling DEC-220: English UI checks for every screen first; packet T-M3.11 ready (34 unsuffixed vi-only shots, ~67 unpaired vi states, two guards); T-M3.5 moves to nextTask; rule added to the implementer, QA and UX agent definitions; L-15"
+    },
+    {
+      "at": "2026-12-12T01:46:57Z",
+      "actor": "lead-coordinator",
+      "event": "New LC session (PO chose to continue T-M3.7 here): T-M3.7 in_progress on feature/T-M3.7-student-lessons; FE implementer next."
     }
   ]
 }
