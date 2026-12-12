@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-12T01:46:57Z",
-  "updatedBy": "lead-coordinator (T-M3.7 start)",
+  "updatedAt": "2026-12-12T02:34:13Z",
+  "updatedBy": "lead-coordinator (T-M3.7 in review)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,16 +32,16 @@
   "currentTask": {
     "id": "T-M3.7",
     "title": "Student Lessons pages and the Home Next lesson card",
-    "status": "in_progress",
+    "status": "in_review",
     "ownerRole": "FE",
     "branch": "feature/T-M3.7-student-lessons",
     "packet": "docs/tasks/T-M3.7-student-lessons.md",
-    "pr": null,
-    "lastCommit": null,
+    "pr": "291",
+    "lastCommit": "2f6099f",
     "startedAt": "2026-12-12T01:46:57Z",
     "nextSteps": [
-      "New session: FE implementer per the packet; reviewers per its risk tier; vi + en evidence for every screen and state (DEC-218; the T-M3.11 guards fail a run otherwise); gate once on the final head; merge-gate; one records PR (DEC-213)",
-      "Specs that land on /tutor/today for another purpose call quietToday(page)"
+      "G3: one combined QA+UX reviewer (vi and en, the packet's privacy line); CI green on the final head; QA-VERDICT, UX-REVIEW, LC-APPROVED as separate comments; merge-gate; one records PR (DEC-213)",
+      "Then M3's G5: ask the PO before the regression run; then the joint M2 + M3 PO review (DEC-206)"
     ],
     "trace": [
       "DEC-211",
@@ -2237,6 +2237,11 @@
       "at": "2026-12-12T01:46:57Z",
       "actor": "lead-coordinator",
       "event": "New LC session (PO chose to continue T-M3.7 here): T-M3.7 in_progress on feature/T-M3.7-student-lessons; FE implementer next."
+    },
+    {
+      "at": "2026-12-12T02:34:13Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.7 implemented (2f6099f; gate PASS 13 steps, 1011 s, web-only); PR #291 opened; combined QA+UX review next."
     }
   ]
 }
