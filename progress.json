@@ -16,7 +16,7 @@
       }
     ]
   },
-  "updatedAt": "2026-12-12T02:34:13Z",
+  "updatedAt": "2026-12-12T03:32:00Z",
   "updatedBy": "lead-coordinator (T-M3.7 in review)",
   "phase": {
     "id": "P1",
@@ -2242,6 +2242,11 @@
       "at": "2026-12-12T02:34:13Z",
       "actor": "lead-coordinator",
       "event": "T-M3.7 implemented (2f6099f; gate PASS 13 steps, 1011 s, web-only); PR #291 opened; combined QA+UX review next."
+    },
+    {
+      "at": "2026-12-12T03:32:00Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.7 G3: combined QA+UX PASS WITH MINOR / APPROVED (three S4). CI e2e-smoke timed out at 25 min twice (no failing test, 933 tests); PO ruling DEC-224 raises the ceiling to 40 min on this branch."
     }
   ]
 }
