@@ -1,0 +1,93 @@
+# Trimmed gate log (every gate: line and the result lines); full log in evidence/T-M3.7/raw/ (git-ignored).
+gate: logging to evidence/T-M3.7/gate-20261212T021540Z.log
+gate: 2f6099f 2026-12-12T02:15:40Z, steps: docs scripts backend web-install web-lint web-typecheck web-test web-build web-budget web-contrast contract-drift qa-typecheck e2e
+gate: ==> docs
+docs-check: PASS (457 markdown files, progress.json valid, sources intact, prompt within limit, records consistent, handoff archived, table code spans escaped, text-only CI inputs clean)
+gate: <== docs OK (1s)
+gate: ==> scripts
+check-path-ownership.sh
+gate: <== scripts OK (208s)
+gate: ==> backend
+gate: backend skipped: no backend/ or api/ change (CI runs it; ENGLMS_GATE_FULL=1 forces it)
+gate: <== backend OK (0s)
+gate: ==> web-install
+gate: <== web-install OK (0s)
+gate: ==> web-lint
+gate: <== web-lint OK (6s)
+gate: ==> web-typecheck
+gate: <== web-typecheck OK (7s)
+gate: ==> web-test
+ Test Files  93 passed (93)
+      Tests  1195 passed (1195)
+gate: <== web-test OK (59s)
+gate: ==> web-build
+gate: <== web-build OK (8s)
+gate: ==> web-budget
+ok    student   197.3 KB gz ≤ 200 KB  (14 chunks)
+ok    tutor     196.6 KB gz ≤ 300 KB  (13 chunks)
+budget: PASS
+gate: <== web-budget OK (0s)
+gate: ==> web-contrast
+ok    15.98:1 ≥ 4.5  --color-text (#1f1d1a) on --color-bg (#faf9f7)  body text
+ok    16.81:1 ≥ 4.5  --color-text (#1f1d1a) on --color-surface (#fff)  body text
+ok    14.91:1 ≥ 4.5  --color-text (#1f1d1a) on --color-surface-sunken (#f3f1ed)  body text
+ok     7.36:1 ≥ 4.5  --color-text-muted (#57524a) on --color-bg (#faf9f7)  body text
+ok     7.75:1 ≥ 4.5  --color-text-muted (#57524a) on --color-surface (#fff)  body text
+ok     6.87:1 ≥ 4.5  --color-text-muted (#57524a) on --color-surface-sunken (#f3f1ed)  body text
+ok     5.49:1 ≥ 4.5  --color-text-subtle (#6b655b) on --color-bg (#faf9f7)  body text
+ok     5.77:1 ≥ 4.5  --color-text-subtle (#6b655b) on --color-surface (#fff)  body text
+ok     5.12:1 ≥ 4.5  --color-text-subtle (#6b655b) on --color-surface-sunken (#f3f1ed)  body text
+ok     6.51:1 ≥ 4.5  --color-accent (#2f5d8c) on --color-bg (#faf9f7)  links
+ok     6.85:1 ≥ 4.5  --color-accent (#2f5d8c) on --color-surface (#fff)  links, secondary button label
+ok     7.84:1 ≥ 4.5  --color-accent-strong (#234a70) on --color-accent-subtle (#e6eef6)  quiet button hover label
+ok     6.85:1 ≥ 4.5  --color-on-accent (#fff) on --color-accent (#2f5d8c)  primary button label
+ok     9.19:1 ≥ 4.5  --color-on-accent (#fff) on --color-accent-strong (#234a70)  primary button hover label
+ok     6.54:1 ≥ 4.5  --color-on-accent (#fff) on --color-danger (#b3261e)  danger button label
+ok     9.11:1 ≥ 4.5  --color-on-accent (#fff) on --color-danger-strong (#8c1d18)  danger button hover label
+ok     6.96:1 ≥ 4.5  --color-success-text (#1f5c39) on --color-success-subtle (#e7f3ec)  success alert
+ok     7.33:1 ≥ 4.5  --color-warning-text (#6b4800) on --color-warning-subtle (#fbf1dc)  warning alert
+ok     7.77:1 ≥ 4.5  --color-danger-text (#8c1d18) on --color-danger-subtle (#fbe9e7)  danger alert
+ok     7.84:1 ≥ 4.5  --color-info-text (#234a70) on --color-info-subtle (#e6eef6)  info alert
+ok     6.54:1 ≥ 4.5  --color-danger (#b3261e) on --color-surface (#fff)  field error text
+ok     6.21:1 ≥ 4.5  --color-danger (#b3261e) on --color-bg (#faf9f7)  field error text on the page background
+ok     6.54:1 ≥ 3  --color-danger (#b3261e) on --color-surface (#fff)  field error icon (T-M1.9 AC5)
+ok     6.21:1 ≥ 3  --color-danger (#b3261e) on --color-bg (#faf9f7)  field error icon on the page background (T-M1.9 AC5)
+ok     7.84:1 ≥ 4.5  --color-accent-strong (#234a70) on --color-accent-subtle (#e6eef6)  segmented control: selected label
+ok     7.84:1 ≥ 3  --color-accent-strong (#234a70) on --color-accent-subtle (#e6eef6)  segmented control: selected check icon
+ok    14.91:1 ≥ 4.5  --color-text (#1f1d1a) on --color-surface-sunken (#f3f1ed)  segmented control: hovered label
+ok     5.85:1 ≥ 3  --color-focus (#2f5d8c) on --color-accent-subtle (#e6eef6)  segmented control: focus ring inside a selected segment
+ok     3.51:1 ≥ 3  --color-border-strong (#8f887c) on --color-surface (#fff)  input boundary
+ok     3.34:1 ≥ 3  --color-border-strong (#8f887c) on --color-bg (#faf9f7)  input boundary
+ok     6.51:1 ≥ 3  --color-focus (#2f5d8c) on --color-bg (#faf9f7)  focus ring
+ok     6.85:1 ≥ 3  --color-focus (#2f5d8c) on --color-surface (#fff)  focus ring
+contrast: PASS (32 pairs)
+gate: <== web-contrast OK (0s)
+gate: ==> contract-drift
+gate: contract-drift skipped: no backend/ or api/ change (CI runs it)
+gate: <== contract-drift OK (0s)
+gate: ==> qa-typecheck
+gate: <== qa-typecheck OK (1s)
+gate: ==> e2e
+  ✓   50 [phone-small] › tests/checks.spec.ts:230:3 › evidence pair check › fails a full run on a vi-only shot, and on an en-only one (12ms)
+  ✓   51 [phone-small] › tests/checks.spec.ts:247:3 › evidence pair check › pairs per project (the evidence folder): a partner in another project does not count, in another spec it does (10ms)
+  ✓   52 [phone-small] › tests/checks.spec.ts:252:3 › evidence pair check › passes paired shots (repeats included) and an exempt vi-only shot (10ms)
+  ✓   53 [phone-small] › tests/checks.spec.ts:258:3 › evidence pair check › fails closed: a full run with no recorded names, or an unreadable record (11ms)
+  ✓   54 [phone-small] › tests/checks.spec.ts:265:3 › evidence pair check › skips a filtered or partial run with a logged reason; the gate and CI full runs are full (12ms)
+  ✓  361 [tablet] › tests/checks.spec.ts:230:3 › evidence pair check › fails a full run on a vi-only shot, and on an en-only one (11ms)
+  ✓  362 [tablet] › tests/checks.spec.ts:247:3 › evidence pair check › pairs per project (the evidence folder): a partner in another project does not count, in another spec it does (9ms)
+  ✓  363 [tablet] › tests/checks.spec.ts:252:3 › evidence pair check › passes paired shots (repeats included) and an exempt vi-only shot (10ms)
+  ✓  364 [tablet] › tests/checks.spec.ts:258:3 › evidence pair check › fails closed: a full run with no recorded names, or an unreadable record (12ms)
+  ✓  365 [tablet] › tests/checks.spec.ts:265:3 › evidence pair check › skips a filtered or partial run with a logged reason; the gate and CI full runs are full (11ms)
+  ✓  672 [laptop] › tests/checks.spec.ts:230:3 › evidence pair check › fails a full run on a vi-only shot, and on an en-only one (11ms)
+  ✓  673 [laptop] › tests/checks.spec.ts:247:3 › evidence pair check › pairs per project (the evidence folder): a partner in another project does not count, in another spec it does (11ms)
+  ✓  674 [laptop] › tests/checks.spec.ts:252:3 › evidence pair check › passes paired shots (repeats included) and an exempt vi-only shot (10ms)
+  ✓  675 [laptop] › tests/checks.spec.ts:258:3 › evidence pair check › fails closed: a full run with no recorded names, or an unreadable record (12ms)
+  ✓  676 [laptop] › tests/checks.spec.ts:265:3 › evidence pair check › skips a filtered or partial run with a logged reason; the gate and CI full runs are full (13ms)
+evidence pair check: 1116 shots requested, every one paired in vi and en
+  71 skipped
+  862 passed (7.9m)
+gate: e2e repeat x3: tests/student-home-account.spec.ts tests/student-lessons.spec.ts
+evidence pair check: skipped, filtered or partial run (--repeat-each=3)
+  117 passed (2.3m)
+gate: <== e2e OK (721s)
+gate: PASS (13 steps, 1011s)
