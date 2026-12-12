@@ -20,7 +20,7 @@ Web unit 1,195/1,195. Student first visit 197.3 of 200 KB gz. Commits after `2f6
 | AC3 | Unit "Home: Next lesson" (none, populated with Join, error, offline). E2E states `student-home-next` and `-none`. New check `expectColumn`: every `main header` and `main section` at most 40 rem wide at ≥ 768 px. | met |
 | AC4 | Done in T-M3.4 (`b116f8c`, DEC-219). | n/a |
 | AC5 | Each E2E state runs axe and the no-horizontal-scroll check (`expectSettledAccessible`) and the mid-word-break check on the 125-character topic (h1 and row), the date link, the summary and the error text. Row links 44 px. Keyboard-only reach by Tab: Join, the row link, Load more, Try again, "Back to lessons". All 6 projects. | met |
-| AC6 | Gate PASS on `2f6099f`; CI on the PR. | gate met |
+| AC6 | Gate PASS on `2f6099f`; CI 7/7 on `78a2de9`. | met |
 
 ## Changed existing assertions (contradiction scan (a)–(c))
 - (a) `student-home-account.spec.ts` "AC5/AC9a" (was `:313`): the student nav `["Trang chủ"]` → `["Trang chủ", "Buổi học"]`; the same in its
@@ -72,3 +72,10 @@ Join's window closes; polling assertions only; vi buttons carry the verb; headin
 | Agent | Role | Tokens | Duration | Result |
 |---|---|---|---|---|
 | frontend-implementer | FE | 275,186 | 46 min | gate PASS on `2f6099f` |
+| qa-evaluator (combined QA+UX, full, one round) | G3 on `64f8b42` | 140,122 | 10.7 min | QA PASS WITH MINOR, UX APPROVED; S4 UX-1, UX-2, QA-1 → T-M3.10 (o)–(q) |
+
+Agents this task: 2 fresh (implementer, reviewer), 0 resumed, 1 records docs-reviewer. Gate runs: 1 (1011 s). CI: `e2e-smoke` timed out at 25 min twice on `64f8b42` (933 tests, no failing test); after the PO's ceiling of 40 min (DEC-224) CI 7/7 (checks: 5 full, 0 fast-path) on `78a2de9`, `e2e-smoke` 27m02s.
+
+## Verdicts
+- `QA-VERDICT T-M3.7: PASS WITH MINOR`, `UX-REVIEW T-M3.7: APPROVED` (record `evidence/T-M3.7/review/qa-ux.md`); `LC-APPROVED T-M3.7`.
+- Merged as `cf143f7` (PR #291) via merge-gate at head `78a2de9` (DEC-225).

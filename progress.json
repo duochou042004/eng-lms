@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-12T03:32:00Z",
-  "updatedBy": "lead-coordinator (T-M3.7 in review)",
+  "updatedAt": "2026-12-12T04:01:43Z",
+  "updatedBy": "lead-coordinator (T-M3.7 records)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -26,29 +26,10 @@
   "milestone": {
     "id": "M3",
     "name": "Schedule, lessons and private notes",
-    "status": "in_progress",
+    "status": "in_review",
     "exitCriteria": "FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted; Today v1 shows the schedule; a student sees only their own lessons (docs/01-product/roadmap.md)."
   },
-  "currentTask": {
-    "id": "T-M3.7",
-    "title": "Student Lessons pages and the Home Next lesson card",
-    "status": "in_review",
-    "ownerRole": "FE",
-    "branch": "feature/T-M3.7-student-lessons",
-    "packet": "docs/tasks/T-M3.7-student-lessons.md",
-    "pr": "291",
-    "lastCommit": "2f6099f",
-    "startedAt": "2026-12-12T01:46:57Z",
-    "nextSteps": [
-      "G3: one combined QA+UX reviewer (vi and en, the packet's privacy line); CI green on the final head; QA-VERDICT, UX-REVIEW, LC-APPROVED as separate comments; merge-gate; one records PR (DEC-213)",
-      "Then M3's G5: ask the PO before the regression run; then the joint M2 + M3 PO review (DEC-206)"
-    ],
-    "trace": [
-      "DEC-211",
-      "DEC-219",
-      "DEC-223"
-    ]
-  },
+  "currentTask": null,
   "nextTask": null,
   "completed": [
     {
@@ -538,11 +519,19 @@
       "mergeCommit": "2db98c3",
       "evidence": "evidence/T-M3.5/summary.md",
       "note": "PR #289 via merge-gate (head a03e050, CI 7/7 (checks: 5 full, 0 fast-path)); gate 12 steps PASS on 26320b0, e2e PASS on 8e0f01e (1210 s); G3 tier H: SEC APPROVED, combined QA+UX PASS WITH MINOR / APPROVED (S3s fixed or ruled by the LC); OQ rulings DEC-222; T-M3.12 filed; S4s to T-M3.10; DEC-223"
+    },
+    {
+      "id": "T-M3.7",
+      "title": "Student Lessons pages and the Home Next lesson card",
+      "completedAt": "2026-12-12T04:01:43Z",
+      "mergeCommit": "cf143f7",
+      "evidence": "evidence/T-M3.7/summary.md",
+      "note": "PR #291 via merge-gate (head 78a2de9, CI 7/7 (checks: 5 full, 0 fast-path)); gate PASS on 2f6099f (13 steps, 1011 s); G3 tier M: combined QA+UX PASS WITH MINOR / APPROVED; S4s to T-M3.10 (o)-(q); e2e-smoke ceiling 25 -> 40 min (PO, DEC-224); DEC-225"
     }
   ],
   "tests": {
-    "lastRun": "2026-12-10T15:11:01Z",
-    "summary": "T-M3.3 head de50632: gate PASS (13 steps, 808 s; backend and contract-drift skipped, web-only; e2e 676 passed, x3 repeat 108 passed).",
+    "lastRun": "2026-12-12T02:15:40Z",
+    "summary": "T-M3.7 2f6099f: gate PASS (13 steps, 1011 s; backend and contract-drift skipped, web-only; e2e 862 passed, 71 skipped; changed specs x3 117 passed; web unit 1,195).",
     "suites": [
       {
         "name": "backend (./mvnw -B verify)",
@@ -569,27 +558,27 @@
   "gates": {
     "G0": {
       "status": "pass",
-      "note": "T-M3.4: G0 PASS with the M3 cluster (PR #267, DEC-211); dependency T-M3.3 merged (DEC-216)"
+      "note": "T-M3.7: G0 PASS with the M3 cluster (PR #267, DEC-211); dependency T-M3.5 merged (DEC-223)"
     },
     "G1": {
       "status": "pass",
-      "note": "T-M3.3: gate PASS on de50632 (13 steps, 808 s)"
+      "note": "T-M3.7: gate PASS on 2f6099f (13 steps, 1011 s)"
     },
     "G2": {
       "status": "pass",
-      "note": "T-M3.3: CI 7/7 on 1638909 (checks: 5 full, 0 fast-path)"
+      "note": "T-M3.7: CI 7/7 on 78a2de9 (checks: 5 full, 0 fast-path); e2e-smoke 27m02s under the 40-min ceiling (DEC-224)"
     },
     "G3": {
       "status": "pass",
-      "note": "T-M3.3 tier M combined QA+UX: round 1 FAIL (QA-1 S2, QA-2 S3 fixed by the LC as AC11), delta QA PASS WITH MINOR / UX APPROVED; 3 S4 to T-M3.9 (DEC-216)"
+      "note": "T-M3.7 tier M combined QA+UX: PASS WITH MINOR / APPROVED; 3 S4 to T-M3.10 (DEC-225)"
     },
     "G4": {
       "status": "pass",
-      "note": "T-M3.3 PR #273 merged via merge-gate (f80f9da)"
+      "note": "T-M3.7 PR #291 merged via merge-gate (cf143f7)"
     },
     "G5": {
       "status": "pending",
-      "note": "M3: not started. M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo' (pending, DEC-206): one joint M2 + M3 review after M3's G5."
+      "note": "M3: every packet merged (T-M3.1..T-M3.5, T-M3.7, T-M3.11). Next: ask the PO before the milestone regression run (30-40 min of PO time each), then the joint M2 + M3 PO review; M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo' (pending, DEC-206)."
     }
   },
   "blockers": [],
@@ -2247,6 +2236,11 @@
       "at": "2026-12-12T03:32:00Z",
       "actor": "lead-coordinator",
       "event": "T-M3.7 G3: combined QA+UX PASS WITH MINOR / APPROVED (three S4). CI e2e-smoke timed out at 25 min twice (no failing test, 933 tests); PO ruling DEC-224 raises the ceiling to 40 min on this branch."
+    },
+    {
+      "at": "2026-12-12T04:01:43Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.7 merged as cf143f7 (PR #291, DEC-225); records PR docs/T-M3.7-records. All M3 packets merged: M3 in_review; G5 next (ask the PO before the regression run), then the joint M2 + M3 PO review (DEC-206)."
     }
   ]
 }
