@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-12T04:01:43Z",
-  "updatedBy": "lead-coordinator (T-M3.7 records)",
+  "updatedAt": "2026-12-16T08:50:53Z",
+  "updatedBy": "lead-coordinator (T-M3.13 in review)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -29,7 +29,24 @@
     "status": "in_review",
     "exitCriteria": "FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted; Today v1 shows the schedule; a student sees only their own lessons (docs/01-product/roadmap.md)."
   },
-  "currentTask": null,
+  "currentTask": {
+    "id": "T-M3.13",
+    "title": "Test fixes from M3's G5 (date-pinned unit tests, logout-test race)",
+    "status": "in_review",
+    "ownerRole": "LC",
+    "branch": "fix/T-M3.13-test-clock-and-logout-race",
+    "packet": "docs/tasks/T-M3.13-test-clock-and-logout-race.md",
+    "pr": "293",
+    "lastCommit": "6571f29",
+    "startedAt": "2026-12-16T08:12:28Z",
+    "nextSteps": [
+      "x20 repeat on three viewports, fake-date runs, gate once, PR; QA delta confirmation (resumed M3 QA); CI incl. e2e-smoke; merge-gate before 2026-12-17T07:34Z",
+      "Then the M3 G5 records PR (QA report, retro, lessons, roadmap row) and the joint M2 + M3 PO review (DEC-206)"
+    ],
+    "trace": [
+      "DEC-226"
+    ]
+  },
   "nextTask": null,
   "completed": [
     {
@@ -578,7 +595,7 @@
     },
     "G5": {
       "status": "pending",
-      "note": "M3: every packet merged (T-M3.1..T-M3.5, T-M3.7, T-M3.11). Next: ask the PO before the milestone regression run (30-40 min of PO time each), then the joint M2 + M3 PO review; M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo' (pending, DEC-206)."
+      "note": "M3: regression 49741303402 on 13216b5 FAIL (1 failed: a test race, QA-1); milestone QA FAIL on two test defects, every exit criterion met (DEC-226); fix T-M3.13 then re-check by targeted runs + CI (PO). M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo' (pending, DEC-206)."
     }
   },
   "blockers": [],
@@ -2241,6 +2258,16 @@
       "at": "2026-12-12T04:01:43Z",
       "actor": "lead-coordinator",
       "event": "T-M3.7 merged as cf143f7 (PR #291, DEC-225); records PR docs/T-M3.7-records. All M3 packets merged: M3 in_review; G5 next (ask the PO before the regression run), then the joint M2 + M3 PO review (DEC-206)."
+    },
+    {
+      "at": "2026-12-16T08:12:28Z",
+      "actor": "lead-coordinator",
+      "event": "M3 G5 (PO approved): regression 49741303402 on 13216b5 1 failed; milestone QA FAIL on test defects QA-1/QA-2 (DEC-226). T-M3.13 (test-only fix, PO: small fix task now, targeted + CI re-check) in_progress."
+    },
+    {
+      "at": "2026-12-16T08:50:53Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.13: gate 12 steps on 8e9e01f, e2e PASS on 6571f29 (QA-5 split added after the first gate's timeout); PR #293; QA delta confirmation and CI next."
     }
   ]
 }
