@@ -673,7 +673,6 @@
       "OQ-10",
       "OQ-11",
       "OQ-12",
-      "OQ-13",
       "OQ-14"
     ]
   },
@@ -1098,7 +1097,7 @@
       "ref": "DEC-205"
     },
     {
-      "what": "M2 G5 PO demo, deferred by the PO to a joint M2 + M3 review after M3 (chat 2026-11-26: no DEC marking M2 done before then); stays pending when the milestone object moves to M3 — accepted at the live joint M2 + M3 demo (DEC-229)",
+      "what": "M2 G5 PO demo (joint M2 + M3 review, DEC-206): accepted at the live demo (DEC-229)",
       "by": "PO",
       "status": "approved",
       "at": "2026-12-16T12:44:12Z",
