@@ -6,7 +6,7 @@ Written by the LC for gate G5 (quality-gates §G5). Regression and milestone QA:
 ## Delivered
 - 8 task IDs merged through merge-gate (T-M3.1, T-M3.2, T-M3.3, T-M3.4, T-M3.11, T-M3.5, T-M3.7, T-M3.13; `progress.json` `completed[]`);
   T-M3.8 done inside T-M3.4 (DEC-217); T-M3.6 (duplicate a lesson to next week) not built: it waits on OQ-13, open (not an exit criterion);
-  decisions DEC-207..DEC-227. T-M2.26 (CI scope `enforce`, DEC-210) also landed in this window.
+  decisions DEC-207..DEC-228. T-M2.26 (CI scope `enforce`, DEC-210) also landed in this window.
 - Exit criteria (roadmap §M3) met, each traced in the milestone QA report:
   - FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted task by task (T-M3.1..T-M3.5, T-M3.7).
   - Today v1 shows the schedule (T-M3.4).
@@ -37,7 +37,7 @@ Written by the LC for gate G5 (quality-gates §G5). Regression and milestone QA:
 ## Risk register review
 Reviewed `docs/10-governance/risk-register.md`:
 - **R-03** (cross-student leakage): stays Mitigating; lessons and notes joined the isolation harness and the marker scan (T-M3.1, T-M3.2).
-- **R-09** (context loss): stays Mitigating; M3 ran across several sessions on handoffs; a second device move is next.
+- **R-09** (context loss): stays Mitigating; M3 ran across several sessions on handoffs; a third device move is next (DEC-185, DEC-207 were the first two).
 - **R-12** (personal data of minors): stays Open; notes are tutor-only (FR-NOTE) and never in a student response.
 - **R-16** (slow student phones): stays Open, near its trigger: the student first visit is 197.3 of 200 KB gz (T-M3.7). The next student
   page must check the budget at G0.
@@ -49,7 +49,7 @@ Reviewed `docs/10-governance/risk-register.md`:
 ## Decision log, roadmap and ledger
 - Decision log reviewed through DEC-227: no open contradictions.
 - Roadmap unchanged: M4 (library and files) is next, after the joint M2 + M3 PO review (DEC-206). OQ-13 (T-M3.6) goes to the PO at that review.
-- `shortcut:` ledger: 9 markers in `backend/src` and `web/src` (the toast pair counted once; `grep -rnE '(shortcut|ponytail):'`): 7 from M2
+- `shortcut:` ledger: 9 markers in `backend/src` and `web/src` (the toast pair counted once; `grep -rnE '(shortcut|ponytail):'`): 7 from M2 (8 as the M2 G5 counted them, the toast pair as two)
   and 2 new in M3 (`WorkspaceOverviewTab.tsx`: the last lesson from page 1 only; `lessons.ts` `useStudentOptions`: the whole roster, past
   ~1,000 students). None fires in M4 (one tutor, no RTL locale, no profiling finding); no new row.
 

@@ -26,7 +26,7 @@ Phase/Milestone: P1 / **M3 in_review** (M2 too: both await the joint M2 + M3 PO 
 - The `/goal` Stop hook: the LC cannot run `/goal clear`; the PO clears a goal wider than one session.
 
 ## Gotchas added at M3
-- **The harness refuses writes under `.claude/scratch/`** in a session that shares the folder: keep reviewer reports in the session notes
+- **The harness refused writes under `.claude/`** (T-M3.7, T-M3.13; this session's `.claude/skills/` edits worked) in a session that shares the folder: keep reviewer reports in the session notes
   folder or the scratchpad; record an implementer's summary from its report.
 - **A subagent "waiting on its own background work" keeps its task open** after its final report.
 - **`e2e-smoke` is at 26–27 min of its 40-min ceiling** (DEC-224).
@@ -149,6 +149,8 @@ Phase/Milestone: P1 / **M3 in_review** (M2 too: both await the joint M2 + M3 PO 
 - **The `regression` workflow** is manual (`gh workflow run regression.yml --ref develop`, ~25–30 min, all 6 Chromium viewports + WebKit smoke; Firefox dropped, DEC-180); its first run failed 7 tests (T-M2.28).
 - **T-M2.27 (DEC-166):** the old device's dev DB held 1,065 active, 30 paused and 133 archived students (read-only count by QA, 2026-11-13; this device's was empty, T-M2.7 QA-3); local E2E added rows until T-M2.25 (now only `E2E_KEEP_DB=1` runs do). `loading.spec.ts` "the loading region in English" can still fail on a very slow runner (CPU throttle ≥ 30 in the reproduction): a CI recurrence needs a new ruling (the packet forbade raising a timeout). Reproduction generators must read the old form from the pre-task commit, not `HEAD`.
 - **A QA agent can end on an API error after its verdict** (T-M2.27: Cloudflare 403 after the full report): the report already returned counts; check `git status` and `e2e/tests` for scratch files.
+- **This device (Debian 13, `/home/deb/Projects/eng-lms`, DEC-207, DEC-208; `progress.json` `environment`):** rootless Podman 5.4.2, the nvm default
+  is Node 26, so `nvm use` (24.21.0, `.nvmrc`) is needed in every shell. Check these against the new host.
 - **Old device only (Ubuntu 26.10, `/home/linux/Projects/eng-lms`; check on a new one, see "Moving to a new device"): agent shells ran with `NoNewPrivs=1`** (inherited from the desktop app), so rootless `podman` fails with
   "newuidmap: write to uid_map failed". `export CONTAINER_HOST=unix:///run/user/1000/podman/podman.sock` in every agent shell (podman remote
   mode through the systemd user socket, enabled 2026-11-11) before `dev-up`, `gate.sh`, `e2e-run.sh`; Testcontainers uses `DOCKER_HOST` from
