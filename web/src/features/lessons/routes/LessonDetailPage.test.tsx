@@ -1,7 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { delay, http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { changeLocale } from '../../../lib/i18n'
 import { expectNoAxeViolations } from '../../../test/axe'
 import { LID, lessonView, scheduleApi, STUDENT_ID } from '../../../test/lessons'
@@ -94,17 +94,24 @@ describe('/tutor/lessons/:lessonId', { timeout: 20_000 }, () => {
   })
 
   it('shows every date in one format per locale (T-M3.5 AC9: no "17/12/2026" beside "Tuesday 15 Dec 2026" in en)', async () => {
-    lessonApi({ status: 'COMPLETED', reopenableUntil: '2026-12-17T07:34:00Z' })
-    renderRoute(`/tutor/lessons/${LID}`)
-    await h1('Luyện nói')
-    const main = screen.getByRole('main')
-    expect(main).toHaveTextContent('Có thể mở lại đến 14:34, Thứ Năm, 17/12/2026.')
-    await act(() => changeLocale('en'))
-    await waitFor(() => expect(main).toHaveTextContent('You can reopen it until 14:34, Thursday 17 Dec 2026.'))
-    expect(main).toHaveTextContent('09:00–10:00, Tuesday 15 Dec 2026')
-    expect(main).toHaveTextContent('09:00, Tuesday 15 Dec')
-    // No numeric date anywhere on the en page.
-    expect(main.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}/)
+    // T-M3.13 (M3 G5 QA-2): the Reopen window is read against the clock, so "now" is fixed before reopenableUntil.
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2026-12-15T03:00:00Z'))
+    try {
+      lessonApi({ status: 'COMPLETED', reopenableUntil: '2026-12-17T07:34:00Z' })
+      renderRoute(`/tutor/lessons/${LID}`)
+      await h1('Luyện nói')
+      const main = screen.getByRole('main')
+      expect(main).toHaveTextContent('Có thể mở lại đến 14:34, Thứ Năm, 17/12/2026.')
+      await act(() => changeLocale('en'))
+      await waitFor(() => expect(main).toHaveTextContent('You can reopen it until 14:34, Thursday 17 Dec 2026.'))
+      expect(main).toHaveTextContent('09:00–10:00, Tuesday 15 Dec 2026')
+      expect(main).toHaveTextContent('09:00, Tuesday 15 Dec')
+      // No numeric date anywhere on the en page.
+      expect(main.textContent).not.toMatch(/\d{1,2}\/\d{1,2}\/\d{4}/)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('lists the private notes of the lesson and adds one linked to the lesson (T-M3.5 AC3)', async () => {

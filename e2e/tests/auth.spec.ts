@@ -427,6 +427,8 @@ test.describe('anonymous', () => {
       await expect(h1(page, STUDENT_HOME)).toBeVisible()
       const names = (await context.cookies()).map((c) => c.name)
       expect(names.includes('ENGLMS_REMEMBER_ME')).toBe(remembered)
+      // T-M3.13 (M3 G5 QA-1): Home's Next lesson card has loaded, so its request cannot leave after the cookie is gone.
+      await expect(page.getByRole('region', { name: 'Buổi học tới' }).locator('ul, p')).toBeVisible()
       // The idle expiry: the session cookie is gone; the page still shows the student (no request yet).
       await context.clearCookies({ name: 'ENGLMS_SESSION' })
       await openAccountSection(page, 'student')

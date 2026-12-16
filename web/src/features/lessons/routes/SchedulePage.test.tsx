@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { todayIn } from '../../../lib/time/zoned'
 import { expectNoAxeViolations } from '../../../test/axe'
 import { lessonRow, scheduleApi, STUDENT_ID } from '../../../test/lessons'
@@ -16,6 +16,15 @@ const h1 = () => screen.findByRole('heading', { level: 1, name: 'Lịch dạy' }
 const search = (router: { state: { location: { search: string } } }) => router.state.location.search
 
 describe('/tutor/schedule', { timeout: 20_000 }, () => {
+  // T-M3.13 (M3 G5 QA-3): a fixed "today" outside the fixtures' December 2026 weeks, so no heading gains "Hôm nay" on a real date.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-03-10T03:00:00Z'))
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('lists the week by day in the account zone and asks for the week as a half-open range', async () => {
     const requests = scheduleApi([
       lessonRow(),
