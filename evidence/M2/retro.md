@@ -50,4 +50,4 @@ Reviewed `docs/10-governance/risk-register.md`:
 - [x] Regression run green (one run, cap 1); local run green.
 - [x] Risk register, decision log, roadmap and the `shortcut:` ledger reviewed; lessons-learned updated (L-14).
 - [x] README roadmap row and the roadmap status say M2 awaits the PO demo (done with it).
-- [ ] PO demo (a recorded walkthrough or a live session): the PO's acceptance step.
+- [x] PO demo (joint with M3, live session, 2026-12-16): accepted (DEC-229).

@@ -58,4 +58,4 @@ Reviewed `docs/10-governance/risk-register.md`:
 - [x] Regression run (one run, cap 1) re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); local run green.
 - [x] Risk register, decision log, roadmap and the `shortcut:` ledger reviewed; lessons-learned updated (L-16).
 - [x] README roadmap row and the roadmap status say M2 and M3 await the joint PO demo.
-- [ ] PO demo (joint M2 + M3, a recorded walkthrough or a live session): the PO's acceptance step (DEC-206).
+- [x] PO demo (joint M2 + M3, live session, 2026-12-16): accepted (DEC-229); feedback T-M3.14, seed T-M3.15, OQ-13 yes (T-M3.6 in M4).

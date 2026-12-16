@@ -36,11 +36,11 @@ Testcontainers runs on rootless Podman (or the documented fallback). The docs de
 **M2 (identity & students):** FR-AUTH-01..10 and FR-STU-01..07 are accepted. The authorization-matrix and student-isolation test
 harnesses exist and fail on any unregistered endpoint. The add-student flow runs as E2E at 360/768/1280 px within its step budget.
 The security review of authentication has passed.
-**Status: awaiting the PO demo** (G5 records complete 2026-11-26, T-M2.7, DEC-206; `evidence/M2/retro.md`); done once the PO accepts the demo.
+**Status: done** (PO accepted the joint M2 + M3 live demo 2026-12-16, DEC-229; G5 records `evidence/M2/retro.md`, DEC-206).
 
 **M3 (schedule):** FR-LES-02..05, 07, 08 and FR-NOTE-01..03 are accepted. Today v1 shows the schedule. A student sees only their own lessons.
 The isolation tests cover lessons and notes. Notes never appear in any student response (automated scan).
-**Status: awaiting the joint M2 + M3 PO demo** (G5 records complete 2026-12-16, DEC-228; `evidence/M3/retro.md`, `evidence/M3/qa-regression.md`); done once the PO accepts the demo.
+**Status: done** (PO accepted the joint M2 + M3 live demo 2026-12-16, DEC-229; G5 records `evidence/M3/retro.md`, `evidence/M3/qa-regression.md`, DEC-228).
 
 **M4 (library):** FR-LIB-01..06, FR-FILE-01..04 and FR-LES-01 are accepted. File access tests pass (another student's file returns 404;
 an unshared material returns 404). Rich-text sanitization and embed allow-list tests pass.

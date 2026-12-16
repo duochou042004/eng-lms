@@ -18,7 +18,7 @@
 | OQ-10 | Session policy: 12 h idle, with an optional 30-day "keep me signed in"? | as proposed · shorter · no remember-me | **As proposed** (default in use by T-M2.1, DEC-089; PO may still change it) | M2 | FR-AUTH-03 |
 | OQ-11 | Product name or brand shown in the UI (workspace display name)? | free text in Settings | **Configurable; default "Eng-LMS"** | M2 | — |
 | OQ-12 | May students check off self-study (TASK) items in their plan? | no · per-item toggle | **No in the MVP** (read-only) | M7 | FR-PLAN-06 |
-| OQ-13 | Add a "Duplicate lesson to next week" quick action in the MVP (not full recurrence)? | yes · no (wait for P2 recurrence) | **Yes** (small; big daily saving) | M3 | FR-LES scope |
+| OQ-13 | Add a "Duplicate lesson to next week" quick action in the MVP (not full recurrence)? | yes · no (wait for P2 recurrence) | **ANSWERED: yes** (DEC-229, PO at the M2 + M3 demo): T-M3.6 is built in M4 | M3 | FR-LES scope |
 | OQ-14 | Dark theme? | MVP · P2 · never | **P2** (tokens make it cheap later) | — | — |
 | OQ-15 | Activate the proposed Claude Code permission settings (`docs/09-harness/claude-settings.proposed.json` → `.claude/settings.json`)? | yes · adjust · no | **ANSWERED: yes** (DEC-034) | T-M1.1 | — |
 | OQ-16 | When should JaCoCo coverage (test-strategy.md §5 floors) be wired into `backend` CI? T-M1.2's packet did not include it | with T-M1.5 (`gate.sh`) · with the first domain module (M2) · now | **ANSWERED: with T-M1.5** (DEC-051): the JaCoCo report runs in `verify` and CI uploads it; no threshold until the first domain module | T-M1.5 | test-strategy §5, ci-cd §1 |
