@@ -1,28 +1,29 @@
-# Handoff — 2026-12-16 (**M3's G5 desk records done; M2 + M3 await the joint PO demo; next session on a new device**)
+# Handoff — 2026-12-16 (**M2 and M3 accepted by the PO at a live demo; M4 planning next, on a new device**)
 
-Phase/Milestone: P1 / **M3 in_review** (M2 too: both await the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: none
-· Last merge on `develop`: the G5 desk PR `docs/T-M3.13-m3-g5` (DEC-228; before it `12a9774`, PR #294) · Next: the joint PO demo, then M4 planning
+Phase/Milestone: P1 / **M4 not started** (M2 and M3 done, DEC-229) · Current task: none
+· Last merge on `develop`: the demo records PR `docs/T-M3.13-po-demo` (DEC-229; before it `8c1ff96`, PR #295) · Next: device setup, then M4 planning
 
 ## Where we are
-- **Every M3 packet is merged** (T-M3.1, .2, .3, .4, .11, .5, .7, .13; DEC-212..DEC-227). T-M3.6 (duplicate to next week) waits on OQ-13.
-- **M3's G5:** regression 49741303402 re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); **`QA-VERDICT M3: PASS WITH MINOR`**
-  (`evidence/M3/qa-regression.md`, DEC-227). Desk items done in one docs PR (DEC-228): `evidence/M3/retro.md` (risk register, decision log,
-  roadmap, `shortcut:` ledger: 9 markers, none fires in M4), lessons-learned **L-16** (also in the task-packet and frontend-standards skills),
-  the README roadmap row and roadmap status ("awaiting the joint PO demo").
-- **Polish rows (backlog):** T-M3.9 (a), (b); T-M3.10 (a)–(r); T-M3.12; T-M2.39 (c) (UX-1 copy, the PO's); T-M2.40.
+- **M2 and M3 are done:** the PO accepted both at a live joint demo on 2026-12-16 (DEC-229), after M3's G5 (QA PASS WITH MINOR, DEC-227;
+  desk records DEC-228, `evidence/M3/retro.md`). The demo ran current `develop` on a local `englms_demo` database with fictitious data.
+- **PO rulings at the demo (DEC-229):** OQ-13 yes → T-M3.6 (duplicate a lesson to next week) is built in M4; demo feedback → **T-M3.14** (a)–(d)
+  (US-format native date/time pickers in vi; weekday date default; Complete/Absent before the start; no summary prompt on complete); the
+  G5 large-data seed → **T-M3.15**.
+- **Open backlog rows to batch into M4 packets:** T-M3.6, T-M3.14, T-M3.15, T-M3.9 (a), (b), T-M3.10 (a)–(r), T-M3.12, T-M2.39 (c) (UX-1
+  copy, the PO's), T-M2.40.
 
 ## In flight / uncommitted
-- Nothing, once the G5 desk PR is merged. Untracked `evidence/T-M3.*/records/` are E2E output (leave them; not on the new device).
+- Nothing once the demo records PR is merged. Local only (lost with this device, nothing needed): the `englms_demo` database in the
+  `englms-dev-db` container and `.data/demo/` (demo passwords); untracked `evidence/T-M3.*/records/` (E2E output).
 
 ## Next steps (in this order)
-1. **The joint M2 + M3 PO demo** (DEC-206): a recorded walkthrough or a live session. On acceptance: `approvals[]` 'M2 G5 PO demo' →
-   approved, a DEC marking M2 and M3 done, `milestone` → M4, README and roadmap rows ✅, feedback as backlog rows or DECs.
-   Ask the PO at the demo: OQ-13 (T-M3.6), UX-1 copy (T-M2.39 (c)), a large-data-set seed for G5 runs (M3 QA-4).
-2. **M4 (library and files) planning:** a cluster design and G0 as M3 did (`m3-schedule-design.md`, DEC-211); polish rows go into M4
-   packets that touch their areas (L-16, the M2 retro's batching rule). R-16: the student first visit is 197.3 of 200 KB gz: check at G0.
+1. **Set up the new device** ("Moving to a new device" below); report what is left for the PO.
+2. **M4 (library and files) planning:** a cluster design and G0 as M3 did (`m3-schedule-design.md`, DEC-211; task-packet skill). Fold
+   T-M3.6, T-M3.14 and the polish rows into the M4 packets that touch their areas (T-M4.5 touches the lesson pages); T-M3.15 before
+   M4's G5. R-16: the student first visit is 197.3 of 200 KB gz: check at G0.
 
 ## Pending PO decisions / actions
-- The joint M2 + M3 demo. OQ-13 (T-M3.6). UX-1's copy (T-M2.39 (c)). A large-data-set seed for G5 runs (M3 QA-4).
+- UX-1's copy (T-M2.39 (c)).
 - The `/goal` Stop hook: the LC cannot run `/goal clear`; the PO clears a goal wider than one session.
 
 ## Gotchas added at M3
@@ -235,5 +236,5 @@ Phase/Milestone: P1 / **M3 in_review** (M2 too: both await the joint M2 + M3 PO 
 
 
 ## Files to read first
-`CLAUDE.md` → `progress.json` → this file → DEC-206, DEC-226..DEC-228 → `evidence/M3/retro.md` → `docs/01-product/roadmap.md` §M4 →
+`CLAUDE.md` → `progress.json` → this file → DEC-226..DEC-229 → `evidence/M3/retro.md` → `docs/01-product/roadmap.md` §M4 → `docs/tasks/backlog.md` (M3 carried rows, M4) →
 `docs/09-harness/coding-agent-rules.md` → `docs/09-harness/lessons-learned.md` (before a packet).

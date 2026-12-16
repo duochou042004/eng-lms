@@ -16,18 +16,18 @@
       }
     ]
   },
-  "updatedAt": "2026-12-16T11:54:07Z",
-  "updatedBy": "lead-coordinator (M3 G5 desk records)",
+  "updatedAt": "2026-12-16T12:44:12Z",
+  "updatedBy": "lead-coordinator (M2 + M3 PO demo accepted)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
     "status": "in_progress"
   },
   "milestone": {
-    "id": "M3",
-    "name": "Schedule, lessons and private notes",
-    "status": "in_review",
-    "exitCriteria": "FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted; Today v1 shows the schedule; a student sees only their own lessons (docs/01-product/roadmap.md)."
+    "id": "M4",
+    "name": "Library and files",
+    "status": "not_started",
+    "exitCriteria": "FR-LIB-01..06, FR-FILE-01..04 and FR-LES-01 accepted; file access tests pass (another student's file and an unshared material return 404); rich-text sanitization and embed allow-list tests pass (docs/01-product/roadmap.md)."
   },
   "currentTask": null,
   "nextTask": null,
@@ -585,8 +585,8 @@
       "note": "T-M3.13 PR #293 merged via merge-gate (7178083)"
     },
     "G5": {
-      "status": "pending",
-      "note": "M3: regression 49741303402 re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); milestone QA PASS WITH MINOR (evidence/M3/qa-regression.md, DEC-227); desk items done (evidence/M3/retro.md, lessons L-16, README and roadmap rows, DEC-228). Left: the joint M2 + M3 PO demo (DEC-206; approvals[] 'M2 G5 PO demo'), then mark M2 and M3 done."
+      "status": "pass",
+      "note": "M2 and M3: PO accepted the live joint demo (DEC-229); M3 records evidence/M3/retro.md, evidence/M3/qa-regression.md (DEC-226..DEC-228). M4 next."
     }
   },
   "blockers": [],
@@ -1098,11 +1098,11 @@
       "ref": "DEC-205"
     },
     {
-      "what": "M2 G5 PO demo, deferred by the PO to a joint M2 + M3 review after M3 (chat 2026-11-26: no DEC marking M2 done before then); stays pending when the milestone object moves to M3",
+      "what": "M2 G5 PO demo, deferred by the PO to a joint M2 + M3 review after M3 (chat 2026-11-26: no DEC marking M2 done before then); stays pending when the milestone object moves to M3 — accepted at the live joint M2 + M3 demo (DEC-229)",
       "by": "PO",
-      "status": "pending",
-      "at": null,
-      "ref": "DEC-206"
+      "status": "approved",
+      "at": "2026-12-16T12:44:12Z",
+      "ref": "DEC-229"
     },
     {
       "what": "DEC-211 (6): the lessons-owned read-only view (lesson_next_v, renamed lesson_scheduled_v at G0 S3-3) the students list joins (amends DEC-024)",
@@ -1117,6 +1117,13 @@
       "status": "approved",
       "at": "2026-12-09T17:26:58Z",
       "ref": "DEC-213"
+    },
+    {
+      "what": "M3 G5 PO demo (joint with M2, live session); OQ-13 yes; demo feedback T-M3.14; G5 seed T-M3.15",
+      "by": "PO",
+      "status": "approved",
+      "at": "2026-12-16T12:44:12Z",
+      "ref": "DEC-229"
     }
   ],
   "environment": {
@@ -2269,6 +2276,11 @@
       "at": "2026-12-16T11:54:07Z",
       "actor": "lead-coordinator",
       "event": "M3 G5 desk records (retro, risk/decision/roadmap review, ledger, L-16, README and roadmap rows) on docs/T-M3.13-m3-g5 (DEC-228); next: the joint M2 + M3 PO demo, then M4 planning on the new device."
+    },
+    {
+      "at": "2026-12-16T12:44:12Z",
+      "actor": "lead-coordinator",
+      "event": "Live joint M2 + M3 PO demo on a local englms_demo database: PO accepted both (DEC-229); milestone -> M4; feedback T-M3.14, seed T-M3.15, OQ-13 yes (T-M3.6 in M4). Next: M4 planning on the new device."
     }
   ]
 }
