@@ -45,3 +45,15 @@ evidence pair check: 1116 shots requested, every one paired in vi and en
   871 passed (8.3m)
 evidence pair check: skipped, filtered or partial run (--repeat-each=3)
   261 passed (4.3m)
+
+# gate --from e2e on 6e49e4a (QA-6, spec-only)
+gate: 6e49e4a 2026-12-16T09:06:52Z, steps: e2e
+gate: ==> e2e
+gate: e2e repeat x3: tests/auth.spec.ts tests/student-lessons.spec.ts
+gate: <== e2e OK (872s)
+gate: PASS (1 steps, 872s)
+evidence pair check: 1116 shots requested, every one paired in vi and en
+  71 skipped
+  871 passed (9.0m)
+evidence pair check: skipped, filtered or partial run (--repeat-each=3)
+  261 passed (3.8m)
