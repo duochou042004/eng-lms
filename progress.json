@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-16T08:12:28Z",
-  "updatedBy": "lead-coordinator (T-M3.13 start)",
+  "updatedAt": "2026-12-16T08:50:53Z",
+  "updatedBy": "lead-coordinator (T-M3.13 in review)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -32,12 +32,12 @@
   "currentTask": {
     "id": "T-M3.13",
     "title": "Test fixes from M3's G5 (date-pinned unit tests, logout-test race)",
-    "status": "in_progress",
+    "status": "in_review",
     "ownerRole": "LC",
     "branch": "fix/T-M3.13-test-clock-and-logout-race",
     "packet": "docs/tasks/T-M3.13-test-clock-and-logout-race.md",
-    "pr": null,
-    "lastCommit": null,
+    "pr": "293",
+    "lastCommit": "6571f29",
     "startedAt": "2026-12-16T08:12:28Z",
     "nextSteps": [
       "x20 repeat on three viewports, fake-date runs, gate once, PR; QA delta confirmation (resumed M3 QA); CI incl. e2e-smoke; merge-gate before 2026-12-17T07:34Z",
@@ -2263,6 +2263,11 @@
       "at": "2026-12-16T08:12:28Z",
       "actor": "lead-coordinator",
       "event": "M3 G5 (PO approved): regression 49741303402 on 13216b5 1 failed; milestone QA FAIL on test defects QA-1/QA-2 (DEC-226). T-M3.13 (test-only fix, PO: small fix task now, targeted + CI re-check) in_progress."
+    },
+    {
+      "at": "2026-12-16T08:50:53Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.13: gate 12 steps on 8e9e01f, e2e PASS on 6571f29 (QA-5 split added after the first gate's timeout); PR #293; QA delta confirmation and CI next."
     }
   ]
 }
