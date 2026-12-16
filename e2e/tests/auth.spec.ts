@@ -404,9 +404,12 @@ test.describe('anonymous', () => {
     consoleGuard,
   }, testInfo) => {
     const student = await readyStudent(browser, testInfo, consoleGuard)
+    // T-M3.13 (M3 G5 QA-1, QA-6): Home's Next lesson card has loaded, so its request cannot leave after the session ends.
+    const homeSettled = () => expect(page.getByRole('region', { name: 'Buổi học tới' }).locator('ul, p')).toBeVisible()
     await page.goto('/login')
     await signInWithForm(page, student)
     await expect(h1(page, STUDENT_HOME)).toBeVisible()
+    await homeSettled()
     await openAccountSection(page, 'student')
     await page.getByRole('button', { name: 'Đăng xuất' }).click()
     await expect(page).toHaveURL(/\/login$/)
@@ -427,8 +430,7 @@ test.describe('anonymous', () => {
       await expect(h1(page, STUDENT_HOME)).toBeVisible()
       const names = (await context.cookies()).map((c) => c.name)
       expect(names.includes('ENGLMS_REMEMBER_ME')).toBe(remembered)
-      // T-M3.13 (M3 G5 QA-1): Home's Next lesson card has loaded, so its request cannot leave after the cookie is gone.
-      await expect(page.getByRole('region', { name: 'Buổi học tới' }).locator('ul, p')).toBeVisible()
+      await homeSettled()
       // The idle expiry: the session cookie is gone; the page still shows the student (no request yet).
       await context.clearCookies({ name: 'ENGLMS_SESSION' })
       await openAccountSection(page, 'student')
@@ -438,6 +440,7 @@ test.describe('anonymous', () => {
       // The next sign-in works (the XSRF cookie is re-primed): no 403.
       await signInWithForm(page, student)
       await expect(h1(page, STUDENT_HOME)).toBeVisible()
+      await homeSettled()
       await openAccountSection(page, 'student')
       await page.getByRole('button', { name: 'Đăng xuất' }).click()
       await expect(h1(page, LOGIN.vi)).toBeVisible()

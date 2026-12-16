@@ -28,6 +28,8 @@ fixed; their assertions are kept.
      `e2e/tests/student-lessons.spec.ts` "AC1, AC5: Load more …, first use, loading and error; vi and en" timed out at 30 s on laptop
      (20–21 s alone in the regression, 31.3 s under the gate's load). Split into four tests with the same assertions: first use;
      loading and error, one per language; Load more. No timeout is raised.
+  5. **QA-6** (S3, the QA delta re-check on `b7bb8ae`: 2/60 in one ×20 run): the same AC6 test logs the student out right after Home's h1
+     at two more points; a local `homeSettled()` waits for the Next lesson card at all three student-Home sign-ins.
 - Out of scope: product code; other specs; the parallel load flakes the QA saw only under fake-date parallel runs (none reproduce one file
   at a time); a large-data-set seed (QA-4, the PO's call).
 
@@ -46,6 +48,7 @@ semantics? None.
   2027-06-15T03:00Z; the pre-fix files fail at 2026-12-17T08:00Z (1 test) and 2026-12-15T03:00Z (3 tests).
 - AC4 (QA-5): the four tests from the split each pass in ≤ 12 s (`--repeat-each=3` on phone-small, tablet and laptop: 54/54 passed; maxima 9.2,
   11.5 and 10.1 s against 31.3 s before), with the same assertions and `-vi`/`-en` evidence names.
+- AC5 (QA-6): the AC6 test ×40 on phone-small, tablet and laptop: 120/120 passed.
 - AC3: `./scripts/gate.sh` green once on the final head, CI green (incl. `e2e-smoke`, the full Chromium suite: the PO's "Targeted + CI"
   re-check instead of a second regression run).
 - A new check that finds a real defect outside this packet: OQ at once (L-10).
