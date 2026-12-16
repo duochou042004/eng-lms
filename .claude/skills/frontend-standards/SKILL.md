@@ -28,6 +28,7 @@ horizontal scroll · raw colours or spacing · emoji as icons · modals for long
 - [ ] Long data at 360/768/1280 (`e2e/support/longData.ts`): `expectSettledAccessible` and `expectNoMidWordBreak` (`e2e/support/checks.ts`) on each changed screen.
 - [ ] `expectFocusNotLost` after every action that removes or disables the focused element.
 - [ ] Async state is read through polling assertions (`expect.poll`, `toHave*`), never a single `evaluate`; each new check seen failing (coding-agent-rules §4).
+- [ ] Unit fixtures with dates near now fake `Date`; a spec near the 30-s timeout is split, never given a longer timeout (L-16).
 - [ ] vi buttons carry the verb ("Bỏ thay đổi", not "Bỏ"); heading levels never invert; counters use non-breaking spaces ("1 / 133").
 - [ ] Vi and en (PO): each changed screen and state checked (axe, overflow, mid-word breaks) and captured in vi and en, `<screen>-<state>-vi.png` / `-en.png` (DEC-218).
 - [ ] Docs named in the packet are in sync (responsive-standards, design-system, api-catalog).

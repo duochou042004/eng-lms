@@ -1,52 +1,38 @@
-# Handoff — 2026-12-16 (T-M3.13 merged; **M3 milestone QA PASS WITH MINOR; G5 desk items next, then the joint PO review**)
+# Handoff — 2026-12-16 (**M3's G5 desk records done; M2 + M3 await the joint PO demo; next session on a new device**)
 
-Phase/Milestone: P1 / **M3 in_review** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: none (G5 is LC work)
-· Last merge on `develop`: `7178083` (T-M3.13, PR #293) · Next: M3's G5 desk items, then the joint M2 + M3 PO review
+Phase/Milestone: P1 / **M3 in_review** (M2 too: both await the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: none
+· Last merge on `develop`: the G5 desk PR `docs/T-M3.13-m3-g5` (DEC-228; before it `12a9774`, PR #294) · Next: the joint PO demo, then M4 planning
 
 ## Where we are
-- **Every M3 packet is merged:** T-M3.1 (`a9ffa7f`), T-M3.2 (`13d6bfe`), T-M3.3 (`f80f9da`), T-M3.4 (`c08e19b`), T-M3.11 (`db80587`),
-  T-M3.5 (`2db98c3`), T-M3.7 (`cf143f7`, DEC-225), and **T-M3.13** (`7178083`, PR #293, DEC-227: test-only G5 fixes).
-- **M3's G5 so far (PO approved the run 2026-12-16):** regression run 49741303402 on `13216b5` (after five Dependabot PRs the PO merged):
-  1,694 passed, 177 skipped, 1 failed: a race in the AC6 logout test with T-M3.7's Home card. Milestone QA (`evidence/M3/qa-regression.md`)
-  first FAIL on test defects only (every exit criterion met, no product defect, DEC-226); fixed in T-M3.13 (also QA-2: a unit test that
-  would have failed every `web` run from 2026-12-17T07:34Z; QA-5: a 31-s T-M3.7 spec split in four; QA-6). Re-check by the PO's choice
-  "Targeted + CI" (no second regression): **`QA-VERDICT M3: PASS WITH MINOR`**, its condition met (`develop` push CI 7/7 on `7178083`). The `shortcut:` ledger is done (9 markers, none fires).
-- **PO rulings this session:** DEC-224 (`e2e-smoke` ceiling 40 min; 26m24s on PR #293), DEC-226 (fix task, targeted + CI re-check).
-- **Polish rows:** T-M3.9 (a), (b); T-M3.10 (a)–(r); T-M3.12; T-M2.39 (c) (UX-1 copy, the PO's); T-M2.40.
+- **Every M3 packet is merged** (T-M3.1, .2, .3, .4, .11, .5, .7, .13; DEC-212..DEC-227). T-M3.6 (duplicate to next week) waits on OQ-13.
+- **M3's G5:** regression 49741303402 re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); **`QA-VERDICT M3: PASS WITH MINOR`**
+  (`evidence/M3/qa-regression.md`, DEC-227). Desk items done in one docs PR (DEC-228): `evidence/M3/retro.md` (risk register, decision log,
+  roadmap, `shortcut:` ledger: 9 markers, none fires in M4), lessons-learned **L-16** (also in the task-packet and frontend-standards skills),
+  the README roadmap row and roadmap status ("awaiting the joint PO demo").
+- **Polish rows (backlog):** T-M3.9 (a), (b); T-M3.10 (a)–(r); T-M3.12; T-M2.39 (c) (UX-1 copy, the PO's); T-M2.40.
 
 ## In flight / uncommitted
-- The records PR `docs/T-M3.13-records`: if still open, CI green, `DOCS-REVIEW T-M3.13: PASS` from its docs-reviewer, `LC-APPROVED`,
-  merge-gate. Untracked `evidence/T-M3.*/records/` are E2E output (leave them).
-- **Agent budget (§11.4):** this session ran 3 fresh subagents (T-M3.7 FE implementer, QA+UX, records docs-reviewer); the QA reviewer was
-  resumed for the M3 G5 QA and the T-M3.13 delta (the hook refuses a second fresh qa-evaluator: R4), the docs-reviewer for each records PR.
+- Nothing, once the G5 desk PR is merged. Untracked `evidence/T-M3.*/records/` are E2E output (leave them; not on the new device).
 
 ## Next steps (in this order)
-1. If the T-M3.13 records PR is still open: merge it (DOCS-REVIEW + LC-APPROVED after CI green, merge-gate).
-2. **M3's G5 desk items** (quality-gates G5, the M2 precedent `evidence/M2/retro.md`): `evidence/M3/retro.md` (risk register, decision log
-   and roadmap reviewed), `docs/09-harness/lessons-learned.md` (candidates below), the README roadmap row; one docs PR with a docs review.
-3. Then the joint M2 + M3 PO review (DEC-206): ask the PO for the demo; mark M2 and M3 done only after it.
-
-## Lessons-learned candidates (for step 2)
-- A contradiction scan for a new fetch on a shared page must include specs that end the session (`clearCookies`, logout), not only offline
-  and route-failure specs (QA-1, QA-6: T-M3.7's scan (c) and its G3 missed it).
-- Unit fixtures with absolute dates near "now" (a reopen window, a "today" label) are time bombs: fake `Date` in the test (QA-2, QA-3).
-- A spec near the 30-s timeout passes alone and fails under the gate's load: split it rather than raise a timeout (QA-5).
-- The develop push-CI failure after a Dependabot merge was not the bump: triage before blaming the last merge (the LC's first guess was wrong).
-
-## Gotchas added this session
-- **The harness refuses writes under `.claude/`** in a session that shares the folder (LC and implementer): keep reviewer reports in the
-  session notes folder or the scratchpad; record an implementer's summary from its report.
-- **A subagent "waiting on its own background work" keeps its task open** after its final report; check the app's task list before saying
-  no agent runs.
-- **`e2e-smoke` is at 26–27 min of its 40-min ceiling** (DEC-224); the student first visit at 197.3 of 200 KB gz (T-M3.7).
-- `WorkspaceTabs.test.tsx` "a tab switch moves focus…" failed once in a parallel unit run (passed 3/3 alone and in the gate): watch it.
+1. **The joint M2 + M3 PO demo** (DEC-206): a recorded walkthrough or a live session. On acceptance: `approvals[]` 'M2 G5 PO demo' →
+   approved, a DEC marking M2 and M3 done, `milestone` → M4, README and roadmap rows ✅, feedback as backlog rows or DECs.
+   Ask the PO at the demo: OQ-13 (T-M3.6), UX-1 copy (T-M2.39 (c)), a large-data-set seed for G5 runs (M3 QA-4).
+2. **M4 (library and files) planning:** a cluster design and G0 as M3 did (`m3-schedule-design.md`, DEC-211); polish rows go into M4
+   packets that touch their areas (L-16, the M2 retro's batching rule). R-16: the student first visit is 197.3 of 200 KB gz: check at G0.
 
 ## Pending PO decisions / actions
-- The M2 + M3 demo (the joint review after M3's G5, DEC-206). UX-1's copy (T-M2.39 (c)). A large-data-set seed for G5 runs (M3 QA-4).
-- The `/goal` Stop hook: the LC cannot run `/goal clear` (a user command); a goal wider than one session keeps blocking the stop. The PO
-  clears it, or writes a goal that ends at a handoff.
+- The joint M2 + M3 demo. OQ-13 (T-M3.6). UX-1's copy (T-M2.39 (c)). A large-data-set seed for G5 runs (M3 QA-4).
+- The `/goal` Stop hook: the LC cannot run `/goal clear`; the PO clears a goal wider than one session.
 
-## Moving to a new device (PO, 2026-11-25: after T-M2.32, T-M2.33 and T-M2.7 the work continues on a new device)
+## Gotchas added at M3
+- **The harness refuses writes under `.claude/scratch/`** in a session that shares the folder: keep reviewer reports in the session notes
+  folder or the scratchpad; record an implementer's summary from its report.
+- **A subagent "waiting on its own background work" keeps its task open** after its final report.
+- **`e2e-smoke` is at 26–27 min of its 40-min ceiling** (DEC-224).
+- `WorkspaceTabs.test.tsx` "a tab switch moves focus…" failed once in a parallel unit run (passed 3/3 alone and in the gate): watch it.
+
+## Moving to a new device (PO, 2026-12-16: the next session runs on a new device; the steps below are the DEC-185/DEC-207 precedent)
 - Follow development-setup §0 for its platform. Clone `https://github.com/duochou042004/eng-lms`, `git fetch` (check-docs fails closed without
   `origin/develop`). Record the OS, engine and versions in `progress.json` `environment`, the clone path in `project.repoLocal` and the device in
   a DEC (as DEC-185), in a small docs commit on the first task branch there, and say so in its history entry.
@@ -247,5 +233,5 @@ Phase/Milestone: P1 / **M3 in_review** (M2 awaiting the joint M2 + M3 PO demo, `
 
 
 ## Files to read first
-`CLAUDE.md` → `progress.json` → this file → DEC-180, DEC-205, DEC-206 → the backlog rows T-M2.26 and T-M2.39 →
-`docs/09-harness/coding-agent-rules.md` → `docs/09-harness/lessons-learned.md` (before the packet).
+`CLAUDE.md` → `progress.json` → this file → DEC-206, DEC-226..DEC-228 → `evidence/M3/retro.md` → `docs/01-product/roadmap.md` §M4 →
+`docs/09-harness/coding-agent-rules.md` → `docs/09-harness/lessons-learned.md` (before a packet).

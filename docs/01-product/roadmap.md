@@ -40,6 +40,7 @@ The security review of authentication has passed.
 
 **M3 (schedule):** FR-LES-02..05, 07, 08 and FR-NOTE-01..03 are accepted. Today v1 shows the schedule. A student sees only their own lessons.
 The isolation tests cover lessons and notes. Notes never appear in any student response (automated scan).
+**Status: awaiting the joint M2 + M3 PO demo** (G5 records complete 2026-12-16, DEC-228; `evidence/M3/retro.md`, `evidence/M3/qa-regression.md`); done once the PO accepts the demo.
 
 **M4 (library):** FR-LIB-01..06, FR-FILE-01..04 and FR-LES-01 are accepted. File access tests pass (another student's file returns 404;
 an unshared material returns 404). Rich-text sanitization and embed allow-list tests pass.
