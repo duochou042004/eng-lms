@@ -10,7 +10,7 @@ Phase/Milestone: P1 / **M3 in_review** (M2 awaiting the joint M2 + M3 PO demo, `
   1,694 passed, 177 skipped, 1 failed: a race in the AC6 logout test with T-M3.7's Home card. Milestone QA (`evidence/M3/qa-regression.md`)
   first FAIL on test defects only (every exit criterion met, no product defect, DEC-226); fixed in T-M3.13 (also QA-2: a unit test that
   would have failed every `web` run from 2026-12-17T07:34Z; QA-5: a 31-s T-M3.7 spec split in four; QA-6). Re-check by the PO's choice
-  "Targeted + CI" (no second regression): **`QA-VERDICT M3: PASS WITH MINOR`**. The `shortcut:` ledger is done (9 markers, none fires).
+  "Targeted + CI" (no second regression): **`QA-VERDICT M3: PASS WITH MINOR`**, its condition met (`develop` push CI 7/7 on `7178083`). The `shortcut:` ledger is done (9 markers, none fires).
 - **PO rulings this session:** DEC-224 (`e2e-smoke` ceiling 40 min; 26m24s on PR #293), DEC-226 (fix task, targeted + CI re-check).
 - **Polish rows:** T-M3.9 (a), (b); T-M3.10 (a)–(r); T-M3.12; T-M2.39 (c) (UX-1 copy, the PO's); T-M2.40.
 
@@ -42,7 +42,7 @@ Phase/Milestone: P1 / **M3 in_review** (M2 awaiting the joint M2 + M3 PO demo, `
 - `WorkspaceTabs.test.tsx` "a tab switch moves focus…" failed once in a parallel unit run (passed 3/3 alone and in the gate): watch it.
 
 ## Pending PO decisions / actions
-- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
+- The M2 + M3 demo (the joint review after M3's G5, DEC-206). UX-1's copy (T-M2.39 (c)). A large-data-set seed for G5 runs (M3 QA-4).
 - The `/goal` Stop hook: the LC cannot run `/goal clear` (a user command); a goal wider than one session keeps blocking the stop. The PO
   clears it, or writes a goal that ends at a handoff.
 

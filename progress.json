@@ -586,7 +586,7 @@
     },
     "G5": {
       "status": "pending",
-      "note": "M3: regression 49741303402 (1 failed, test race) re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); milestone QA PASS WITH MINOR (evidence/M3/qa-regression.md, DEC-227); shortcut ledger done (9 markers, none fires). Left: retro, risk register/roadmap review, lessons-learned, README roadmap row; then the joint M2 + M3 PO review (DEC-206). M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo'."
+      "note": "M3: regression 49741303402 (1 failed, test race) re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); milestone QA PASS WITH MINOR, its condition met: develop push CI 7/7 on 7178083 (evidence/M3/qa-regression.md, DEC-227); shortcut ledger done (9 markers, none fires). Left: retro, risk register/roadmap review, lessons-learned, README roadmap row; then the joint M2 + M3 PO review (DEC-206). M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo'."
     }
   },
   "blockers": [],

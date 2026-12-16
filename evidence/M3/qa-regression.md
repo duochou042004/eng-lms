@@ -1,5 +1,7 @@
 # M3 milestone QA report (G5) — LC copy of the qa-evaluator's text report
 
+**Current: `QA-VERDICT M3: PASS WITH MINOR`** after T-M3.13 (see "After the fix" at the end, DEC-227); round 1 below.
+
 QA-VERDICT M3: FAIL
 
 Build `13216b5` (develop) · 2026-12-16 · qa-evaluator (resumed T-M3.7 reviewer; agent-policy R4) · 224,740 tokens cumulative (M3 round ≈ 84,600 over the T-M3.7 round's 140,122), ~75 min wall clock.
