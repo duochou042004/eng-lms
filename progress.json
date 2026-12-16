@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-16T08:50:53Z",
-  "updatedBy": "lead-coordinator (T-M3.13 in review)",
+  "updatedAt": "2026-12-16T09:34:48Z",
+  "updatedBy": "lead-coordinator (T-M3.13 records, M3 G5 QA)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -29,24 +29,7 @@
     "status": "in_review",
     "exitCriteria": "FR-LES-02..05, 07, 08 and FR-NOTE-01..03 accepted; Today v1 shows the schedule; a student sees only their own lessons (docs/01-product/roadmap.md)."
   },
-  "currentTask": {
-    "id": "T-M3.13",
-    "title": "Test fixes from M3's G5 (date-pinned unit tests, logout-test race)",
-    "status": "in_review",
-    "ownerRole": "LC",
-    "branch": "fix/T-M3.13-test-clock-and-logout-race",
-    "packet": "docs/tasks/T-M3.13-test-clock-and-logout-race.md",
-    "pr": "293",
-    "lastCommit": "6571f29",
-    "startedAt": "2026-12-16T08:12:28Z",
-    "nextSteps": [
-      "x20 repeat on three viewports, fake-date runs, gate once, PR; QA delta confirmation (resumed M3 QA); CI incl. e2e-smoke; merge-gate before 2026-12-17T07:34Z",
-      "Then the M3 G5 records PR (QA report, retro, lessons, roadmap row) and the joint M2 + M3 PO review (DEC-206)"
-    ],
-    "trace": [
-      "DEC-226"
-    ]
-  },
+  "currentTask": null,
   "nextTask": null,
   "completed": [
     {
@@ -544,11 +527,19 @@
       "mergeCommit": "cf143f7",
       "evidence": "evidence/T-M3.7/summary.md",
       "note": "PR #291 via merge-gate (head 78a2de9, CI 7/7 (checks: 5 full, 0 fast-path)); gate PASS on 2f6099f (13 steps, 1011 s); G3 tier M: combined QA+UX PASS WITH MINOR / APPROVED; S4s to T-M3.10 (o)-(q); e2e-smoke ceiling 25 -> 40 min (PO, DEC-224); DEC-225"
+    },
+    {
+      "id": "T-M3.13",
+      "title": "Test fixes from M3's G5 (date-pinned unit tests, logout-test race, long spec)",
+      "completedAt": "2026-12-16T09:34:48Z",
+      "mergeCommit": "7178083",
+      "evidence": "evidence/T-M3.13/summary.md",
+      "note": "PR #293 via merge-gate (head 6e49e4a, CI 7/7 (checks: 5 full, 0 fast-path)); test-only; QA delta PASS WITH MINOR, QA-6 fixed by the LC; M3 QA PASS WITH MINOR (evidence/M3/qa-regression.md); DEC-226, DEC-227"
     }
   ],
   "tests": {
-    "lastRun": "2026-12-12T02:15:40Z",
-    "summary": "T-M3.7 2f6099f: gate PASS (13 steps, 1011 s; backend and contract-drift skipped, web-only; e2e 862 passed, 71 skipped; changed specs x3 117 passed; web unit 1,195).",
+    "lastRun": "2026-12-16T09:06:52Z",
+    "summary": "T-M3.13 6e49e4a: gate --from e2e PASS (872 s; 871 passed, 71 skipped; x3 repeat 261 passed); earlier steps on 8e9e01f. M3 regression 49741303402 on 13216b5: 1,694 passed, 177 skipped, 1 failed (fixed in T-M3.13).",
     "suites": [
       {
         "name": "backend (./mvnw -B verify)",
@@ -579,23 +570,23 @@
     },
     "G1": {
       "status": "pass",
-      "note": "T-M3.7: gate PASS on 2f6099f (13 steps, 1011 s)"
+      "note": "T-M3.13: gate 12 steps on 8e9e01f; e2e PASS on 6e49e4a (872 s)"
     },
     "G2": {
       "status": "pass",
-      "note": "T-M3.7: CI 7/7 on 78a2de9 (checks: 5 full, 0 fast-path); e2e-smoke 27m02s under the 40-min ceiling (DEC-224)"
+      "note": "T-M3.13: CI 7/7 on 6e49e4a (checks: 5 full, 0 fast-path); e2e-smoke 26m24s"
     },
     "G3": {
       "status": "pass",
-      "note": "T-M3.7 tier M combined QA+UX: PASS WITH MINOR / APPROVED; 3 S4 to T-M3.10 (DEC-225)"
+      "note": "T-M3.13: QA delta (the M3 G5 reviewer, resumed) PASS WITH MINOR; QA-6 S3 fixed by the LC (DEC-227)"
     },
     "G4": {
       "status": "pass",
-      "note": "T-M3.7 PR #291 merged via merge-gate (cf143f7)"
+      "note": "T-M3.13 PR #293 merged via merge-gate (7178083)"
     },
     "G5": {
       "status": "pending",
-      "note": "M3: regression 49741303402 on 13216b5 FAIL (1 failed: a test race, QA-1); milestone QA FAIL on two test defects, every exit criterion met (DEC-226); fix T-M3.13 then re-check by targeted runs + CI (PO). M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo' (pending, DEC-206)."
+      "note": "M3: regression 49741303402 (1 failed, test race) re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); milestone QA PASS WITH MINOR, its condition met: develop push CI 7/7 on 7178083 (evidence/M3/qa-regression.md, DEC-227); shortcut ledger done (9 markers, none fires). Left: retro, risk register/roadmap review, lessons-learned, README roadmap row; then the joint M2 + M3 PO review (DEC-206). M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo'."
     }
   },
   "blockers": [],
@@ -2268,6 +2259,11 @@
       "at": "2026-12-16T08:50:53Z",
       "actor": "lead-coordinator",
       "event": "T-M3.13: gate 12 steps on 8e9e01f, e2e PASS on 6571f29 (QA-5 split added after the first gate's timeout); PR #293; QA delta confirmation and CI next."
+    },
+    {
+      "at": "2026-12-16T09:34:48Z",
+      "actor": "lead-coordinator",
+      "event": "T-M3.13 merged as 7178083 (PR #293, DEC-227); M3 milestone QA PASS WITH MINOR after the fix (targeted + CI, PO). G5 desk items (retro, lessons, roadmap row) and the joint M2 + M3 PO review left for the next session; context limit near: handoff."
     }
   ]
 }

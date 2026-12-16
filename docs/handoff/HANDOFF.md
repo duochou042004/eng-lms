@@ -1,42 +1,48 @@
-# Handoff — 2026-12-12 (T-M3.7 merged; **all M3 packets merged; M3's G5 next: ask the PO first**)
+# Handoff — 2026-12-16 (T-M3.13 merged; **M3 milestone QA PASS WITH MINOR; G5 desk items next, then the joint PO review**)
 
 Phase/Milestone: P1 / **M3 in_review** (M2 awaiting the joint M2 + M3 PO demo, `approvals[]`, DEC-206) · Current task: none (G5 is LC work)
-· Last merge on `develop`: `cf143f7` (T-M3.7, PR #291) · Next: M3's G5 (milestone regression, PO asked first), then the joint M2 + M3 PO review
+· Last merge on `develop`: `7178083` (T-M3.13, PR #293) · Next: M3's G5 desk items, then the joint M2 + M3 PO review
 
 ## Where we are
-- **M3 cluster G0 PASS** (PR #267 → `c61a5f9`, DEC-211): T-M3.1 → T-M3.2 → T-M3.3 → T-M3.4 → (T-M3.11, PO) → T-M3.5 → T-M3.7: **all merged**.
-- **Done:** T-M3.1 (`a9ffa7f`, DEC-212), T-M3.2 (`13d6bfe`, DEC-214), T-M3.3 (`f80f9da`, DEC-216), T-M3.4 (`c08e19b`, DEC-219),
-  T-M3.11 (`db80587`, DEC-221), T-M3.5 (`2db98c3`, DEC-223), **T-M3.7** (`cf143f7`, PR #291, DEC-225): `/student/lessons` (Upcoming and
-  History with Load more, two sections), `/student/lessons/:lid` (Join in the window, summary when completed, not-found), the student nav
-  Lessons item, the Home Next lesson card (loaded only online), student Home within 40 rem (T-M2.39 (b)). G3 tier M: one combined QA+UX
-  reviewer, PASS WITH MINOR / APPROVED, privacy scan clean; three S4 → T-M3.10 (o)–(q).
-- **PO ruling DEC-224 (2026-12-12):** the CI `e2e-smoke` job ceiling is 40 minutes (was 25; 933 tests timed out twice with no failure;
-  27m02s on PR #291's final head). Sharding stays out until measured (DEC-158 PO-7).
-- **LC rulings the PO may overturn:** DEC-222 (T-M3.5 OQs). The DEC-215 delegation has ended: rulings go to the PO.
-- **Polish rows:** T-M3.9 (a), (b); T-M3.10 (a)–(q); T-M3.12 (contract); T-M2.39 (c) (UX-1 copy, the PO's call); T-M2.40.
+- **Every M3 packet is merged:** T-M3.1 (`a9ffa7f`), T-M3.2 (`13d6bfe`), T-M3.3 (`f80f9da`), T-M3.4 (`c08e19b`), T-M3.11 (`db80587`),
+  T-M3.5 (`2db98c3`), T-M3.7 (`cf143f7`, DEC-225), and **T-M3.13** (`7178083`, PR #293, DEC-227: test-only G5 fixes).
+- **M3's G5 so far (PO approved the run 2026-12-16):** regression run 49741303402 on `13216b5` (after five Dependabot PRs the PO merged):
+  1,694 passed, 177 skipped, 1 failed: a race in the AC6 logout test with T-M3.7's Home card. Milestone QA (`evidence/M3/qa-regression.md`)
+  first FAIL on test defects only (every exit criterion met, no product defect, DEC-226); fixed in T-M3.13 (also QA-2: a unit test that
+  would have failed every `web` run from 2026-12-17T07:34Z; QA-5: a 31-s T-M3.7 spec split in four; QA-6). Re-check by the PO's choice
+  "Targeted + CI" (no second regression): **`QA-VERDICT M3: PASS WITH MINOR`**, its condition met (`develop` push CI 7/7 on `7178083`). The `shortcut:` ledger is done (9 markers, none fires).
+- **PO rulings this session:** DEC-224 (`e2e-smoke` ceiling 40 min; 26m24s on PR #293), DEC-226 (fix task, targeted + CI re-check).
+- **Polish rows:** T-M3.9 (a), (b); T-M3.10 (a)–(r); T-M3.12; T-M2.39 (c) (UX-1 copy, the PO's); T-M2.40.
 
 ## In flight / uncommitted
-- The T-M3.7 records PR (`docs/T-M3.7-records`): if still open, CI green, `DOCS-REVIEW T-M3.7: PASS` from its docs-reviewer,
-  `LC-APPROVED`, merge-gate. Untracked `evidence/T-M3.*/records/` are E2E output (leave them).
-- **Agent budget (§11.4):** this session ran 3 fresh subagents (T-M3.7: FE implementer, combined QA+UX, records docs-reviewer); no override.
+- The records PR `docs/T-M3.13-records`: if still open, CI green, `DOCS-REVIEW T-M3.13: PASS` from its docs-reviewer, `LC-APPROVED`,
+  merge-gate. Untracked `evidence/T-M3.*/records/` are E2E output (leave them).
+- **Agent budget (§11.4):** this session ran 3 fresh subagents (T-M3.7 FE implementer, QA+UX, records docs-reviewer); the QA reviewer was
+  resumed for the M3 G5 QA and the T-M3.13 delta (the hook refuses a second fresh qa-evaluator: R4), the docs-reviewer for each records PR.
 
 ## Next steps (in this order)
-1. If the T-M3.7 records PR is still open: merge it (DOCS-REVIEW + LC-APPROVED after CI green, merge-gate).
-2. **M3's G5** (quality-gates G5): ask the PO before the milestone regression run (`gh workflow run regression.yml --ref develop`,
-   ~25–30 min, 30–40 min of PO time); the `shortcut:` ledger, lessons-learned, the README roadmap row at the close.
-3. Then the joint M2 + M3 PO review (DEC-206); mark M2 and M3 done only after it.
+1. If the T-M3.13 records PR is still open: merge it (DOCS-REVIEW + LC-APPROVED after CI green, merge-gate).
+2. **M3's G5 desk items** (quality-gates G5, the M2 precedent `evidence/M2/retro.md`): `evidence/M3/retro.md` (risk register, decision log
+   and roadmap reviewed), `docs/09-harness/lessons-learned.md` (candidates below), the README roadmap row; one docs PR with a docs review.
+3. Then the joint M2 + M3 PO review (DEC-206): ask the PO for the demo; mark M2 and M3 done only after it.
+
+## Lessons-learned candidates (for step 2)
+- A contradiction scan for a new fetch on a shared page must include specs that end the session (`clearCookies`, logout), not only offline
+  and route-failure specs (QA-1, QA-6: T-M3.7's scan (c) and its G3 missed it).
+- Unit fixtures with absolute dates near "now" (a reopen window, a "today" label) are time bombs: fake `Date` in the test (QA-2, QA-3).
+- A spec near the 30-s timeout passes alone and fails under the gate's load: split it rather than raise a timeout (QA-5).
+- The develop push-CI failure after a Dependabot merge was not the bump: triage before blaming the last merge (the LC's first guess was wrong).
 
 ## Gotchas added this session
-- **The harness refuses an agent's write under `.claude/`** in a session that shares the folder (this LC could not write
-  `.claude/scratch/lc-records/`; the implementer could not write `evidence/T-M3.7/summary.md` the first time, L-07): keep reviewer reports in
-  the session's notes folder or the scratchpad, and record the implementer's summary from its report.
-- **`e2e-smoke` is near its ceiling again**: 27m02s of 40 on 933 tests (~1.5 min per UI task, DEC-157); watch it, a ceiling raise or
-  sharding is the PO's call.
-- **The student first visit is at 197.3 of 200 KB gz** (T-M3.7): the next student-shell feature will likely hit the bundle budget.
+- **The harness refuses writes under `.claude/`** in a session that shares the folder (LC and implementer): keep reviewer reports in the
+  session notes folder or the scratchpad; record an implementer's summary from its report.
+- **A subagent "waiting on its own background work" keeps its task open** after its final report; check the app's task list before saying
+  no agent runs.
+- **`e2e-smoke` is at 26–27 min of its 40-min ceiling** (DEC-224); the student first visit at 197.3 of 200 KB gz (T-M3.7).
 - `WorkspaceTabs.test.tsx` "a tab switch moves focus…" failed once in a parallel unit run (passed 3/3 alone and in the gate): watch it.
 
 ## Pending PO decisions / actions
-- The M2 demo: deferred to a joint M2 + M3 review after M3. UX-1's copy (T-M2.39 (c)).
+- The M2 + M3 demo (the joint review after M3's G5, DEC-206). UX-1's copy (T-M2.39 (c)). A large-data-set seed for G5 runs (M3 QA-4).
 - The `/goal` Stop hook: the LC cannot run `/goal clear` (a user command); a goal wider than one session keeps blocking the stop. The PO
   clears it, or writes a goal that ends at a handoff.
 

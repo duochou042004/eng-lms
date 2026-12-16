@@ -3,13 +3,13 @@
 | Field | Value |
 |---|---|
 | Milestone | M3 (G5) |
-| Status | in_progress (PO, chat 2026-12-16: "Small fix task now", re-check "Targeted + CI", DEC-226; packet and fix in one PR, as T-M1.15) |
+| Status | done (merged `7178083`, PR #293, DEC-227; PO: "Small fix task now", re-check "Targeted + CI", DEC-226) |
 | Owner role | LC (test-only change, done inline by the PO's choice) |
 | Branch | `fix/T-M3.13-test-clock-and-logout-race` (from `develop` `13216b5`) |
 | Depends on | T-M3.7 (merged, `cf143f7`) |
 | Estimate | 0.2 agent-day |
 | Risk tier | **L** for product (no product code) with one QA delta re-check: the M3 G5 QA reviewer (resumed) confirms QA-1 to QA-3 closed |
-| Trace | M3 G5 QA report (`evidence/M3/qa/report.md`) QA-1 (S2), QA-2 (S2), QA-3 (S4); quality-gates G5; DEC-218 (vi + en, unchanged here); L-05 |
+| Trace | M3 G5 QA report (`evidence/M3/qa-regression.md`) QA-1 (S2), QA-2 (S2), QA-3 (S4); quality-gates G5; DEC-218 (vi + en, unchanged here); L-05 |
 
 ## Goal
 Make `develop` CI and the M3 milestone regression green without changing product behaviour: the tests that fail on a date or a race are

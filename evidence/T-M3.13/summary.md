@@ -15,7 +15,7 @@ chat 2026-12-16: "Small fix task now"; re-check "Targeted + CI", DEC-226). Test-
 | AC2 (QA-2, QA-3) | `LessonDetailPage.test.tsx` and `SchedulePage.test.tsx` fake `Date` only. With the QA's fake-clock config (system clock faked to 2026-12-14T03:00Z, 2026-12-15T03:00Z, 2026-12-17T08:00Z, 2027-06-15T03:00Z): Schedule 7/7 and LessonDetail 11/11 at each date. The pre-fix files (`git show HEAD:…` copies, deleted after): LessonDetail 1 failed at 2026-12-17T08:00Z, Schedule 3 failed at 2026-12-15T03:00Z. | met |
 | AC4 (QA-5) | `student-lessons.spec.ts`: one test (20–21 s in the regression, 31.3 s under the gate's load: timeout on laptop in the gate on `8e9e01f`) split into first use; loading and error, one per language; Load more. Same assertions and shot names. `--repeat-each=3` on phone-small, tablet, laptop: 54/54 passed; maxima first use 9.2 s, loading and error 11.5 s, Load more 10.1 s. | met |
 | AC5 (QA-6) | `homeSettled()` before each student-Home logout in AC6. ×40 on phone-small, tablet, laptop: **120 passed (3.9 m)**. | met |
-| AC3 | Gate on `8e9e01f`: 12 steps OK, `e2e` failed on QA-5 only (861 passed, 1 failed). After the spec-only `6571f29`: `./scripts/gate.sh --from e2e` → `gate: PASS (1 steps, 856s)`: e2e 871 passed, 71 skipped, 1116 shots paired in vi and en; repeat ×3 of `auth.spec.ts` and `student-lessons.spec.ts`: 261 passed (`evidence/T-M3.13/gate-20261216T0836Z.log`). CI on the PR. | gate met |
+| AC3 | Final head `6e49e4a`: `./scripts/gate.sh --from e2e` → `gate: PASS (1 steps, 872s)` (871 passed; ×3 repeat 261 passed); CI 7/7 (checks: 5 full, 0 fast-path). Earlier: gate on `8e9e01f`: 12 steps OK, `e2e` failed on QA-5 only (861 passed, 1 failed). After the spec-only `6571f29`: `./scripts/gate.sh --from e2e` → `gate: PASS (1 steps, 856s)`: e2e 871 passed, 71 skipped, 1116 shots paired in vi and en; repeat ×3 of `auth.spec.ts` and `student-lessons.spec.ts`: 261 passed (`evidence/T-M3.13/gate-20261216T0836Z.log`). CI on the PR. | gate met |
 
 ## Changed assertions
 None. Added: one wait (QA-1), two fake clocks (QA-2, QA-3), a test split (QA-5). `clearCookies` appears in no other spec.
@@ -33,3 +33,6 @@ were QA-6. QA-2, QA-3: both files 18/18 at 2026-12-14T03, 15T03, 17T08, 2027-03-
 ×3 on three viewports 54/54, slowest 12.4 s. M3 after the fix: `QA-VERDICT M3: PASS WITH MINOR` on condition of green CI on the PR head and
 on `develop` after the merge. Left: QA-6 fixed here; S4s G5 QA-4, T-M3.7 UX-1, UX-2, QA-1 unchanged; other specs that log a student out from
 Home have the same exposure (both full runs green): an S4 for T-M3.10.
+
+## Verdicts
+`QA-VERDICT T-M3.13: PASS WITH MINOR`, `LC-APPROVED T-M3.13`; merged as `7178083` (PR #293) via merge-gate at `6e49e4a` (DEC-227).
