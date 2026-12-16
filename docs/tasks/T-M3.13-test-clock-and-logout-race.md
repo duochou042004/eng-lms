@@ -24,6 +24,10 @@ fixed; their assertions are kept.
      only) before the fixture's `reopenableUntil` (2026-12-17T07:34Z); from that instant every `web` unit run failed.
   3. **QA-3** `web/src/features/lessons/routes/SchedulePage.test.tsx`: fix "today" (fake `Date` only) outside the fixtures' December 2026
      weeks, so no week or month heading gains "Hôm nay" on a real date (failed on 2026-12-14 and 15).
+  4. **QA-5** (LC, found by this packet's own gate on `8e9e01f`, L-10: ruled into scope as the same class of test defect)
+     `e2e/tests/student-lessons.spec.ts` "AC1, AC5: Load more …, first use, loading and error; vi and en" timed out at 30 s on laptop
+     (20–21 s alone in the regression, 31.3 s under the gate's load). Split into four tests with the same assertions: first use;
+     loading and error, one per language; Load more. No timeout is raised.
 - Out of scope: product code; other specs; the parallel load flakes the QA saw only under fake-date parallel runs (none reproduce one file
   at a time); a large-data-set seed (QA-4, the PO's call).
 
@@ -40,6 +44,8 @@ semantics? None.
   --project=laptop` → 60/60 passed (before: 4/60 failed, QA).
 - AC2 (QA-2, QA-3): both files pass with the system clock faked to 2026-12-14T03:00Z, 2026-12-15T03:00Z, 2026-12-17T08:00Z and
   2027-06-15T03:00Z; the pre-fix files fail at 2026-12-17T08:00Z (1 test) and 2026-12-15T03:00Z (3 tests).
+- AC4 (QA-5): the four tests from the split each pass in ≤ 12 s (`--repeat-each=3` on phone-small, tablet and laptop: 54/54 passed; maxima 9.2,
+  11.5 and 10.1 s against 31.3 s before), with the same assertions and `-vi`/`-en` evidence names.
 - AC3: `./scripts/gate.sh` green once on the final head, CI green (incl. `e2e-smoke`, the full Chromium suite: the PO's "Targeted + CI"
   re-check instead of a second regression run).
 - A new check that finds a real defect outside this packet: OQ at once (L-10).

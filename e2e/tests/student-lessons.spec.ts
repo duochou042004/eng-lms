@@ -304,22 +304,12 @@ test.describe('the student lessons', () => {
     await context.close()
   })
 
-  test('AC1, AC5: Load more (focus stays on it, then the first new lesson), first use, loading and error; vi and en', async ({
-    page,
-    browser,
-    consoleGuard,
-  }, testInfo) => {
+  // T-M3.13 (QA-5): split from one test (20 s alone, 31 s under the gate's load): first use; loading and error per language; Load more.
+  test('AC1, AC5: first use; vi and en', async ({ page, browser, consoleGuard }, testInfo) => {
     await quietToday(page)
     await page.goto('/tutor/today')
     const t = token()
     const empty = await apiStudent(page, { fullName: `Học Viên Mới ${t}`, username: `e2e-sl-e-${t}-${token()}` })
-    const busy = await apiStudent(page, { fullName: `Học Viên Nhiều ${t}`, username: `e2e-sl-m-${t}-${token()}` })
-    // 41 past lessons (history pages of 20): Load more twice.
-    await Promise.all(
-      Array.from({ length: 41 }, (_, i) =>
-        apiLesson(page, { studentId: busy.student.id, startsAt: at(addDays(today(), -3 - i), '10:00'), title: `Buổi ${i + 1}` }),
-      ),
-    )
 
     // First use (Home's empty line too).
     const first = await studentSession(browser, empty, consoleGuard)
@@ -340,9 +330,18 @@ test.describe('the student lessons', () => {
       )
       await check(first.page, testInfo, 'student-lessons-empty', lang)
     }
+    await first.context.close()
+  })
 
-    // Loading (the skeleton after 150 ms) and error (Try again recovers), in both languages.
-    for (const lang of ['vi', 'en'] as const) {
+  // Loading (the skeleton after 150 ms) and error (Try again recovers), one test per language (T-M3.13 QA-5).
+  for (const lang of ['vi', 'en'] as const) {
+    test(`AC1, AC5: loading and error; ${lang}`, async ({ page, browser, consoleGuard }, testInfo) => {
+      await quietToday(page)
+      await page.goto('/tutor/today')
+      const t = token()
+      const empty = await apiStudent(page, { fullName: `Học Viên Mới ${t}`, username: `e2e-sl-e-${t}-${token()}` })
+      const first = await studentSession(browser, empty, consoleGuard)
+      await first.page.goto('/student/lessons')
       await inLanguage(first.page, lang)
       let release!: () => void
       const held = new Promise<void>((resolve) => (release = resolve))
@@ -371,8 +370,25 @@ test.describe('the student lessons', () => {
       await expect(first.page.getByRole('heading', { level: 2, name: UPCOMING })).toBeFocused()
       await expect(region(first.page, UPCOMING).getByRole('alert')).toHaveCount(0)
       acceptStatus(consoleGuard, 503, '/api/v1/student/lessons')
-    }
-    await first.context.close()
+      await first.context.close()
+    })
+  }
+
+  test('AC1, AC5: Load more (focus stays on it, then the first new lesson); vi and en', async ({
+    page,
+    browser,
+    consoleGuard,
+  }, testInfo) => {
+    await quietToday(page)
+    await page.goto('/tutor/today')
+    const t = token()
+    const busy = await apiStudent(page, { fullName: `Học Viên Nhiều ${t}`, username: `e2e-sl-m-${t}-${token()}` })
+    // 41 past lessons (history pages of 20): Load more twice.
+    await Promise.all(
+      Array.from({ length: 41 }, (_, i) =>
+        apiLesson(page, { studentId: busy.student.id, startsAt: at(addDays(today(), -3 - i), '10:00'), title: `Buổi ${i + 1}` }),
+      ),
+    )
 
     // Load more: focus stays on the button while pages remain, then moves to the first new lesson.
     const many = await studentSession(browser, busy, consoleGuard)
