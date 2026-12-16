@@ -1,0 +1,47 @@
+# gate on 8e9e01f (all steps; e2e failed on student-lessons.spec.ts:307 laptop, QA-5)
+gate: 8e9e01f 2026-12-16T08:14:08Z, steps: docs scripts backend web-install web-lint web-typecheck web-test web-build web-budget web-contrast contract-drift qa-typecheck e2e
+gate: ==> docs
+gate: <== docs OK (2s)
+gate: ==> scripts
+gate: <== scripts OK (216s)
+gate: ==> backend
+gate: backend skipped: no backend/ or api/ change (CI runs it; ENGLMS_GATE_FULL=1 forces it)
+gate: <== backend OK (0s)
+gate: ==> web-install
+gate: <== web-install OK (0s)
+gate: ==> web-lint
+gate: <== web-lint OK (6s)
+gate: ==> web-typecheck
+gate: <== web-typecheck OK (8s)
+gate: ==> web-test
+gate: <== web-test OK (64s)
+gate: ==> web-build
+gate: <== web-build OK (8s)
+gate: ==> web-budget
+gate: <== web-budget OK (0s)
+gate: ==> web-contrast
+gate: <== web-contrast OK (0s)
+gate: ==> contract-drift
+gate: contract-drift skipped: no backend/ or api/ change (CI runs it)
+gate: <== contract-drift OK (0s)
+gate: ==> qa-typecheck
+gate: <== qa-typecheck OK (1s)
+gate: ==> e2e
+gate: FAIL at step 'e2e' (exit 1) after 605s; later steps were not run. Resume with: ./scripts/gate.sh --from e2e
+  ✘  839 [laptop] › tests/student-lessons.spec.ts:307:3 › the student lessons › AC1, AC5: Load more (focus stays on it, then the first new lesson), first use, loading and error; vi and en (31.3s)
+evidence pair check: 1116 shots requested, every one paired in vi and en
+  1 failed
+  71 skipped
+  861 passed (8.6m)
+
+# gate --from e2e on 6571f29 (spec-only change after 8e9e01f)
+gate: 6571f29 2026-12-16T08:36:02Z, steps: e2e
+gate: ==> e2e
+gate: e2e repeat x3: tests/auth.spec.ts tests/student-lessons.spec.ts
+gate: <== e2e OK (856s)
+gate: PASS (1 steps, 856s)
+evidence pair check: 1116 shots requested, every one paired in vi and en
+  71 skipped
+  871 passed (8.3m)
+evidence pair check: skipped, filtered or partial run (--repeat-each=3)
+  261 passed (4.3m)
