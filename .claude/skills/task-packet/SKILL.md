@@ -13,6 +13,7 @@ description: Write or refine a G0-complete task packet for Eng-LMS from the back
 2. Fill **Trace** with SPEC §, FR/NFR IDs, DEC/ADR IDs. If you can't trace a scope item, remove it or raise an OQ (`docs/10-governance/open-questions.md`).
 2a. **Contradiction scan** (lessons L-03): for each touched area grep the kept E2E and unit assertions, interaction-states, api-conventions,
    module-boundaries and security.md; name every conflict and its resolution in Design notes (a kept assertion changes only by a DEC).
+   A new fetch on a shared page: include every spec that ends the session on that page (`clearCookies`, logout) (L-16).
 3. Answer the five **guardrail** questions (`docs/01-product/scope.md` §6) explicitly.
 4. Write **testable ACs**. Reuse or refine the FR's ACs; don't invent new behaviour. Add UX step budgets for affected flows (`docs/05-frontend/ux-flows.md`).
 4a. Say what happens when a new check finds a real defect outside the packet's allowed change: the implementer reports it as an OQ at once,

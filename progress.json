@@ -16,8 +16,8 @@
       }
     ]
   },
-  "updatedAt": "2026-12-16T09:34:48Z",
-  "updatedBy": "lead-coordinator (T-M3.13 records, M3 G5 QA)",
+  "updatedAt": "2026-12-16T11:54:07Z",
+  "updatedBy": "lead-coordinator (M3 G5 desk records)",
   "phase": {
     "id": "P1",
     "name": "Foundation",
@@ -586,7 +586,7 @@
     },
     "G5": {
       "status": "pending",
-      "note": "M3: regression 49741303402 (1 failed, test race) re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); milestone QA PASS WITH MINOR, its condition met: develop push CI 7/7 on 7178083 (evidence/M3/qa-regression.md, DEC-227); shortcut ledger done (9 markers, none fires). Left: retro, risk register/roadmap review, lessons-learned, README roadmap row; then the joint M2 + M3 PO review (DEC-206). M2's G5 stays open as the approvals[] entry 'M2 G5 PO demo'."
+      "note": "M3: regression 49741303402 re-checked after T-M3.13 by targeted runs + CI (PO, DEC-226); milestone QA PASS WITH MINOR (evidence/M3/qa-regression.md, DEC-227); desk items done (evidence/M3/retro.md, lessons L-16, README and roadmap rows, DEC-228). Left: the joint M2 + M3 PO demo (DEC-206; approvals[] 'M2 G5 PO demo'), then mark M2 and M3 done."
     }
   },
   "blockers": [],
@@ -2264,6 +2264,11 @@
       "at": "2026-12-16T09:34:48Z",
       "actor": "lead-coordinator",
       "event": "T-M3.13 merged as 7178083 (PR #293, DEC-227); M3 milestone QA PASS WITH MINOR after the fix (targeted + CI, PO). G5 desk items (retro, lessons, roadmap row) and the joint M2 + M3 PO review left for the next session; context limit near: handoff."
+    },
+    {
+      "at": "2026-12-16T11:54:07Z",
+      "actor": "lead-coordinator",
+      "event": "M3 G5 desk records (retro, risk/decision/roadmap review, ledger, L-16, README and roadmap rows) on docs/T-M3.13-m3-g5 (DEC-228); next: the joint M2 + M3 PO demo, then M4 planning on the new device."
     }
   ]
 }
